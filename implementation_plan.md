@@ -2,13 +2,14 @@
 
 | Doküman No | Revizyon | Tarih | Hazırlayan | Durum |
 |---|---|---|---|---|
-| TRG-ISG-UP-001 | 1.0 | 30.11.2026 | Emircan Çaldır | İnceleme için yayınlandı |
+| TRG-ISG-UP-001 | 1.1 | 30.11.2026 | Emircan Çaldır | İnceleme için yayınlandı |
 
 **Revizyon geçmişi**
 
 | Rev. | Tarih | Açıklama | Hazırlayan |
 |---|---|---|---|
 | 1.0 | 30.11.2026 | İlk yayın | Emircan Çaldır |
+| 1.1 | 30.11.2026 | Staj sorumlusu geri bildirimleri: mobil istemci React Native ile tek kod tabanına alındı, QR ile alan ve ekipman tanıma eklendi, web için çevrimdışı kuyruk eklendi, sürüm uyumluluğu Gün 2 kabul ölçütüne bağlandı, dosya uzunluğu kuralı uyarıya çevrildi, yarım kalan medya dosyaları için temizlik eklendi, denetim kaydı bölümlemesi kaldırıldı, gelişmiş izleme ve güvenlik testleri sürüm 1.0 sonrasına alındı | Emircan Çaldır |
 
 **Onay**
 
@@ -29,26 +30,28 @@ Trunçgil İSG Raporlama Sistemi bu süreci uçtan uca dijital ortama taşır. �
 | Başlık | Özet |
 |---|---|
 | Kullanıcılar | Çalışan, birim personeli, birim sorumlusu, İSG uzmanı, üst yönetim, sistem yöneticisi |
-| Platformlar | Web paneli ve PWA (Next.js), iOS (SwiftUI), Android (Kotlin, Jetpack Compose) |
+| Platformlar | Web paneli ve PWA (Next.js); iOS ve Android tek kod tabanıyla (React Native, Expo) |
 | Sunucu | Java 25, Spring Boot 4, modüler monolit, REST API (OpenAPI 3.1) |
 | Veri | PostgreSQL 18 (PostGIS, ltree, pgvector), S3 uyumlu nesne deposu |
-| Yapay zekâ | Beşinci fazda eklenen, ayarlardan kapatılabilen öneri modülü (yerel model veya bulut) |
+| Yapay zekâ | Dördüncü fazda eklenen, ayarlardan kapatılabilen öneri modülü (yerel model veya bulut) |
 | Kurulum modeli | Firma başına ayrı kurulum; müşteri sunucusunda (on-premise) veya bulutta |
-| Süre | 30 iş günü (30.11.2026 – 11.01.2027); hazırlık dahil altı faz ve kapanış |
-| Ara teslimler | API v1 (11.12), web MVP (22.12), iOS (30.12), Android (05.01), yapay zekâ (08.01), sürüm 1.0 (11.01) |
+| Süre | 30 iş günü (30.11.2026 – 11.01.2027); hazırlık dahil beş faz ve kapanış |
+| Ara teslimler | API v1 (11.12), web MVP (22.12), mobil ara sürüm (30.12), mobil sürüm (05.01), yapay zekâ (08.01), sürüm 1.0 (11.01) |
 
 ## 2. Kapsam
 
 ### 2.1 Kapsam dahilindekiler
 
 - Web, iOS ve Android üzerinden fotoğraflı, videolu ve konumlu tehlike bildirimi
+- Alan ve ekipman üzerindeki QR kodun okutulmasıyla konum ve ekipmanın otomatik doldurulması
+- Web ve mobilde bağlantı yokken bildirimin saklanıp bağlantı gelince gönderilmesi
 - İSG değerlendirmesi, iş emri oluşturma, birim içi atama, bekleme, tamamlama ve doğrulama süreçleri
 - Önceliğe bağlı termin takibi ve kademeli eskalasyon
 - Uygulama içi ve mobil anlık bildirimler
 - Dashboard, harita görünümü, Excel ve PDF raporlar
 - Kullanıcı, rol, birim, alan, kategori, ekipman ve termin politikası yönetimi; personelin toplu içe aktarılması
 - Denetim kaydı, KVKK gereksinimleri, izleme ve yedekleme altyapısı
-- Yapay zekâ destekli sınıflandırma ve öneri modülü (Faz 5)
+- Yapay zekâ destekli sınıflandırma ve öneri modülü (Faz 4)
 
 ### 2.2 Kapsam dışındakiler
 
@@ -58,12 +61,13 @@ Trunçgil İSG Raporlama Sistemi bu süreci uçtan uca dijital ortama taşır. �
 - İş izni (sıcak çalışma, yüksekte çalışma) ve LOTO süreçleri; sonraki sürüm adayıdır
 - Kurumsal dizin (LDAP, Azure AD) ile tek oturum açma; sonraki sürüm adayıdır
 - Mesai takvimine göre termin hesabı (sistem 7/24 çalışan tesisleri esas alır)
+- Kapalı alanlar için kat planı (kroki) katmanı; sonraki sürüm adayıdır
 
 ### 2.3 Varsayımlar ve kısıtlar
 
 - Geliştirme süresi 30 iş günüdür ve tek geliştirici tarafından yürütülür.
 - Kaynak kod herkese açık GitHub deposunda tutulur; depoya gerçek müşteri verisi ve gizli anahtar girmez.
-- Tesisin büyük bölümünde mobil veri veya Wi-Fi erişimi vardır; kapsama dışındaki alanlar mobil uygulamanın çevrimdışı kuyruğu ile karşılanır.
+- Tesisin büyük bölümünde mobil veri veya Wi-Fi erişimi vardır; kapsama dışındaki alanlar web ve mobil uygulamanın çevrimdışı kuyruğu ile karşılanır.
 - Personel listesi (sicil no, ad soyad, birim, unvan) firmadan Excel veya CSV olarak alınabilir.
 - Tesis sınırları ve alanlar uydu görüntüsü üzerinde çizilerek tanımlanır.
 - Lisans maliyeti olmayan açık kaynak bileşenler tercih edilir.
@@ -140,7 +144,7 @@ Sistem aşağıdaki birim şablonuyla kurulur. Sistem yöneticisi firmanın orga
 
 ### 5.1 Uçtan uca akış
 
-1. Çalışan, web (PWA) veya mobil uygulamadan bildirim oluşturur: bildirim türü, fotoğraf veya video, açıklama (sesle yazdırma desteklenir) ve tesis haritası üzerinde konum. Kategori ve ekipman seçimi isteğe bağlıdır.
+1. Çalışan, web (PWA) veya mobil uygulamadan bildirim oluşturur: bildirim türü, fotoğraf veya video, açıklama (sesle yazdırma desteklenir) ve tesis haritası üzerinde konum. Alan veya ekipman üzerindeki QR kod okutulursa konum ve ekipman otomatik dolar. Kategori ve ekipman seçimi isteğe bağlıdır.
 2. Bildirim, İSG uzmanlarının iş listesine bekleme süresine göre sıralı olarak düşer. İSG uzmanı kaydı açtığında bildirim "İncelemede" durumuna geçer.
 3. İSG uzmanı bildirimi değerlendirir. Geçersizse gerekçesiyle reddeder; açık bir iş emriyle aynı konuyu içeriyorsa mükerrer olarak o iş emrine bağlar; geçerliyse iş emri oluşturur.
 4. İş emrinde sorumlu birim, öncelik ve gerekiyorsa geçici önlem belirtilir. Müdahale ve çözüm terminleri önceliğe göre otomatik hesaplanır.
@@ -270,7 +274,7 @@ E-posta kanalı altyapıda hazır tutulur ve firma ayarına göre açılır.
 
 ## 6. Fonksiyonel gereksinimler
 
-FR-AI ile başlayanlar dışındaki tüm gereksinimler Faz 1–4 kapsamındadır.
+FR-AI ile başlayanlar dışındaki tüm gereksinimler Faz 1–3 kapsamındadır.
 
 ### 6.1 Bildirim
 
@@ -280,8 +284,9 @@ FR-AI ile başlayanlar dışındaki tüm gereksinimler Faz 1–4 kapsamındadır
 | FR-BLD-02 | Açıklama alanında sesle yazdırma desteklenmelidir (cihazın veya tarayıcının Türkçe konuşma tanıma servisi). | Önemli |
 | FR-BLD-03 | Konum tesis haritası üzerinde seçilmeli, GPS ile başlangıç konumu önerilmeli ve pin taşınarak düzeltilebilmelidir. Sistem konuma göre alanı otomatik belirlemelidir. | Zorunlu |
 | FR-BLD-04 | Kategori ve ekipman seçimi isteğe bağlı olmalıdır. | Önemli |
-| FR-BLD-05 | Mobil uygulamada bağlantı yokken oluşturulan bildirim cihazda saklanmalı ve bağlantı geldiğinde otomatik gönderilmelidir; aynı bildirim sunucuda iki kez oluşmamalıdır. | Zorunlu |
+| FR-BLD-05 | Web ve mobil uygulamada bağlantı yokken oluşturulan bildirim cihazda saklanmalı ve bağlantı geldiğinde otomatik gönderilmelidir; aynı bildirim sunucuda iki kez oluşmamalıdır. | Zorunlu |
 | FR-BLD-06 | Çalışan kendi bildirimlerinin durumunu, sonucunu ve kapanış fotoğrafını görebilmelidir. | Zorunlu |
+| FR-BLD-07 | Alan veya ekipman üzerindeki QR kod okutulduğunda konum, alan ve ekipman bilgisi otomatik doldurulmalıdır. | Zorunlu |
 
 ### 6.2 İSG değerlendirmesi
 
@@ -333,8 +338,9 @@ FR-AI ile başlayanlar dışındaki tüm gereksinimler Faz 1–4 kapsamındadır
 | FR-YNT-04 | Tesis sınırı ve alanlar harita üzerinde çizilerek tanımlanabilmeli; alanlar hiyerarşik olmalıdır. | Zorunlu |
 | FR-YNT-05 | Firma adı, logo, bildirim kanalları ve yapay zekâ modu ayarlardan yönetilebilmelidir. | Zorunlu |
 | FR-YNT-06 | Kullanıcı, yetki ve ayar değişiklikleri denetim kaydına yazılmalıdır. | Zorunlu |
+| FR-YNT-07 | Alanlar ve ekipmanlar için QR etiketleri toplu olarak PDF formatında basılabilmelidir. | Zorunlu |
 
-### 6.7 Yapay zekâ (Faz 5)
+### 6.7 Yapay zekâ (Faz 4)
 
 | No | Gereksinim | Öncelik |
 |---|---|---|
@@ -352,26 +358,25 @@ FR-AI ile başlayanlar dışındaki tüm gereksinimler Faz 1–4 kapsamındadır
 | NFR-02 | Ölçek | Tek kurulumda 5.000 kullanıcı, yılda 50.000 bildirim, 200 eşzamanlı kullanıcı |
 | NFR-03 | Saha kullanımı | Bildirim en fazla üç ekranda tamamlanır; en az 48 pt dokunma alanı, tek elle ve eldivenle kullanılabilir arayüz |
 | NFR-04 | Erişilebilirlik | Web panelinde WCAG 2.1 AA; mobilde Dynamic Type ve ekran okuyucu desteği |
-| NFR-05 | Uyumluluk | iOS 17 ve üzeri, Android 8.0 (API 26) ve üzeri; Chrome, Safari ve Edge'in son iki sürümü |
+| NFR-05 | Uyumluluk | iOS 16 ve üzeri, Android 8.0 (API 26) ve üzeri; Chrome, Safari ve Edge'in son iki sürümü |
 | NFR-06 | Güvenlik | OWASP Top 10 kontrol listesi uygulanır; kritik veya yüksek seviyeli açık varken sürüm çıkılmaz |
 | NFR-07 | KVKK | Aydınlatma metni, veri minimizasyonu, ayarlanabilir saklama süresi, kişisel veriye erişimin kaydı |
 | NFR-08 | Denetlenebilirlik | Durum değişiklikleri ve yönetim işlemleri silinemez ve değiştirilemez şekilde kayıt altına alınır |
 | NFR-09 | Süreklilik | Üretim profilinde RPO 15 dakika, RTO 4 saat |
-| NFR-10 | Bakım yapılabilirlik | Dosya başına en fazla 200 satır; modül sınırları otomatik testlerle korunur; domain katmanında test kapsamı en az %85 |
+| NFR-10 | Bakım yapılabilirlik | Dosya başına hedef 150 satır, 200 satırı aşan dosyalar için uyarı (test dosyaları hariç); modül sınırları otomatik testlerle korunur; domain katmanında test kapsamı en az %85 |
 | NFR-11 | Yerelleştirme | Arayüz Türkçedir; metinler kaynak dosyalarından yönetilir, yeni dil eklemek kod değişikliği gerektirmez |
 
 ## 8. Mimari
 
 ### 8.1 Genel yapı
 
-Sistem; üç istemci (web, iOS, Android), tek bir API uygulaması, ilişkisel veritabanı ve nesne deposundan oluşur. Sunucu bileşenlerinin tamamı tek bir Docker Compose tanımıyla ayağa kalkar; bu sayede ürün müşterinin kendi sunucusuna da bulut ortamına da aynı şekilde kurulur. Push bildirimleri Apple ve Google servisleri üzerinden gönderilir. Yapay zekâ analizleri yapılandırmaya göre müşteri sunucusundaki yerel modelle veya bulut servisiyle yapılır.
+Sistem; iki istemci uygulaması (web ve iOS ile Android için tek kod tabanlı mobil uygulama), tek bir API uygulaması, ilişkisel veritabanı ve nesne deposundan oluşur. Sunucu bileşenlerinin tamamı tek bir Docker Compose tanımıyla ayağa kalkar; bu sayede ürün müşterinin kendi sunucusuna da bulut ortamına da aynı şekilde kurulur. Push bildirimleri Apple ve Google servisleri üzerinden gönderilir. Yapay zekâ analizleri yapılandırmaya göre müşteri sunucusundaki yerel modelle veya bulut servisiyle yapılır.
 
 ```mermaid
 flowchart LR
     subgraph C["İstemciler"]
         W["Web + PWA<br/>Next.js"]
-        I["iOS<br/>SwiftUI"]
-        A["Android<br/>Kotlin"]
+        I["iOS + Android<br/>React Native"]
     end
     subgraph S["Sunucu · Docker Compose"]
         P["Caddy<br/>HTTPS"]
@@ -381,10 +386,9 @@ flowchart LR
         O[("S3 medya<br/>deposu")]
     end
     N["APNs / FCM<br/>push"]
-    X["Yapay zekâ<br/>Faz 5 · opsiyonel"]
+    X["Yapay zekâ<br/>Faz 4 · opsiyonel"]
     W --> P
     I --> P
-    A --> P
     P --> B
     M -.-> B
     B --> D
@@ -402,7 +406,7 @@ flowchart LR
 |---|---|---|
 | MK-01 | Modüler monolit (Spring Modulith) | Ekip büyüklüğü ve süre için mikroservislerin operasyon yükü gereksizdir. Modül sınırları testlerle korunduğu için ileride servislere ayırmak mümkündür. |
 | MK-02 | Bildirim ve iş emri ayrı kayıtlardır | Bir iş emrine birden fazla bildirim bağlanabilir; mükerrer bildirimler tek işte toplanır ve raporlama doğru yapılır. |
-| MK-03 | Monorepo | Tek API sözleşmesi ve tek CI hattı; istemciler ve sunucu aynı sürümle ilerler. |
+| MK-03 | Monorepo (pnpm workspace) | Tek API sözleşmesi ve tek CI hattı; web ve mobil, sözleşmeden üretilen ortak API istemcisini (`packages/api-client`) birlikte kullanır. |
 | MK-04 | OpenAPI 3.1 sözleşmesi tek kaynak; istemci kodu sözleşmeden üretilir | Web, iOS ve Android aynı tipleri kullanır; uyumsuz bir değişiklik derleme aşamasında yakalanır. |
 | MK-05 | Firma başına ayrı kurulum | Üretim tesislerinin veri gizliliği beklentisi karşılanır; on-premise kurulum mümkündür. |
 | MK-06 | Konum için PostGIS, alan hiyerarşisi için ltree | Pin ile alan eşleştirmesi ve alt alan sorguları veritabanında, indeksli ve doğru yapılır. |
@@ -411,6 +415,8 @@ flowchart LR
 | MK-09 | Medya doğrudan nesne deposuna, süreli imzalı adresle yüklenir | Büyük dosyalar API sunucusunu meşgul etmez; dosyalar herkese açık olmaz. |
 | MK-10 | Nesne deposu olarak SeaweedFS (S3 API) | Sağlayıcıdan bağımsız S3 arayüzü sunar. MinIO topluluk sürümünün geliştirilmesi durdurulduğu için tercih edilmedi. |
 | MK-11 | Yapay zekâ takılabilir modüldür ve varsayılan olarak kapalıdır | Sistem yapay zekâ olmadan tam çalışır; yapay zekâ yalnızca öneri üretir, karar İSG uzmanındadır. |
+| MK-12 | Mobil istemci React Native (Expo) ile tek kod tabanıdır | iOS ve Android aynı sürede birlikte çıkar. Web ile aynı dil (TypeScript) ve aynı kütüphaneler (TanStack Query, Zod) kullanıldığı için API istemcisi ve doğrulama şemaları paylaşılır. Flutter ekibe yeni bir dil getireceği, yerel SwiftUI ve Compose ise iki ayrı kod tabanı gerektireceği için tercih edilmedi. |
+| MK-13 | Sunucu sürümlerinin uyumluluğu ilk iki günde doğrulanır | Java 25 ve Spring Boot 4 yeni sürümlerdir. Spring Modulith, Hibernate Spatial, springdoc ve Testcontainers ile birlikte çalıştığı tek bir uçtan uca testle gösterilir; uyumsuzluk çıkarsa Spring Boot 3.5 ve Java 21 kullanılır. |
 
 ### 8.3 Teknoloji yığını
 
@@ -419,14 +425,13 @@ flowchart LR
 | Sunucu | Java 25 (LTS), Spring Boot 4, Spring Modulith, Spring Security (OAuth2 Resource Server, JWT), Spring Data JPA, Hibernate Spatial, Flyway, MapStruct, springdoc-openapi, ShedLock, Bucket4j |
 | Dosya ve rapor | AWS SDK (S3), Apache Tika, Apache Commons Imaging, Thumbnailator, Apache POI, OpenPDF |
 | Bildirim | Server-Sent Events, APNs (Pushy), Firebase Cloud Messaging |
-| Veri | PostgreSQL 18, PostGIS, ltree, pgvector (Faz 5), SeaweedFS |
-| Web | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query ve Table, React Hook Form, Zod, orval, MapLibre GL, Terra Draw, Recharts, next-intl |
-| iOS | Swift 6, SwiftUI, Observation, swift-openapi-generator, SwiftData, MapKit, AVFoundation, Speech, Keychain, APNs |
-| Android | Kotlin, Jetpack Compose (Material 3), Hilt, Retrofit, OkHttp, kotlinx.serialization, Room, WorkManager, CameraX, MapLibre, Firebase Cloud Messaging |
+| Veri | PostgreSQL 18, PostGIS, ltree, pgvector (Faz 4), SeaweedFS |
+| Web | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query ve Table, React Hook Form, Zod, orval, MapLibre GL, Terra Draw, Recharts, next-intl, Dexie (IndexedDB), ZXing (QR okuma) |
+| Mobil | React Native, Expo, TypeScript, Expo Router, TanStack Query, Zod, ortak API istemcisi, expo-camera (QR okuma dahil), expo-image-manipulator, expo-location, react-native-maps, expo-sqlite, NetInfo, expo-notifications, expo-secure-store, expo-speech-recognition, EAS Build |
 | Yapay zekâ | Spring AI; Ollama (yerel); Claude, GPT veya Gemini (bulut) |
 | Altyapı | Docker, Docker Compose, Caddy, GitHub Actions, GitHub Container Registry |
-| İzleme | Spring Boot Actuator, Micrometer, OpenTelemetry, Prometheus, Grafana, Loki |
-| Kalite | JUnit 5, Mockito, AssertJ, Testcontainers, ArchUnit, Vitest, Testing Library, Playwright, Swift Testing, XCUITest, k6, SonarQube Cloud, gitleaks, Trivy, OWASP ZAP |
+| İzleme | Spring Boot Actuator, Micrometer, Prometheus, Grafana; Loki ve OpenTelemetry sürüm 1.0 sonrasında |
+| Kalite | JUnit 5, Mockito, AssertJ, Testcontainers, ArchUnit, Vitest, Testing Library, Playwright, Jest, React Native Testing Library, Maestro, SonarQube Cloud, gitleaks, Trivy; k6 ve OWASP ZAP sürüm 1.0 sonrasında |
 
 ### 8.4 Depo yapısı
 
@@ -434,8 +439,9 @@ flowchart LR
 truncgil-isg/
 ├── backend/              Spring Boot API
 ├── web/                  Next.js web paneli ve PWA
-├── ios/                  SwiftUI uygulaması
-├── android/              Kotlin uygulaması
+├── mobile/               React Native (Expo) uygulaması: iOS ve Android
+├── packages/
+│   └── api-client/       OpenAPI'den üretilen ortak istemci, tipler ve Zod şemaları
 ├── infra/                Docker Compose, Caddy, Prometheus, Grafana, yedekleme betikleri
 ├── docs/
 │   ├── adr/              mimari karar kayıtları
@@ -443,6 +449,7 @@ truncgil-isg/
 │   ├── erd/              veri modeli
 │   └── runbook.md        kurulum, yedekleme ve geri yükleme adımları
 ├── .github/workflows/    uygulama başına CI hattı
+├── pnpm-workspace.yaml
 └── implementation_plan.md
 ```
 
@@ -454,17 +461,17 @@ truncgil-isg/
 |---|---|
 | identity | Giriş, token üretimi ve yenileme, şifre politikası, hesap kilitleme |
 | user | Kullanıcı, rol ve izinler, birim üyelikleri, toplu içe aktarma |
-| organization | Tesis, alan hiyerarşisi, birim, kategori, ekipman |
+| organization | Tesis, alan hiyerarşisi, birim, kategori, ekipman, QR kod çözümleme ve etiket basımı |
 | report | Bildirim yaşam döngüsü, mükerrer bağlama |
 | workorder | İş emri yaşam döngüsü, atama, bekleme, doğrulama |
 | sla | Termin politikaları, termin takibi, eskalasyon |
-| media | Yükleme, doğrulama, küçük resim üretimi, bütünlük özeti |
+| media | Yükleme, doğrulama, küçük resim üretimi, bütünlük özeti, yarım kalan dosyaların temizliği |
 | activity | Yorumlar ve zaman çizelgesi |
 | notification | Bildirim merkezi, SSE, APNs ve FCM, e-posta |
 | analytics | Dashboard sorguları, harita katmanları, Excel ve PDF çıktıları |
 | audit | Denetim kaydı |
 | settings | Sistem ayarları |
-| ai | Faz 5: sağlayıcı soyutlama, analiz, geri bildirim |
+| ai | Faz 4: sağlayıcı soyutlama, analiz, geri bildirim |
 | shared | Ortak tipler, hata modeli, güvenlik altyapısı |
 
 ### 9.2 Katmanlar
@@ -487,7 +494,7 @@ com.truncgil.isg.workorder
 
 | Olay | Yayınlayan | Dinleyenler | Sonuç |
 |---|---|---|---|
-| ReportSubmitted | report | notification, ai | İSG'ye bildirim; yapay zekâ analizi (Faz 5) |
+| ReportSubmitted | report | notification, ai | İSG'ye bildirim; yapay zekâ analizi (Faz 4) |
 | ReportRejected | report | notification | Çalışana gerekçe iletilir |
 | WorkOrderCreated | workorder | sla, notification | Termin takibi başlar; birim sorumlusuna bildirim gider |
 | WorkOrderAssigned | workorder | notification | Personele bildirim gider |
@@ -514,6 +521,7 @@ com.truncgil.isg.workorder
 2. İstemci dosyayı doğrudan nesne deposuna yükler ve yüklemenin tamamlandığını bildirir.
 3. Sunucu dosyanın gerçek türünü içeriğinden doğrular (Apache Tika), SHA-256 özetini hesaplar, fotoğraflardaki EXIF verisini temizler ve küçük resmi arka planda üretir.
 4. Dosyalara yalnızca yetkili kullanıcılar, kısa süreli imzalı adreslerle erişir.
+5. Ek kaydı "bekliyor" durumunda açılır ve bildirime veya iş emrine bağlandığında "bağlı" durumuna geçer. 24 saat içinde bağlanmayan kayıtlar ve dosyalar saatlik zamanlanmış görevle silinir.
 
 Fotoğraflar istemcide en uzun kenarı 2048 piksel olacak şekilde küçültülür; video en fazla 30 saniye ve 50 MB olabilir. SHA-256 özeti, kapanış formundaki fotoğrafların sonradan değiştirilmediğini kanıtlamak için saklanır.
 
@@ -535,6 +543,7 @@ Fotoğraflar istemcide en uzun kenarı 2048 piksel olacak şekilde küçültül�
 | Kaynak | Uç noktalar | Açıklama |
 |---|---|---|
 | Oturum | `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/password` | Giriş, token yenileme, çıkış, şifre değişimi |
+| QR | `GET /qr/{code}`; `GET /admin/qr-labels.pdf` | QR koddan alan ve ekipman bilgisi; toplu etiket basımı |
 | Kişisel | `GET /me`, `/me/reports`, `/me/work-orders`, `/me/notifications`, `/me/notifications/stream`; `POST /me/devices` | Profil, kişisel listeler, anlık bildirim akışı, cihaz kaydı |
 | Ekler | `POST /attachments/upload-url`, `POST /attachments/{id}/complete`, `GET /attachments/{id}` | İmzalı yükleme ve erişim |
 | Bildirim | `POST /reports`, `GET /reports`, `GET /reports/{id}`; `POST /reports/{id}/review`, `/reject`, `/link`, `/convert` | Oluşturma, listeleme ve triyaj komutları |
@@ -553,7 +562,7 @@ Fotoğraflar istemcide en uzun kenarı 2048 piksel olacak şekilde küçültül�
 - Ana veriler (kullanıcı, birim, kategori, ekipman) silinmez, pasife alınır. Bildirim, iş emri, zaman çizelgesi ve denetim kayıtları hiçbir koşulda silinmez.
 - Konumlar PostGIS ile WGS 84 (SRID 4326) olarak saklanır. Alan hiyerarşisi `ltree` yoluyla tutulur; bir alanın altındaki tüm kayıtlar tek sorguyla bulunur.
 - Birden fazla kayıt türüne bağlanabilen tablolarda (ek, yorum, zaman çizelgesi) polimorfik ilişki yerine iki ayrı yabancı anahtar ve "yalnızca biri dolu" CHECK kısıtı kullanılır. Böylece referans bütünlüğü veritabanı tarafından korunur.
-- `audit_log` tablosu aylık bölümlenir (partitioning). `notification` tablosunda 90 günden eski okunmuş kayıtlar zamanlanmış görevle temizlenir.
+- `audit_log` tablosu başlangıçta bölümlenmez; `occurred_at` indeksi yeterlidir, hacim gerektirirse bölümlemeye geçilir. `notification` tablosunda 90 günden eski okunmuş kayıtlar zamanlanmış görevle temizlenir.
 - Şema yalnızca Flyway migration'larıyla değişir; uygulanmış bir migration düzenlenmez.
 
 ### 10.2 Organizasyon
@@ -587,6 +596,7 @@ erDiagram
         uuid parent_id FK
         ltree path
         varchar code
+        varchar qr_code UK
         varchar name
         varchar type
         geometry area
@@ -614,6 +624,7 @@ erDiagram
         uuid location_id FK
         uuid unit_id FK
         varchar code UK
+        varchar qr_code UK
         varchar name
         varchar type
         varchar criticality
@@ -819,6 +830,7 @@ erDiagram
         uuid report_id FK
         uuid work_order_id FK
         varchar purpose
+        varchar status
         varchar storage_key
         varchar thumbnail_key
         varchar mime_type
@@ -946,7 +958,7 @@ erDiagram
 
 *Şekil 8. Bildirim merkezi, güvenlik ve sistem*
 
-### 10.7 Yapay zekâ (Faz 5)
+### 10.7 Yapay zekâ (Faz 4)
 
 Her analiz; sağlayıcı, model ve prompt sürümüyle birlikte saklanır. İSG uzmanının öneriyi kabul veya reddetmesi `ai_feedback` tablosuna yazılır ve doğruluk ölçümünde kullanılır.
 
@@ -1005,9 +1017,10 @@ erDiagram
 - Açık iş emirleri için kısmi indeksler: `work_order(response_due_at)` ve `work_order(resolution_due_at)`; koşul `status NOT IN ('CLOSED', 'CANCELLED')`.
 - `hazard_report(status, created_at)` ve `hazard_report(reporter_id, created_at)` indeksleri.
 - GiST indeksleri: `site.boundary`, `location.area`, `location.path`, `hazard_report.position`. GIN indeksi: `hazard_report.search_vector`.
-- Benzersizlik: `app_user.employee_no`, `hazard_report.client_request_id`, `sla_event(work_order_id, type)`; `work_order_report(report_id)` için `unlinked_at IS NULL` koşullu benzersiz indeks.
+- Benzersizlik: `app_user.employee_no`, `location.qr_code`, `equipment.qr_code`, `hazard_report.client_request_id`, `sla_event(work_order_id, type)`; `work_order_report(report_id)` için `unlinked_at IS NULL` koşullu benzersiz indeks.
 - CHECK kısıtları: durum, tür ve öncelik değerleri; ek, yorum ve zaman çizelgesi için sahiplik kuralı.
-- Bölümlenen `audit_log` tablosunda birincil anahtar bölümleme sütununu da içerir; uygulama kullanıcısının bu tabloda yalnızca INSERT yetkisi vardır.
+- `attachment(status, created_at)` kısmi indeksi; koşul `status = 'PENDING'` (yarım kalan dosya temizliği için).
+- Uygulama kullanıcısının `audit_log` tablosunda yalnızca INSERT yetkisi vardır.
 
 ## 11. İstemci uygulamaları
 
@@ -1016,7 +1029,7 @@ erDiagram
 | Ekran | Roller | Web | iOS | Android |
 |---|---|:-:|:-:|:-:|
 | Giriş, şifre değişikliği, KVKK onayı | Tümü | ✓ | ✓ | ✓ |
-| Yeni bildirim (fotoğraf, video, ses, harita) | Tümü | ✓ | ✓ | ✓ |
+| Yeni bildirim (fotoğraf, video, ses, harita, QR) | Tümü | ✓ | ✓ | ✓ |
 | Bildirimlerim ve bildirim detayı | Tümü | ✓ | ✓ | ✓ |
 | Bildirim merkezi | Tümü | ✓ | ✓ | ✓ |
 | İSG iş listesi ve bildirim değerlendirme | İSG uzmanı | ✓ | ✓ | ✓ |
@@ -1029,6 +1042,7 @@ erDiagram
 | Kullanıcı ve rol yönetimi, toplu içe aktarma | Sistem yöneticisi | ✓ | – | – |
 | Birim, kategori, ekipman ve termin politikaları | Sistem yöneticisi | ✓ | – | – |
 | Tesis haritası ve alan çizimi | Sistem yöneticisi | ✓ | – | – |
+| QR etiket basımı | Sistem yöneticisi | ✓ | – | – |
 | Sistem ayarları ve denetim kaydı | Sistem yöneticisi | ✓ | – | – |
 
 ### 11.2 Web (Next.js)
@@ -1038,22 +1052,18 @@ erDiagram
 - Oturum BFF deseniyle yönetilir: token'lar httpOnly ve Secure cookie'lerde tutulur, tarayıcıdaki JavaScript'e açılmaz.
 - Harita MapLibre GL ile çizilir. Alan tanımlama Terra Draw ile yapılır; yoğunluk katmanı MapLibre'nin yerleşik heatmap katmanıyla üretilir.
 - Bildirim formu PWA olarak çalışır: ana ekrana eklenebilir; kamera, konum ve mikrofon tarayıcı izinleriyle kullanılır. Çalışanın bildirim yapmak için uygulama yüklemesi gerekmez.
+- Bağlantı yokken oluşturulan bildirim ve medyası IndexedDB'de (Dexie) saklanır; bağlantı geri geldiğinde aynı `Idempotency-Key` ile otomatik gönderilir.
+- QR kod tarayıcı kamerasıyla okunur (ZXing); çözümlenen alan ve ekipman forma doldurulur.
 
-### 11.3 iOS (SwiftUI)
+### 11.3 Mobil (React Native)
 
-- MVVM yapısı kullanılır: View, ViewModel (`@Observable`), Repository (protocol) ve APIClient. Uygulama App, Core, DesignSystem ve Features modüllerinden oluşur; her özellik kendi klasöründe View, ViewModel ve Repository dosyalarını içerir.
-- Swift 6 strict concurrency ve async/await kullanılır; yönlendirme NavigationStack üzerinde rota tabanlıdır.
-- API istemcisi swift-openapi-generator ile üretilir; token'lar Keychain'de tutulur.
-- Çevrimdışı kuyruk SwiftData üzerindedir; gönderim, bağlantı geldiğinde artan bekleme süreleriyle yeniden denenir.
-- Kamera ve video AVFoundation ile alınır, fotoğraflar cihazda sıkıştırılır. Harita MapKit üzerinde tesis sınırı ve alanlarla çizilir; sesle yazdırma Speech framework (tr-TR) ile yapılır.
-- Hedef sürüm iOS 17 ve üzeridir.
-
-### 11.4 Android (Kotlin)
-
-- iOS ile aynı katman ve özellik yapısı kullanılır: Compose ekranları, ViewModel, Repository ve Retrofit tabanlı API istemcisi; bağımlılıklar Hilt ile yönetilir.
-- Çevrimdışı kuyruk Room'da tutulur; gönderim WorkManager ile ağ koşuluna bağlı olarak yapılır.
-- Kamera CameraX, harita MapLibre, push bildirimleri FCM ile sağlanır.
-- Hedef sürüm Android 8.0 (API 26) ve üzeridir.
+- iOS ve Android tek kod tabanından Expo ile üretilir. Yönlendirme Expo Router ile dosya tabanlıdır; rol bazlı sekme grupları web ile aynı yapıyı izler.
+- Özellik klasörleri (`features/<özellik>/`) ekranlar, hook'lar ve bileşenlerden oluşur. Sunucu verisi TanStack Query ile yönetilir; API istemcisi ve Zod şemaları web ile ortak olan `packages/api-client` paketinden gelir.
+- Token'lar expo-secure-store ile cihazın güvenli deposunda (iOS Keychain, Android Keystore) tutulur.
+- Kamera ve QR okuma expo-camera ile yapılır; fotoğraflar cihazda en uzun kenarı 2048 piksel olacak şekilde küçültülür. Harita react-native-maps üzerinde tesis sınırı ve alanlarla çizilir; sesle yazdırma cihazın Türkçe konuşma tanıma servisiyle yapılır.
+- Çevrimdışı kuyruk expo-sqlite üzerindedir; bağlantı NetInfo ile izlenir ve gönderim artan bekleme süreleriyle yeniden denenir.
+- Push bildirimleri expo-notifications ile alınır; cihazın APNs veya FCM token'ı sunucuya kaydedilir ve sunucu doğrudan APNs ve FCM'e gönderir.
+- Derleme ve dağıtım EAS Build ile yapılır: Android için APK, iOS için TestFlight veya simülatör derlemesi. Hedef sürümler iOS 16 ve Android 8.0 (API 26) ve üzeridir.
 
 ## 12. Yapay zekâ modülü
 
@@ -1104,7 +1114,7 @@ Modülün amacı İSG uzmanının değerlendirme süresini kısaltmak ve sınıf
 - Hız sınırları: girişte IP başına dakikada 10, genel kullanımda kullanıcı başına dakikada 300 istek.
 - Medya deposu özeldir; dosyalara 5 dakika geçerli imzalı adreslerle erişilir.
 - Gizli anahtarlar ortam değişkeni veya Docker secrets ile verilir; depoda yalnızca `.env.example` bulunur.
-- CI hattında bağımlılık (Dependabot), imaj (Trivy) ve gizli bilgi (gitleaks) taramaları çalışır; her sürüm öncesinde OWASP ZAP taraması yapılır.
+- CI hattında bağımlılık (Dependabot), imaj (Trivy) ve gizli bilgi (gitleaks) taramaları çalışır. OWASP ZAP ile dinamik tarama sürüm 1.0 sonrasında eklenir.
 
 ### 13.4 KVKK
 
@@ -1134,7 +1144,7 @@ Modülün amacı İSG uzmanının değerlendirme süresini kısaltmak ve sınıf
 ### 14.3 İzleme ve alarm
 
 - Metrikler: istek sayısı, hata oranı ve yanıt süreleri (p50, p95), JVM ve veritabanı bağlantı havuzu. İş metrikleri olarak günlük bildirim sayısı, açık ve geciken iş sayısı ile ortalama çözüm süresi izlenir.
-- Loglar JSON formatındadır, her istekte `traceId` taşır ve Loki üzerinden aranır. İzler (trace) OpenTelemetry ile toplanır.
+- Loglar JSON formatındadır ve her istekte `traceId` taşır. Merkezi log toplama (Loki) ve dağıtık izleme (OpenTelemetry) sürüm 1.0 sonrasında devreye alınır.
 
 | Alarm | Koşul |
 |---|---|
@@ -1160,8 +1170,8 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 
 ### 15.1 Kod standartları
 
-- Dosya başına hedef 150, üst sınır 200 satırdır. Kural Checkstyle, ESLint, SwiftLint ve detekt ile CI'da zorlanır.
-- Biçimlendirme Spotless, Prettier, SwiftFormat ve ktlint ile otomatik yapılır.
+- Dosya başına hedef 150 satırdır. 200 satırı aşan dosyalar Checkstyle ve ESLint ile CI'da uyarı olarak raporlanır; derlemeyi durdurmaz. Test dosyaları bu kuraldan muaftır.
+- Biçimlendirme Spotless ve Prettier ile otomatik yapılır.
 - Kod, commit mesajları ve API alan adları İngilizce; arayüz metinleri Türkçedir.
 - Trunk-based geliştirme uygulanır: kısa ömürlü dallar pull request ile birleşir, CI'dan geçmeyen değişiklik main'e giremez. Commit mesajları Conventional Commits formatındadır ve otomatik denetlenir.
 
@@ -1174,15 +1184,15 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 | Mimari | Katman ve modül sınırları | ArchUnit, Spring Modulith | İhlal sıfır |
 | Sözleşme | OpenAPI uyumu | springdoc, istemci kod üretimi | Uyumsuz değişiklik istemci derlemesini kırar |
 | Web | Bileşen ve uçtan uca akış | Vitest, Testing Library, Playwright | Kritik beş senaryo |
-| Mobil | ViewModel ve akış testleri | Swift Testing, XCUITest, JUnit, Compose UI Test | Bildirim ve görev akışları |
-| Performans | Liste ve dashboard uçları | k6 | 200 eşzamanlı kullanıcıda NFR-01 değerleri sağlanır |
-| Güvenlik | Bağımlılık, imaj ve dinamik tarama | Dependabot, Trivy, OWASP ZAP | Kritik bulgu sıfır |
+| Mobil | Hook, bileşen ve akış testleri | Jest, React Native Testing Library, Maestro | Bildirim, QR ve görev akışları |
+| Performans | Liste ve dashboard uçları | k6 (sürüm 1.0 sonrası) | 200 eşzamanlı kullanıcıda NFR-01 değerleri sağlanır |
+| Güvenlik | Bağımlılık, imaj ve gizli bilgi taraması | Dependabot, Trivy, gitleaks; OWASP ZAP sürüm 1.0 sonrası | Kritik bulgu sıfır |
 
 ### 15.3 CI/CD hattı
 
 | Aşama | İçerik | Kural |
 |---|---|---|
-| Doğrulama | Biçim, lint, dosya uzunluğu, commit mesajı | Hata varsa hat durur |
+| Doğrulama | Biçim, lint, commit mesajı; dosya uzunluğu uyarısı | Biçim, lint veya commit hatası varsa hat durur |
 | Test | Birim, entegrasyon, mimari ve sözleşme testleri | Tümü geçmeli; kapsam raporu üretilir |
 | Kalite | SonarQube Cloud analizi | Kalite kapısı geçilmeli |
 | Güvenlik | gitleaks, bağımlılık ve imaj taraması | Kritik bulgu olmamalı |
@@ -1193,7 +1203,7 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 
 | No | Senaryo | Beklenen sonuç |
 |---|---|---|
-| UAT-01 | Çalışan iOS'tan fotoğraflı bildirim oluşturur; cihaz çevrimdışıyken kaydedilen bildirim bağlantı gelince gönderilir. | Bildirim tek kayıt olarak İSG listesine düşer, alan otomatik atanır. |
+| UAT-01 | Çalışan mobil uygulamadan (iOS ve Android) fotoğraflı bildirim oluşturur; cihaz çevrimdışıyken kaydedilen bildirim bağlantı gelince gönderilir. | Bildirim tek kayıt olarak İSG listesine düşer, alan otomatik atanır. |
 | UAT-02 | İSG uzmanı bildirimi P1 öncelikle Elektrik Bakım'a iş emri olarak açar. | Terminler 1 saat ve 8 saat olarak hesaplanır, birim sorumlusuna push bildirimi gider. |
 | UAT-03 | İki birim sorumlusu aynı iş emrini aynı anda atamaya çalışır. | İşlemlerden biri kabul edilir; diğer kullanıcı güncel kaydı görür. |
 | UAT-04 | Personel "sonra" fotoğrafı eklemeden işi tamamlamaya çalışır. | İşlem reddedilir. |
@@ -1201,6 +1211,8 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 | UAT-06 | İSG uzmanı işi doğrulayıp kapatır. | Bağlı bildirimler kapanır, çalışana sonuç bildirimi gider, PDF kapanış formu üretilir. |
 | UAT-07 | Çalışan başka bir çalışanın bildirimine erişmeye çalışır. | 404 döner, deneme denetim kaydına yazılır. |
 | UAT-08 | Yapay zekâ ayarlardan kapatılır. | Tüm akış eksiksiz çalışır, öneri alanları görünmez. |
+| UAT-09 | Çalışan bir makinenin üzerindeki QR kodu okutarak bildirim açar. | Alan ve ekipman otomatik dolar, konum alanın merkezine yerleşir. |
+| UAT-10 | Çalışan bağlantı yokken web PWA'dan bildirim oluşturur. | Bildirim tarayıcıda saklanır, bağlantı gelince tek kayıt olarak gönderilir. |
 
 ## 16. Proje planı
 
@@ -1208,23 +1220,22 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 
 | Faz | Gün | Tarih | Kapsam |
 |---|---|---|---|
-| 0. Hazırlık | 1–2 | 30.11 – 01.12 | Uygulama planı, depo yapısı, CI iskeleti, veri modeli ve ilk migration, Docker Compose ortamı, sunucu iskeleti |
-| 1. Sunucu | 3–10 | 02.12 – 11.12 | Kimlik ve yetki; organizasyon verileri ve toplu içe aktarma; bildirim ve medya; iş emri durum makinesi, atama ve bekleme; termin motoru ve eskalasyon; bildirim merkezi; dashboard, harita katmanları, Excel ve PDF; denetim kaydı, izleme, demo verisi |
-| 2. Web | 11–17 | 14.12 – 22.12 | Tasarım sistemi ve oturum; PWA bildirim formu; İSG değerlendirme; birim ve görev ekranları; harita ve dashboard; yönetim ekranları |
-| 3. iOS | 18–23 | 23.12 – 30.12 | Mimari ve API istemcisi; bildirim (kamera, video, harita, ses); bildirimlerim ve bildirim merkezi; görevler ve İSG işlemleri; çevrimdışı kuyruk; push |
-| 4. Android | 24–26 | 31.12 – 05.01 | iOS kapsamının Compose karşılığı; çevrimdışı gönderim; FCM |
-| 5. Yapay zekâ | 27–29 | 06.01 – 08.01 | Yapay zekâ modülü ve sağlayıcı soyutlama; fotoğraf analizi; birim, öncelik ve risk önerisi; mükerrer tespiti; değerlendirme seti |
+| 0. Hazırlık | 1–2 | 30.11 – 01.12 | Uygulama planı, depo yapısı, CI iskeleti, Docker Compose ortamı, sunucu iskeleti ve sürüm uyumluluğu testi |
+| 1. Sunucu | 3–10 | 02.12 – 11.12 | Kimlik ve yetki; organizasyon verileri ve toplu içe aktarma; bildirim ve medya; iş emri durum makinesi, atama ve bekleme; termin motoru ve eskalasyon; bildirim merkezi; dashboard, harita katmanları, Excel ve PDF; QR çözümleme ve etiketler; denetim kaydı, temel izleme, demo verisi |
+| 2. Web | 11–17 | 14.12 – 22.12 | Tasarım sistemi ve oturum; PWA bildirim formu, QR okuma ve çevrimdışı kuyruk; İSG değerlendirme; birim ve görev ekranları; harita ve dashboard; yönetim ekranları |
+| 3. Mobil | 18–26 | 23.12 – 05.01 | Ortak API istemcisi paketi ve Expo iskeleti; bildirim (kamera, video, harita, ses, QR); bildirimlerim ve bildirim merkezi; görevler ve atama; İSG işlemleri ve harita; çevrimdışı kuyruk; push; testler; iOS ve Android sürüm derlemeleri |
+| 4. Yapay zekâ | 27–29 | 06.01 – 08.01 | Yapay zekâ modülü ve sağlayıcı soyutlama; fotoğraf analizi; birim, öncelik ve risk önerisi; mükerrer tespiti; değerlendirme seti |
 | Kapanış | 30 | 11.01 | Hata düzeltme, dokümantasyon, sürüm 1.0 etiketi, final demo |
 
 ### 16.2 Kilometre taşları
 
 | Kod | Tarih | Kilometre taşı | Kabul ölçütü |
 |---|---|---|---|
-| M0 | 01.12.2026 | Altyapı hazır | Servisler Docker Compose ile ayağa kalkıyor; CI hattı yeşil |
+| M0 | 01.12.2026 | Altyapı hazır | Servisler Docker Compose ile ayağa kalkıyor; sürüm uyumluluğu testi ve CI hattı yeşil |
 | M1 | 11.12.2026 | API v1 | UAT-02, 03, 04, 05 ve 06 API düzeyinde geçiyor; OpenAPI sözleşmesi donduruldu |
 | M2 | 22.12.2026 | Web MVP | Web paneli ve PWA demo ortamında; Playwright kritik senaryoları yeşil |
-| M3 | 30.12.2026 | iOS sürümü | UAT-01 iOS'ta geçiyor; TestFlight veya simülatör demosu yapıldı |
-| M4 | 05.01.2027 | Android sürümü | Bildirim ve görev akışları APK ile çalışıyor |
+| M3 | 30.12.2026 | Mobil ara sürüm | UAT-01 ve UAT-09 iOS ve Android'de geçiyor |
+| M4 | 05.01.2027 | Mobil sürüm | Tüm roller mobilde çalışıyor; APK ve iOS derlemesi hazır |
 | M5 | 08.01.2027 | Yapay zekâ modülü | UAT-08 geçiyor; kabul oranı dashboard'da izleniyor |
 | M6 | 11.01.2027 | Sürüm 1.0 | Tüm kabul senaryoları demo ortamında gösterildi |
 
@@ -1233,7 +1244,7 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 - Günlük durum toplantısında bir önceki günün çıktısı, günün planı ve engeller paylaşılır.
 - Her cuma çalışan sürüm demo ortamına alınır ve mentora gösterilir.
 - Kapsam değişiklikleri bu dokümanın revizyon geçmişine işlenir. Günlük iş kırılımı `docs/daily_plan.md` dosyasında tutulur.
-- Öncelik sırası: Faz 0–2 (web MVP) ürünün satılabilir çekirdeğidir. Süre yetmezse Faz 4 ve 5 ikinci iterasyona taşınır; çekirdek kapsamdan ödün verilmez.
+- Öncelik sırası: Faz 0–2 (web MVP) ürünün satılabilir çekirdeğidir, ardından mobil gelir. Süre yetmezse önce Faz 4 (yapay zekâ), ardından mobildeki İSG ekranları ikinci iterasyona taşınır; çekirdek kapsamdan ödün verilmez.
 
 ## 17. Riskler, bağımlılıklar ve açık konular
 
@@ -1244,11 +1255,12 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 | R-01 | Kapsamın 30 iş gününe sığmaması | Orta | Yüksek | MVP önceliği, haftalık demo, kapsam değişikliklerinin backlog'a alınması |
 | R-02 | Saha çalışanlarının sistemi benimsememesi | Orta | Yüksek | Üç adımda bildirim, sesle yazdırma, "bildiriminiz çözüldü" geri dönüşü, kısa tanıtım videosu |
 | R-03 | Tesis içinde zayıf mobil kapsama | Orta | Orta | Çevrimdışı kuyruk ve otomatik yeniden gönderim |
-| R-04 | Kapalı alanlarda GPS sapması | Yüksek | Orta | Pin ile konum düzeltme ve alan seçimi; kat planı katmanı sonraki sürümde |
+| R-04 | Kapalı alanlarda GPS sapması | Yüksek | Orta | QR kod ile alan ve ekipman seçimi, pin ile konum düzeltme; kat planı katmanı sonraki sürümde |
 | R-05 | İşlerin yanlış birime yönlendirilmesi | Orta | Orta | Kategoriye göre birim önerisi, birim iadesi akışı, iade oranının raporlanması |
-| R-06 | Medya depolamasının hızlı büyümesi | Orta | Orta | İstemcide sıkıştırma, boyut ve süre sınırı, saklama politikası |
+| R-06 | Medya depolamasının hızlı büyümesi | Orta | Orta | İstemcide sıkıştırma, boyut ve süre sınırı, yarım kalan dosyaların temizliği, saklama politikası |
 | R-07 | Bulut yapay zekâ kullanımında veri gizliliği kaygısı | Orta | Yüksek | Yerel model seçeneği, varsayılan kapalı mod, kişisel verinin modele gönderilmemesi |
 | R-08 | Açık depoda gizli bilgi sızıntısı | Düşük | Yüksek | gitleaks taraması, ortam değişkenleri, tamamen kurgusal demo verisi |
+| R-09 | Yeni sunucu sürümlerinde kütüphane uyumsuzluğu | Orta | Yüksek | Gün 2'de uyumluluk testi; gerekirse Spring Boot 3.5 ve Java 21 (MK-13) |
 
 ### 17.2 Bağımlılıklar
 
@@ -1256,9 +1268,10 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 |---|---|---|
 | Demo sunucusu ve alan adı | HTTPS, PWA, haftalık demolar | 11.12.2026 |
 | Uydu görüntülü harita altlığı | Tesis ve alan çizimi | 14.12.2026 |
-| Apple Developer Program hesabı | APNs push, TestFlight dağıtımı | 23.12.2026 |
+| Expo hesabı (EAS Build) | Mobil derlemeler | 23.12.2026 |
+| Apple Developer Program hesabı | APNs push, TestFlight dağıtımı | 31.12.2026 |
 | Firebase projesi | Android push (FCM) | 31.12.2026 |
-| Yapay zekâ sağlayıcı anahtarı veya yerel model sunucusu | Faz 5 | 06.01.2027 |
+| Yapay zekâ sağlayıcı anahtarı veya yerel model sunucusu | Faz 4 | 06.01.2027 |
 
 ### 17.3 Açık konular
 
