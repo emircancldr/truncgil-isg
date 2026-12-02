@@ -17,6 +17,11 @@ daily_plan.md
 build/
 .gradle/
 out/
+bin/
+.classpath
+.project
+.settings/
+.factorypath
 *.class
 *.log
 hs_err_pid*

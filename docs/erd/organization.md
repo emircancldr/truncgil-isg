@@ -1,0 +1,93 @@
+# Organizasyon verileri
+
+Migration: `backend/src/main/resources/db/migration/V2__organization.sql` · Modül: `organization`
+
+Tesis, alan, birim, kategori ve ekipman ana verileri. Ana veriler silinmez, `is_active = false` ile
+pasife alınır. Ortak denetim alanları (`created_at`, `created_by`, `updated_at`, `updated_by`,
+`version`) tüm tablolarda vardır ve diyagramda gösterilmez.
+
+```mermaid
+erDiagram
+    site ||--o{ location : "içerir"
+    location |o--o{ location : "alt alan"
+    location ||--o{ equipment : "bulunur"
+    unit |o--o{ unit : "alt birim"
+    unit |o--o{ equipment : "bakımından sorumlu"
+    unit |o--o{ category : "varsayılan birim"
+    category |o--o{ category : "alt kategori"
+
+    site {
+        uuid id PK
+        varchar code UK
+        varchar name
+        text address
+        geometry boundary "MultiPolygon, 4326"
+        boolean is_active
+    }
+    location {
+        uuid id PK
+        uuid site_id FK
+        uuid parent_id FK
+        ltree path UK
+        varchar code "tesis içinde benzersiz"
+        varchar qr_code UK
+        varchar name
+        varchar type
+        geometry area "Polygon, 4326"
+        boolean is_active
+    }
+    unit {
+        uuid id PK
+        uuid parent_id FK
+        varchar code UK
+        varchar name
+        varchar type
+        boolean is_active
+    }
+    category {
+        uuid id PK
+        uuid parent_id FK
+        varchar code UK
+        varchar name
+        uuid default_unit_id FK
+        varchar default_priority
+        boolean is_active
+    }
+    equipment {
+        uuid id PK
+        uuid location_id FK
+        uuid unit_id FK
+        varchar code UK
+        varchar qr_code UK
+        varchar name
+        varchar type
+        varchar criticality
+        boolean is_active
+    }
+```
+
+## Kurallar
+
+| Tablo | Alan | İzin verilen değerler |
+| --- | --- | --- |
+| location | type | `BUILDING`, `FLOOR`, `ZONE`, `ROOM`, `LINE`, `OUTDOOR` |
+| unit | type | `DEPARTMENT`, `UNIT`, `TEAM` |
+| category | default_priority | `P1`, `P2`, `P3`, `P4` |
+| equipment | criticality | `LOW`, `MEDIUM`, `HIGH`, `CRITICAL` |
+
+## Alan hiyerarşisi (ltree)
+
+Her alanın `path` değeri, kökten kendisine kadar tüm alanların kimliklerinden (tiresiz UUID)
+oluşur: `<bina>.<kat>.<oda>`. Bir alanın altındaki tüm kayıtlar GiST indeksli tek sorguyla bulunur:
+
+```sql
+SELECT * FROM location WHERE path <@ '<bina-path>'::ltree ORDER BY path;
+```
+
+## İndeksler
+
+- GiST: `site.boundary`, `location.area`, `location.path`
+- Benzersiz: `site.code`, `location.path`, `location(site_id, code)`, `location.qr_code`,
+  `unit.code`, `category.code`, `equipment.code`, `equipment.qr_code`
+- Yabancı anahtar indeksleri: `location.parent_id`, `unit.parent_id`, `category.parent_id`,
+  `category.default_unit_id`, `equipment.location_id`, `equipment.unit_id`

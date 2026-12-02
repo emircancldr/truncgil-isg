@@ -1,0 +1,14 @@
+package com.truncgil.isg.organization.domain;
+
+import java.util.Optional;
+import java.util.UUID;
+
+/** Persistence port for {@link Site}. Implemented in the infrastructure layer. */
+public interface SiteRepository {
+
+    <S extends Site> S save(S entity);
+
+    Optional<Site> findById(UUID id);
+
+    Optional<Site> findByCode(String code);
+}
