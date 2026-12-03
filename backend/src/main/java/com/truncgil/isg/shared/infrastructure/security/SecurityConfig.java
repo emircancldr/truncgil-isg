@@ -27,7 +27,13 @@ class SecurityConfig {
         "/swagger-ui.html"
     };
 
+    /**
+     * CSRF protection is disabled on purpose: the API is stateless, never uses session cookies and
+     * authenticates with a bearer token in the Authorization header, which browsers do not attach
+     * to cross-site requests automatically.
+     */
     @Bean
+    @SuppressWarnings("java:S4502")
     SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())

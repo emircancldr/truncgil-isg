@@ -21,6 +21,11 @@ repositories {
     mavenCentral()
 }
 
+// Resolved versions are pinned in gradle.lockfile; refresh with: ./gradlew dependencies --write-locks
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 val springModulithVersion = "2.2.0"
 val springdocVersion = "3.2.1"
 val archunitVersion = "1.5.1"
