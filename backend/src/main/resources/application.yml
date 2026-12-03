@@ -48,12 +48,27 @@ logging:
 isg:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  security:
+    jwt:
+      # PEM text or a path to a PEM file holding an RSA private key of at least 2048 bits.
+      private-key: ${ISG_JWT_PRIVATE_KEY:}
+    # Token lifetimes, lockout and the login rate limit (isg.security.auth.*) default to the
+    # values in AuthSettings.
+  bootstrap:
+    admin:
+      employee-no: ${ISG_BOOTSTRAP_ADMIN_EMPLOYEE_NO:admin}
+      full-name: ${ISG_BOOTSTRAP_ADMIN_FULL_NAME:Sistem Yöneticisi}
+      password: ${ISG_BOOTSTRAP_ADMIN_PASSWORD:}
 
 ---
 spring:
   config:
     activate:
       on-profile: local
+isg:
+  security:
+    jwt:
+      allow-ephemeral-key: true
 logging:
   level:
     com.truncgil.isg: debug
@@ -65,6 +80,13 @@ spring:
       on-profile: test
   flyway:
     locations: classpath:db/migration, classpath:db/test-migration
+isg:
+  security:
+    jwt:
+      allow-ephemeral-key: true
+    auth:
+      # The lowest BCrypt cost keeps the tests fast; production uses 12.
+      bcrypt-strength: 4
 logging:
   level:
     org.flywaydb: warn

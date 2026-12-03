@@ -13,4 +13,9 @@ public interface AppUserRepository {
     Optional<AppUser> findByEmployeeNo(String employeeNo);
 
     Optional<AppUser> findByEmailIgnoreCase(String email);
+
+    /** Loads the user with a row lock, so concurrent logins update the counters one by one. */
+    Optional<AppUser> findWithLockById(UUID id);
+
+    long count();
 }

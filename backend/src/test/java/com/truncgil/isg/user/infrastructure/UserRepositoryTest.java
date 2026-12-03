@@ -66,26 +66,42 @@ class UserRepositoryTest {
 
     @Test
     void storesRolePermissionsUserRolesAndUnitMemberships() {
-        Permission create = permissions.save(new Permission("report.create", "Bildirim oluşturma"));
-        Permission view = permissions.save(new Permission("report.view.own", "Kendi bildirimleri"));
-        Role employee = new Role("EMPLOYEE", "Çalışan", true);
-        employee.grant(create);
-        employee.grant(view);
-        roles.save(employee);
+        Permission create = permissions.save(new Permission("qa.alpha", "Test izni A"));
+        Permission view = permissions.save(new Permission("qa.beta", "Test izni B"));
+        Role auditor = new Role("QA_AUDITOR", "Test rolü", false);
+        auditor.grant(create);
+        auditor.grant(view);
+        roles.save(auditor);
         AppUser user = users.save(new AppUser("10042", "Ayşe Yılmaz", HASH));
         Unit unit = units.save(new Unit("ELEK", "Elektrik Bakım", UnitType.UNIT));
         Instant now = Instant.now();
-        userRoles.save(new UserRole(user, employee, null, now));
+        userRoles.save(new UserRole(user, auditor, null, now));
         unitMembers.save(new UnitMember(unit.getId(), user, MemberRole.MANAGER, "Elektrik Bakım Şefi", now));
         flushAndClear();
 
-        assertThat(roles.findByCode("EMPLOYEE").orElseThrow().getPermissions())
+        assertThat(roles.findByCode("QA_AUDITOR").orElseThrow().getPermissions())
                 .extracting(Permission::getCode)
-                .containsExactlyInAnyOrder("report.create", "report.view.own");
+                .containsExactlyInAnyOrder("qa.alpha", "qa.beta");
         assertThat(userRoles.findByIdUserId(user.getId())).singleElement()
-                .satisfies(r -> assertThat(r.getId().roleId()).isEqualTo(employee.getId()));
+                .satisfies(r -> assertThat(r.getId().roleId()).isEqualTo(auditor.getId()));
         assertThat(unitMembers.findByIdUnitId(unit.getId())).singleElement()
                 .satisfies(m -> assertThat(m.getMemberRole()).isEqualTo(MemberRole.MANAGER));
+        assertThat(roles.findCodesByUserId(user.getId())).containsExactly("QA_AUDITOR");
+    }
+
+    @Test
+    void seedsTheSixSystemRolesWithTheirPermissions() {
+        assertThat(java.util.List.of("EMPLOYEE", "UNIT_STAFF", "UNIT_MANAGER", "OHS_SPECIALIST",
+                "EXECUTIVE", "SYSTEM_ADMIN"))
+                .allSatisfy(code -> assertThat(roles.findByCode(code))
+                        .hasValueSatisfying(role -> assertThat(role.isSystem()).isTrue()));
+        assertThat(permissions.findCodesByRoleCodes(java.util.List.of("EMPLOYEE")))
+                .containsExactlyInAnyOrder("report.create", "report.read.own");
+        assertThat(permissions.findCodesByRoleCodes(java.util.List.of("OHS_SPECIALIST")))
+                .contains("report.review", "workorder.verify", "analytics.read.all")
+                .doesNotContain("admin.users", "workorder.assign");
+        assertThat(permissions.findCodesByRoleCodes(java.util.List.of("SYSTEM_ADMIN")))
+                .contains("admin.users", "audit.read");
     }
 
     private void flushAndClear() {

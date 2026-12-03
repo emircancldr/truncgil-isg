@@ -1,0 +1,40 @@
+meta {
+  name: 03 Refresh
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/refresh
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "refreshToken": "{{refreshToken}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("previousRefreshToken", bru.getVar("refreshToken"));
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("accessToken", res.body.accessToken);
+    bru.setVar("refreshToken", res.body.refreshToken);
+  }
+}
+
+tests {
+  test("rotates the refresh token", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.refreshToken).to.not.equal(bru.getVar("previousRefreshToken"));
+  });
+}
+
+docs {
+  Her refresh token bir kez kullanılır. "05 Reuse old refresh token" eski token'ı tekrar
+  gönderir ve oturumun tamamen kapandığını gösterir.
+}

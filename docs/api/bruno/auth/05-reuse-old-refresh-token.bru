@@ -1,0 +1,29 @@
+meta {
+  name: 05 Reuse old refresh token
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/refresh
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "refreshToken": "{{previousRefreshToken}}"
+  }
+}
+
+tests {
+  test("rejects the used token and ends the session", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body.code).to.equal("INVALID_REFRESH_TOKEN");
+  });
+}
+
+docs {
+  "03 Refresh" sonrası çalıştır. Kullanılmış token tekrar geldiği için aile iptal edilir;
+  "03 Refresh" de artık 401 döner, yeniden giriş gerekir.
+}

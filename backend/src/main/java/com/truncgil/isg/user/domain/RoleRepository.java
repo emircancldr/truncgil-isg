@@ -1,5 +1,6 @@
 package com.truncgil.isg.user.domain;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -11,4 +12,7 @@ public interface RoleRepository {
     Optional<Role> findById(UUID id);
 
     Optional<Role> findByCode(String code);
+
+    /** Codes of the system roles granted to the user directly. */
+    List<String> findCodesByUserId(UUID userId);
 }

@@ -1,0 +1,30 @@
+package com.truncgil.isg.user.api;
+
+import com.truncgil.isg.user.application.ProfileService;
+import com.truncgil.isg.user.application.UserProfile;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.UUID;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/v1/me")
+@Tag(name = "Me", description = "The signed-in user")
+class MeController {
+
+    private final ProfileService profiles;
+
+    MeController(ProfileService profiles) {
+        this.profiles = profiles;
+    }
+
+    @GetMapping
+    @Operation(summary = "Profile, roles, permissions and unit memberships of the current user")
+    UserProfile me(@AuthenticationPrincipal Jwt jwt) {
+        return profiles.profile(UUID.fromString(jwt.getSubject()));
+    }
+}

@@ -6,6 +6,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import java.time.Duration;
 import java.time.Instant;
 
 /** A person who can log in. Users are deactivated, never deleted. */
@@ -43,6 +44,8 @@ public class AppUser extends BaseEntity {
 
     private Instant lastLoginAt;
 
+    private Instant lockedUntil;
+
     private Instant kvkkConsentAt;
 
     protected AppUser() {
@@ -67,6 +70,43 @@ public class AppUser extends BaseEntity {
 
     public void giveKvkkConsent(Instant at) {
         this.kvkkConsentAt = at;
+    }
+
+    /** True while a temporary lock from failed logins is in effect. */
+    public boolean isLockedAt(Instant now) {
+        return lockedUntil != null && lockedUntil.isAfter(now);
+    }
+
+    /**
+     * Counts a failed login. Reaching {@code maxAttempts} locks the account for
+     * {@code lockDuration} and starts the count again.
+     *
+     * @return true when this attempt locked the account
+     */
+    public boolean recordFailedLogin(Instant now, int maxAttempts, Duration lockDuration) {
+        failedLoginCount++;
+        if (failedLoginCount < maxAttempts) {
+            return false;
+        }
+        failedLoginCount = 0;
+        lockedUntil = now.plus(lockDuration);
+        return true;
+    }
+
+    public void recordSuccessfulLogin(Instant now) {
+        failedLoginCount = 0;
+        lockedUntil = null;
+        lastLoginAt = now;
+    }
+
+    /** Stores a new password hash; the user is no longer asked to change the password. */
+    public void changePasswordHash(String newPasswordHash) {
+        this.passwordHash = newPasswordHash;
+        this.mustChangePassword = false;
+    }
+
+    public boolean isActive() {
+        return status == UserStatus.ACTIVE;
     }
 
     public void deactivate() {
@@ -111,6 +151,10 @@ public class AppUser extends BaseEntity {
 
     public Instant getLastLoginAt() {
         return lastLoginAt;
+    }
+
+    public Instant getLockedUntil() {
+        return lockedUntil;
     }
 
     public Instant getKvkkConsentAt() {

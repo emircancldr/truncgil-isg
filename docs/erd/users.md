@@ -1,8 +1,8 @@
 # Kullanıcı ve yetki
 
-Migration: `backend/src/main/resources/db/migration/V3__users.sql` · Modül: `user`
+Migration: `V3__users.sql`, `V4__refresh_token.sql` (`locked_until`), `R__seed_roles.sql` · Modül: `user`
 
-Sistem rolleri (`EMPLOYEE`, `HSE_SPECIALIST` vb.) `user_role` üzerinden doğrudan atanır. Birim
+Sistem rolleri (`EMPLOYEE`, `OHS_SPECIALIST` vb.) `user_role` üzerinden doğrudan atanır. Birim
 rolleri (birim sorumlusu, birim personeli) `unit_member.member_role` alanından gelir ve yalnızca
 o birimin kayıtlarını kapsar. Roller izin setleridir; yeni rol tanımlamak kod değişikliği gerektirmez.
 
@@ -27,6 +27,7 @@ erDiagram
         boolean must_change_password
         smallint failed_login_count
         timestamptz last_login_at
+        timestamptz locked_until
         timestamptz kvkk_consent_at
     }
     role {
@@ -70,3 +71,22 @@ erDiagram
 - `unit_member.unit_id`, `organization` modülündeki `unit` tablosuna yabancı anahtarla bağlıdır;
   kodda modül sınırını korumak için yalnızca kimlik (UUID) olarak tutulur.
 - Kullanıcılar silinmez; `status = 'INACTIVE'` ile pasife alınır.
+- `locked_until`: beş hatalı girişten sonra 15 dakika ileriye ayarlanır; süre dolunca hesap kendiliğinden
+  açılır. `status = 'LOCKED'` ise yöneticinin kalıcı kilididir.
+
+## Roller ve izinler
+
+`R__seed_roles.sql` tekrarlanabilir migration'dır; dosya değişince yeniden çalışır. Sistem rollerinin
+izinleri bu listeyle birebir eşitlenir, yöneticinin eklediği rollere dokunulmaz.
+
+| Rol | Ad | İzinler (hepsinde `report.create`, `report.read.own` var) |
+| --- | --- | --- |
+| `EMPLOYEE` | Çalışan | – |
+| `UNIT_STAFF` | Birim personeli | `workorder.read.own`, `workorder.work` |
+| `UNIT_MANAGER` | Birim sorumlusu | `workorder.read.unit`, `workorder.work`, `workorder.assign`, `analytics.read.unit` |
+| `OHS_SPECIALIST` | İSG uzmanı | `report.review`, `workorder.verify`, `workorder.read.all`, `analytics.read.all` |
+| `EXECUTIVE` | Üst yönetim | `workorder.read.all`, `analytics.read.all` |
+| `SYSTEM_ADMIN` | Sistem yöneticisi | `admin.users`, `admin.roles`, `admin.organization`, `admin.settings`, `audit.read` |
+
+`UNIT_MANAGER` ve `UNIT_STAFF` kullanıcıya doğrudan atanmaz; `unit_member.member_role` değeri
+`MANAGER` veya `STAFF` olan kullanıcı bu rolün izinlerini alır.

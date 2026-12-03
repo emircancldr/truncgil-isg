@@ -1,5 +1,7 @@
 package com.truncgil.isg.user.domain;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -11,4 +13,7 @@ public interface PermissionRepository {
     Optional<Permission> findById(UUID id);
 
     Optional<Permission> findByCode(String code);
+
+    /** Distinct permission codes of the given roles. */
+    List<String> findCodesByRoleCodes(Collection<String> roleCodes);
 }

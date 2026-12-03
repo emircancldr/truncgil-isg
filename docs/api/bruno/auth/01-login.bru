@@ -1,0 +1,39 @@
+meta {
+  name: 01 Login
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "login": "{{login}}",
+    "password": "{{password}}"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("accessToken", res.body.accessToken);
+    bru.setVar("refreshToken", res.body.refreshToken);
+  }
+}
+
+tests {
+  test("returns a token pair", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.tokenType).to.equal("Bearer");
+    expect(res.body.accessToken).to.be.a("string");
+    expect(res.body.refreshToken).to.be.a("string");
+  });
+}
+
+docs {
+  Sicil no veya e-posta ile giriş. İlk yönetici `passwordChangeRequired: true` alır;
+  önce "04 Change password" isteğini çalıştır.
+}
