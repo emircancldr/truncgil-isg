@@ -82,8 +82,23 @@ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out infra/secrets/
 
 Diğer profillerde anahtar zorunludur; yoksa uygulama başlamaz.
 
-**Bruno:** `docs/api/bruno` klasörünü Bruno'da aç, `local` ortamını seç, `password` ve `newPassword`
-değerlerini gir ve istekleri sırayla çalıştır.
+### Yönetim
+
+`/api/v1/admin/**` altındaki uçlar en az bir yönetim izni ister; her uç ayrıca kendi iznini kontrol eder
+(`admin.organization`, `admin.users`, `admin.roles`). Kayıt güncellerken `GET` yanıtındaki `ETag` değeri
+`If-Match` başlığıyla gönderilir; başlık yoksa `428`, kayıt bu arada değiştiyse `409` döner.
+
+| Uç nokta | Açıklama |
+| --- | --- |
+| `/api/v1/admin/sites`, `/locations`, `/units`, `/categories`, `/equipment` | Tesis, alan ağacı (GeoJSON alan çizimi), birim, kategori, ekipman |
+| `/api/v1/admin/users` | Kullanıcı listeleme, oluşturma (geçici şifre), pasife alma, şifre sıfırlama, rol ve birim atama |
+| `/api/v1/admin/users/bulk-assign` | Filtre veya id listesiyle toplu rol ve birim atama |
+| `/api/v1/admin/users/import` | Excel/CSV ile personel aktarma, hata raporu, şablon |
+| `/api/v1/admin/roles`, `/permissions` | Özel roller (izin setleri); sistem rolleri salt okunur |
+| `GET /api/v1/qr/{code}` | QR etiketinden alan, ekipman ve harita merkezi (tüm kullanıcılar) |
+
+**Bruno:** `docs/api/bruno` klasörünü Bruno'da aç ve `local` ortamını seç. `password`, `newPassword` ve
+`initialPassword` değerlerini gir. Önce `auth`, sonra `admin` klasöründeki istekleri sırayla çalıştır.
 
 ### Testler
 

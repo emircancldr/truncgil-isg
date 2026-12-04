@@ -1,6 +1,5 @@
-package com.truncgil.isg.identity.domain;
+package com.truncgil.isg.shared.domain;
 
-import com.truncgil.isg.shared.domain.BusinessRuleException;
 import java.nio.charset.StandardCharsets;
 
 /**

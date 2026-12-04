@@ -14,4 +14,6 @@ public interface UnitMemberRepository {
     List<UnitMember> findByIdUserId(UUID userId);
 
     List<UnitMember> findByIdUnitId(UUID unitId);
+
+    void delete(UnitMember entity);
 }

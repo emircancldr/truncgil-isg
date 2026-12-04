@@ -30,6 +30,8 @@ val springModulithVersion = "2.2.0"
 val springdocVersion = "3.2.1"
 val archunitVersion = "1.5.1"
 val bucket4jVersion = "8.23.0"
+val poiVersion = "6.0.0"
+val commonsCsvVersion = "1.14.1"
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
@@ -46,6 +48,8 @@ dependencies {
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springdocVersion")
     implementation("com.bucket4j:bucket4j_jdk17-core:$bucket4jVersion")
     implementation("com.github.ben-manes.caffeine:caffeine")
+    implementation("org.apache.poi:poi-ooxml:$poiVersion")
+    implementation("org.apache.commons:commons-csv:$commonsCsvVersion")
     runtimeOnly("org.postgresql:postgresql")
     runtimeOnly("org.springframework.modulith:spring-modulith-actuator")
 

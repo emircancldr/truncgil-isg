@@ -1,0 +1,40 @@
+meta {
+  name: 02 Create site
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/admin/sites
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "code": "IST-01",
+    "name": "İstanbul Fabrikası",
+    "address": "Tuzla OSB",
+    "boundary": {
+      "type": "MultiPolygon",
+      "coordinates": [[[[29.30, 40.82], [29.31, 40.82], [29.31, 40.83], [29.30, 40.83], [29.30, 40.82]]]]
+    }
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("siteId", res.body.id);
+  }
+}
+
+tests {
+  test("creates the site", function () {
+    expect(res.status).to.equal(201);
+    expect(res.headers.etag).to.equal('"0"');
+  });
+}

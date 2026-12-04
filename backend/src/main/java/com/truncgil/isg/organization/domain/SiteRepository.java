@@ -1,5 +1,6 @@
 package com.truncgil.isg.organization.domain;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -11,4 +12,8 @@ public interface SiteRepository {
     Optional<Site> findById(UUID id);
 
     Optional<Site> findByCode(String code);
+
+    List<Site> findAllByOrderByCodeAsc();
+
+    <S extends Site> S saveAndFlush(S entity);
 }

@@ -49,6 +49,16 @@ public abstract class BaseEntity {
         this.updatedBy = by;
     }
 
+    /**
+     * Rejects a change made on an outdated copy. The client sends the version it read (ETag) and
+     * the change is refused when the record has been updated since.
+     */
+    public void checkVersion(int expectedVersion) {
+        if (version == null || version != expectedVersion) {
+            throw new VersionConflictException();
+        }
+    }
+
     public UUID getId() {
         return id;
     }

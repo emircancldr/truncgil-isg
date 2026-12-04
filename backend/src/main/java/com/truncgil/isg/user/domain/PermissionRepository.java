@@ -16,4 +16,8 @@ public interface PermissionRepository {
 
     /** Distinct permission codes of the given roles. */
     List<String> findCodesByRoleCodes(Collection<String> roleCodes);
+
+    List<Permission> findAllByOrderByCodeAsc();
+
+    List<Permission> findAllByCodeIn(Collection<String> codes);
 }

@@ -50,6 +50,10 @@ public class Category extends BaseEntity {
         this.defaultPriority = priority;
     }
 
+    public void rename(String name) {
+        this.name = name;
+    }
+
     public void deactivate() {
         this.active = false;
     }

@@ -18,4 +18,6 @@ public interface AppUserRepository {
     Optional<AppUser> findWithLockById(UUID id);
 
     long count();
+
+    <S extends AppUser> S saveAndFlush(S entity);
 }

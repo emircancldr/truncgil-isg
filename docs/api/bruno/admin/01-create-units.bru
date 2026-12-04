@@ -1,0 +1,41 @@
+meta {
+  name: 01 Create units
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/admin/units
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "code": "ELEK",
+    "name": "Elektrik Bakım",
+    "type": "UNIT"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("unitId", res.body.id);
+  }
+}
+
+tests {
+  test("creates the unit (409 when it already exists)", function () {
+    expect([201, 409]).to.include(res.status);
+  });
+}
+
+docs {
+  Örnek personel dosyası ELEK ve MEK birimlerini kullanır. Bu isteği bir kez "ELEK",
+  bir kez de kodu "MEK", adı "Mekanik Bakım" olacak şekilde çalıştır.
+  Önce auth klasöründen giriş yap ve gerekiyorsa şifreyi değiştir.
+}

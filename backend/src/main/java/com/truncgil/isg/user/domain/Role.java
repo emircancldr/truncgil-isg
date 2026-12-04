@@ -40,6 +40,15 @@ public class Role extends BaseEntity {
         this.system = system;
     }
 
+    public void rename(String name) {
+        this.name = name;
+    }
+
+    public void replacePermissions(Set<Permission> newPermissions) {
+        permissions.clear();
+        permissions.addAll(newPermissions);
+    }
+
     public void grant(Permission permission) {
         permissions.add(permission);
     }

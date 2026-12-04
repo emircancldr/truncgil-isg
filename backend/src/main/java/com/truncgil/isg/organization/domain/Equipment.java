@@ -59,6 +59,10 @@ public class Equipment extends BaseEntity {
         this.qrCode = qrCode;
     }
 
+    public void rename(String name) {
+        this.name = name;
+    }
+
     public void deactivate() {
         this.active = false;
     }

@@ -14,4 +14,10 @@ public interface EquipmentRepository {
     Optional<Equipment> findByQrCode(String qrCode);
 
     List<Equipment> findByLocationId(UUID locationId);
+
+    Optional<Equipment> findByCode(String code);
+
+    boolean existsByLocationIdAndActiveTrue(UUID locationId);
+
+    <S extends Equipment> S saveAndFlush(S entity);
 }

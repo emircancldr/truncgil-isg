@@ -6,6 +6,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.ColumnTransformer;
 import org.locationtech.jts.geom.Polygon;
@@ -69,6 +71,25 @@ public class Location extends BaseEntity {
 
     public boolean isAncestorOf(Location other) {
         return other.path.startsWith(path + ".");
+    }
+
+    /** Ids of all ancestors and of this location, from the root down. */
+    public List<UUID> pathIds() {
+        return Arrays.stream(path.split("\\.")).map(Location::labelToId).toList();
+    }
+
+    public int depth() {
+        return path.split("\\.").length;
+    }
+
+    private static UUID labelToId(String label) {
+        return UUID.fromString(label.substring(0, 8) + "-" + label.substring(8, 12) + "-"
+                + label.substring(12, 16) + "-" + label.substring(16, 20) + "-"
+                + label.substring(20));
+    }
+
+    public void changeType(LocationType type) {
+        this.type = type;
     }
 
     public void assignQrCode(String qrCode) {

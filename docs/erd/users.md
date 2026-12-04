@@ -1,6 +1,6 @@
 # Kullanıcı ve yetki
 
-Migration: `V3__users.sql`, `V4__refresh_token.sql` (`locked_until`), `R__seed_roles.sql` · Modül: `user`
+Migration: `V3__users.sql`, `V4__refresh_token.sql` (`locked_until`), `V5__import_job.sql`, `R__seed_roles.sql` · Modül: `user`
 
 Sistem rolleri (`EMPLOYEE`, `OHS_SPECIALIST` vb.) `user_role` üzerinden doğrudan atanır. Birim
 rolleri (birim sorumlusu, birim personeli) `unit_member.member_role` alanından gelir ve yalnızca
@@ -90,3 +90,33 @@ izinleri bu listeyle birebir eşitlenir, yöneticinin eklediği rollere dokunulm
 
 `UNIT_MANAGER` ve `UNIT_STAFF` kullanıcıya doğrudan atanmaz; `unit_member.member_role` değeri
 `MANAGER` veya `STAFF` olan kullanıcı bu rolün izinlerini alır.
+
+## Toplu içe aktarma
+
+```mermaid
+erDiagram
+    app_user ||--o{ import_job : "başlatır"
+    import_job {
+        uuid id PK
+        varchar type
+        varchar status
+        varchar file_name
+        int total_rows
+        int success_rows
+        int error_rows
+        text error_report "CSV"
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz completed_at
+    }
+```
+
+- Dosya istek sırasında işlenir; Excel (.xlsx, .xls) veya CSV (`;` ya da `,`, UTF-8 ya da Windows-1254) olabilir.
+- Sütunlar: **Sicil No**, **Ad Soyad** (zorunlu), E-posta, Telefon, Unvan, Birim Kodu, Birim Rolü
+  (`Personel` veya `Sorumlu`). Başlıklarda büyük/küçük harf, boşluk ve Türkçe karakter fark etmez.
+- Yeni sicil numarası kullanıcı olarak açılır, `EMPLOYEE` rolünü ve istekteki ilk şifreyi alır; ilk girişte
+  şifre değiştirmek zorunludur. Var olan sicil numarasının bilgileri güncellenir, şifresine dokunulmaz.
+- Hatalı satırlar atlanır ve `error_report` alanına yazılır; `GET /admin/users/import/{id}/errors.csv`
+  ile indirilir. Planda dosyaların nesne deposunda tutulması öngörülüyordu (`file_key`); medya altyapısı
+  Gün 6'da geldiğinde rapor oraya taşınabilir.
+- Bir dosyada en fazla 5000 satır, 5 MB olabilir. Örnek dosya: `docs/samples/personel-ornek.csv`.

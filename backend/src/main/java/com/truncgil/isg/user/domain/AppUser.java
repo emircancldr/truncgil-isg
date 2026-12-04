@@ -57,6 +57,11 @@ public class AppUser extends BaseEntity {
         this.passwordHash = passwordHash;
     }
 
+    public void updateProfile(String fullName, String email, String phone, String jobTitle) {
+        this.fullName = fullName;
+        updateContact(email, phone, jobTitle);
+    }
+
     public void updateContact(String email, String phone, String jobTitle) {
         this.email = email;
         this.phone = phone;
@@ -103,6 +108,24 @@ public class AppUser extends BaseEntity {
     public void changePasswordHash(String newPasswordHash) {
         this.passwordHash = newPasswordHash;
         this.mustChangePassword = false;
+    }
+
+    /**
+     * Sets a temporary password chosen by an administrator. The user must replace it at the next
+     * login; a lock from failed logins is lifted.
+     */
+    public void resetPassword(String temporaryPasswordHash) {
+        this.passwordHash = temporaryPasswordHash;
+        this.mustChangePassword = true;
+        this.failedLoginCount = 0;
+        this.lockedUntil = null;
+    }
+
+    /** Opens a deactivated or locked account again. */
+    public void activate() {
+        this.status = UserStatus.ACTIVE;
+        this.failedLoginCount = 0;
+        this.lockedUntil = null;
     }
 
     public boolean isActive() {

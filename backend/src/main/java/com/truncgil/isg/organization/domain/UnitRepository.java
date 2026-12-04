@@ -14,4 +14,10 @@ public interface UnitRepository {
     Optional<Unit> findByCode(String code);
 
     List<Unit> findByParentId(UUID parentId);
+
+    List<Unit> findAllByOrderByCodeAsc();
+
+    boolean existsByParentIdAndActiveTrue(UUID parentId);
+
+    <S extends Unit> S saveAndFlush(S entity);
 }

@@ -1,9 +1,11 @@
 package com.truncgil.isg.shared.api;
 
 import com.truncgil.isg.shared.domain.BusinessRuleException;
+import com.truncgil.isg.shared.domain.ConflictException;
 import com.truncgil.isg.shared.domain.NotFoundException;
 import com.truncgil.isg.shared.domain.TooManyRequestsException;
 import com.truncgil.isg.shared.domain.UnauthorizedException;
+import com.truncgil.isg.shared.domain.VersionConflictException;
 import jakarta.persistence.OptimisticLockException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,6 +42,11 @@ public class ProblemDetailsHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.UNPROCESSABLE_CONTENT, ex.getCode(), ex.getMessage());
     }
 
+    @ExceptionHandler(ConflictException.class)
+    ProblemDetail handleConflict(ConflictException ex) {
+        return problem(HttpStatus.CONFLICT, ex.getCode(), ex.getMessage());
+    }
+
     @ExceptionHandler(UnauthorizedException.class)
     ProblemDetail handleUnauthorized(UnauthorizedException ex) {
         return problem(HttpStatus.UNAUTHORIZED, ex.getCode(), ex.getMessage());
@@ -52,7 +59,8 @@ public class ProblemDetailsHandler extends ResponseEntityExceptionHandler {
                 .body(problem(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", ex.getMessage()));
     }
 
-    @ExceptionHandler({OptimisticLockingFailureException.class, OptimisticLockException.class})
+    @ExceptionHandler({VersionConflictException.class, OptimisticLockingFailureException.class,
+        OptimisticLockException.class})
     ProblemDetail handleOptimisticLock(Exception ex) {
         return problem(HttpStatus.CONFLICT, "VERSION_CONFLICT",
                 "The record was changed by someone else. Reload and try again.");
@@ -63,6 +71,11 @@ public class ProblemDetailsHandler extends ResponseEntityExceptionHandler {
         LOG.warn("Data integrity violation: {}", ex.getMostSpecificCause().getMessage());
         return problem(HttpStatus.CONFLICT, "DATA_CONFLICT",
                 "The request conflicts with existing data.");
+    }
+
+    @ExceptionHandler(Pages.InvalidSortException.class)
+    ProblemDetail handleInvalidSort(Pages.InvalidSortException ex) {
+        return problem(HttpStatus.BAD_REQUEST, "INVALID_SORT", ex.getMessage());
     }
 
     @ExceptionHandler(AccessDeniedException.class)

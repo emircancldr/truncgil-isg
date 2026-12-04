@@ -1,0 +1,39 @@
+meta {
+  name: 07 Import employees
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/admin/users/import
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:multipart-form {
+  file: @file(../../samples/personel-ornek.csv)
+  initialPassword: {{initialPassword}}
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("importJobId", res.body.jobId);
+  }
+}
+
+tests {
+  test("imports the 50 sample employees", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.totalRows).to.equal(50);
+    expect(res.body.errorRows).to.equal(0);
+  });
+}
+
+docs {
+  docs/samples/personel-ornek.csv dosyasını yükler. İkinci çalıştırmada aynı kişiler
+  "updatedRows" olarak sayılır. Hatalı satırlar "08 Import errors" ile CSV olarak iner.
+}

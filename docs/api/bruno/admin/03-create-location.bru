@@ -1,0 +1,41 @@
+meta {
+  name: 03 Create location
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/admin/locations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "siteId": "{{siteId}}",
+    "code": "B1",
+    "name": "Ana Üretim Binası",
+    "type": "BUILDING",
+    "area": {
+      "type": "Polygon",
+      "coordinates": [[[29.302, 40.822], [29.305, 40.822], [29.305, 40.825], [29.302, 40.825], [29.302, 40.822]]]
+    }
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("locationId", res.body.id);
+  }
+}
+
+tests {
+  test("generates a QR code", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.qrCode).to.match(/^L-/);
+  });
+}

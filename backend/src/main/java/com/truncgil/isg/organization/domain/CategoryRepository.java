@@ -1,5 +1,6 @@
 package com.truncgil.isg.organization.domain;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -11,4 +12,8 @@ public interface CategoryRepository {
     Optional<Category> findById(UUID id);
 
     Optional<Category> findByCode(String code);
+
+    List<Category> findAllByOrderByCodeAsc();
+
+    <S extends Category> S saveAndFlush(S entity);
 }

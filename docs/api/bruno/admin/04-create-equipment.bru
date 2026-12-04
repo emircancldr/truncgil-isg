@@ -1,0 +1,39 @@
+meta {
+  name: 04 Create equipment
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/admin/equipment
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "locationId": "{{locationId}}",
+    "unitId": "{{unitId}}",
+    "code": "KMP-03",
+    "name": "Kompresör 3",
+    "type": "Kompresör",
+    "criticality": "HIGH"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("equipmentQr", res.body.qrCode);
+  }
+}
+
+tests {
+  test("generates a QR code", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.qrCode).to.match(/^E-/);
+  });
+}

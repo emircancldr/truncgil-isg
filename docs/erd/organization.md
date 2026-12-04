@@ -91,3 +91,8 @@ SELECT * FROM location WHERE path <@ '<bina-path>'::ltree ORDER BY path;
   `unit.code`, `category.code`, `equipment.code`, `equipment.qr_code`
 - Yabancı anahtar indeksleri: `location.parent_id`, `unit.parent_id`, `category.parent_id`,
   `category.default_unit_id`, `equipment.location_id`, `equipment.unit_id`
+- `qr_code` alan ve ekipman oluşturulurken üretilir: `L-` (alan) veya `E-` (ekipman) ve karışmayan
+  karakterlerden 10 rastgele karakter (örnek `E-7KQ2MZP9HX`). Tahmin edilemez; etiket basımı Gün 10'da.
+- `GET /api/v1/qr/{code}` alanı, ekipmanı, kökten alana uzanan isim yolunu ve harita merkezini döner.
+  Merkez, alanın kendisinin ya da çizilmiş en yakın üst alanın ağırlık merkezidir.
+- Alt alanı veya aktif ekipmanı olan bir alan, aktif alt birimi olan bir birim pasife alınamaz.

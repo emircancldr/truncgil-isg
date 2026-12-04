@@ -15,4 +15,8 @@ public interface RoleRepository {
 
     /** Codes of the system roles granted to the user directly. */
     List<String> findCodesByUserId(UUID userId);
+
+    List<Role> findAllByOrderByCodeAsc();
+
+    <S extends Role> S saveAndFlush(S entity);
 }

@@ -1,0 +1,27 @@
+meta {
+  name: 05 Resolve QR
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/qr/{{equipmentQr}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("finds equipment, location and map centre", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.kind).to.equal("EQUIPMENT");
+    expect(res.body.center.type).to.equal("Point");
+  });
+}
+
+docs {
+  Her giriş yapmış kullanıcı çağırabilir; mobil ve web bildirim formu bunu kullanır.
+}

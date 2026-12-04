@@ -1,6 +1,6 @@
 package com.truncgil.isg.identity.application;
 
-import com.truncgil.isg.identity.domain.PasswordPolicy;
+import com.truncgil.isg.shared.domain.PasswordPolicy;
 import com.truncgil.isg.identity.domain.RefreshToken;
 import com.truncgil.isg.identity.domain.RefreshTokenRepository;
 import com.truncgil.isg.shared.domain.BusinessRuleException;

@@ -1,9 +1,8 @@
-package com.truncgil.isg.identity.domain;
+package com.truncgil.isg.shared.domain;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.truncgil.isg.shared.domain.BusinessRuleException;
 import org.junit.jupiter.api.Test;
 
 class PasswordPolicyTest {

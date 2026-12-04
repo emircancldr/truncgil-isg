@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -22,14 +23,24 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 /**
  * Stateless API security. Access tokens are RS256 JWTs issued by the identity module, which also
  * provides the {@code JwtDecoder}. Login, refresh, logout, the key set, health, info and the
- * OpenAPI contract are public; everything else requires a valid access token.
+ * OpenAPI contract are public; everything else requires a valid access token. Endpoints check
+ * permissions with {@code @PreAuthorize("hasAuthority('admin.users')")}.
  */
 @Configuration(proxyBeanMethods = false)
+@EnableMethodSecurity
 class SecurityConfig {
 
     /** Endpoints that work with a refresh token or credentials instead of an access token. */
     private static final String[] TOKEN_ENDPOINTS = {
         "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout"
+    };
+
+    /**
+     * The admin area is closed to users without any admin permission before the request body is
+     * read; each endpoint then checks its own permission with {@code @PreAuthorize}.
+     */
+    private static final String[] ADMIN_PERMISSIONS = {
+        "admin.users", "admin.roles", "admin.organization", "admin.settings", "audit.read"
     };
 
     private static final String[] PUBLIC_PATHS = {
@@ -53,12 +64,14 @@ class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(TOKEN_ENDPOINTS).permitAll()
                         .requestMatchers(PUBLIC_PATHS).permitAll()
+                        .requestMatchers("/api/v1/admin/**").hasAnyAuthority(ADMIN_PERMISSIONS)
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs
                         .bearerTokenResolver(bearerTokenResolver())
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
                 .exceptionHandling(e -> e
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
+                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+                        .accessDeniedHandler(new ProblemAccessDeniedHandler()));
         return http.build();
     }
 

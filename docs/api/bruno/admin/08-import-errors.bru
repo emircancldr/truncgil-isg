@@ -1,0 +1,19 @@
+meta {
+  name: 08 Import errors
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/v1/admin/users/import/{{importJobId}}/errors.csv
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+docs {
+  Bütün satırlar aktarıldıysa 404 döner.
+}

@@ -83,7 +83,8 @@ class JwtKeyConfig {
         if (!(privateKey instanceof RSAPrivateCrtKey rsa)) {
             throw new IllegalStateException("The JWT signing key must be an RSA private key");
         }
-        RSAPublicKeySpec publicSpec = new RSAPublicKeySpec(rsa.getModulus(), rsa.getPublicExponent());
+        RSAPublicKeySpec publicSpec =
+                new RSAPublicKeySpec(rsa.getModulus(), rsa.getPublicExponent());
         return new KeyPair(KeyFactory.getInstance("RSA").generatePublic(publicSpec), rsa);
     }
 

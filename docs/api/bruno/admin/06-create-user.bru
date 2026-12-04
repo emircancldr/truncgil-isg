@@ -1,0 +1,32 @@
+meta {
+  name: 06 Create user
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/admin/users
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "employeeNo": "30001",
+    "fullName": "Zeynep Demir",
+    "email": "zeynep.demir@ornek.com.tr",
+    "jobTitle": "İSG Uzmanı",
+    "roles": ["OHS_SPECIALIST"]
+  }
+}
+
+tests {
+  test("returns a temporary password once", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.temporaryPassword).to.have.length(12);
+  });
+}

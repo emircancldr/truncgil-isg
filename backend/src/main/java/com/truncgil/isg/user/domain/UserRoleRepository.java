@@ -12,4 +12,6 @@ public interface UserRoleRepository {
     Optional<UserRole> findById(UserRoleId id);
 
     List<UserRole> findByIdUserId(UUID userId);
+
+    void delete(UserRole entity);
 }

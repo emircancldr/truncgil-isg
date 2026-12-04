@@ -63,7 +63,7 @@ class BootstrapAdmin implements ApplicationRunner {
                     .orElseThrow(() -> new IllegalStateException("Missing seeded role " + code));
             userRoles.save(new UserRole(admin, role, null, clock.instant()));
         }
-        LOG.info("Created the first administrator '{}'; the password must be changed at first login",
-                properties.employeeNo());
+        LOG.info("Created the first administrator '{}'; the password must be changed at "
+                + "first login", properties.employeeNo());
     }
 }
