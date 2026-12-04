@@ -1,0 +1,70 @@
+package com.truncgil.isg.media.application;
+
+import com.truncgil.isg.media.AttachmentInfo;
+import com.truncgil.isg.media.Attachments;
+import com.truncgil.isg.media.domain.Attachment;
+import com.truncgil.isg.media.domain.AttachmentPurpose;
+import com.truncgil.isg.media.domain.AttachmentRepository;
+import com.truncgil.isg.media.domain.AttachmentStatus;
+import com.truncgil.isg.shared.domain.BusinessRuleException;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+class AttachmentsService implements Attachments {
+
+    private final AttachmentRepository attachments;
+    private final ObjectStorage storage;
+
+    AttachmentsService(AttachmentRepository attachments, ObjectStorage storage) {
+        this.attachments = attachments;
+        this.storage = storage;
+    }
+
+    @Override
+    public List<AttachmentInfo> linkToReport(UUID reportId, UUID ownerId,
+            Collection<UUID> attachmentIds) {
+        List<UUID> ids = attachmentIds.stream().distinct().toList();
+        Map<UUID, Attachment> found = attachments.findAllByIdIn(ids).stream()
+                .collect(Collectors.toMap(Attachment::getId, Function.identity()));
+        for (UUID id : ids) {
+            Attachment attachment = found.get(id);
+            if (attachment == null || !attachment.getUploadedBy().equals(ownerId)
+                    || attachment.getPurpose() != AttachmentPurpose.REPORT
+                    || attachment.getStatus() != AttachmentStatus.READY) {
+                throw new BusinessRuleException("INVALID_ATTACHMENT", "Attachment " + id
+                        + " cannot be used: upload and complete it first, and use it only once.");
+            }
+        }
+        return ids.stream().map(found::get).map(a -> {
+            a.linkToReport(reportId);
+            return info(a, false);
+        }).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AttachmentInfo> forReport(UUID reportId) {
+        return attachments.findByReportIdOrderByCreatedAtAsc(reportId).stream()
+                .map(a -> info(a, true)).toList();
+    }
+
+    private AttachmentInfo info(Attachment a, boolean withUrls) {
+        return new AttachmentInfo(a.getId(), a.kind(), a.getMimeType(), a.getSizeBytes(),
+                a.getDurationSec(), a.getSha256(),
+                withUrls ? storage.presignDownload(a.getStorageKey(),
+                        UploadService.SIGNED_URL_VALIDITY) : null,
+                withUrls && a.getThumbnailKey() != null
+                        ? storage.presignDownload(a.getThumbnailKey(),
+                                UploadService.SIGNED_URL_VALIDITY)
+                        : null,
+                a.getCreatedAt());
+    }
+}

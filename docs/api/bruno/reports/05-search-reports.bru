@@ -1,0 +1,28 @@
+meta {
+  name: 05 Search reports (OHS)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/reports?q=kablo&size=20
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("finds the report with Turkish stemming", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.totalElements).to.be.at.least(1);
+  });
+}
+
+docs {
+  report.review izni ister (İSG uzmanı). Admin kullanıcıya OHS_SPECIALIST rolünü
+  PUT /api/v1/admin/users/{id}/roles ile verip yeniden giriş yaparak deneyebilirsin.
+  "kablo" araması "kablolar" geçen bildirimi bulur.
+}

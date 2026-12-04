@@ -1,0 +1,42 @@
+meta {
+  name: 01 Upload URL
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/attachments/upload-url
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "purpose": "REPORT",
+    "contentType": "image/jpeg",
+    "sizeBytes": 5805
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("attachmentId", res.body.attachmentId);
+    bru.setVar("uploadUrl", res.body.uploadUrl);
+  }
+}
+
+tests {
+  test("returns a signed address", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.method).to.equal("PUT");
+  });
+}
+
+docs {
+  sizeBytes, docs/samples/ornek-fotograf.jpg dosyasının boyutudur (5805 bayt). Başka bir
+  dosya yükleyeceksen boyutu ona göre değiştir; adres yalnızca bildirilen tür ve boyutu kabul eder.
+}

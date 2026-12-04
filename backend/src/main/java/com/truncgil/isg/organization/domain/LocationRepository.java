@@ -27,4 +27,7 @@ public interface LocationRepository {
     boolean existsByParentIdAndActiveTrue(UUID parentId);
 
     <S extends Location> S saveAndFlush(S entity);
+
+    /** The deepest active location of the site whose drawn area contains the point. */
+    Optional<UUID> findDeepestContaining(UUID siteId, double longitude, double latitude);
 }

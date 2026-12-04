@@ -1,0 +1,55 @@
+meta {
+  name: 04 Submit report
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/reports
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+headers {
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+body:json {
+  {
+    "type": "FAULT",
+    "description": "Elektrik panosundaki kablolar açıkta duruyor",
+    "source": "WEB",
+    "position": { "type": "Point", "coordinates": [29.303, 40.823] },
+    "attachmentIds": ["{{attachmentId}}"]
+  }
+}
+
+script:pre-request {
+  if (!bru.getVar("idempotencyKey")) {
+    bru.setVar("idempotencyKey", require("crypto").randomUUID());
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("reportId", res.body.id);
+  }
+}
+
+tests {
+  test("creates the report in the drawn area", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.reportNo).to.match(/^BLD-\d{4}-\d{6}$/);
+    expect(res.body.locationId).to.not.equal(null);
+  });
+}
+
+docs {
+  Konum, admin/02 ve admin/03 ile çizilen tesis ve binanın içindedir; alan otomatik bulunur.
+  Aynı isteği tekrar gönder: aynı bildirim döner ve Idempotent-Replayed başlığı true olur.
+  Yeni bildirim için ortamdaki idempotencyKey değişkenini sil.
+}

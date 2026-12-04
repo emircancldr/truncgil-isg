@@ -32,6 +32,11 @@ val archunitVersion = "1.5.1"
 val bucket4jVersion = "8.23.0"
 val poiVersion = "6.0.0"
 val commonsCsvVersion = "1.14.1"
+val awsSdkVersion = "2.59.16"
+val tikaVersion = "4.2.0"
+val commonsImagingVersion = "1.0.0-alpha6"
+val thumbnailatorVersion = "0.4.21"
+val shedlockVersion = "7.12.0"
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
@@ -50,6 +55,18 @@ dependencies {
     implementation("com.github.ben-manes.caffeine:caffeine")
     implementation("org.apache.poi:poi-ooxml:$poiVersion")
     implementation("org.apache.commons:commons-csv:$commonsCsvVersion")
+    implementation(platform("software.amazon.awssdk:bom:$awsSdkVersion"))
+    implementation("software.amazon.awssdk:s3") {
+        // The default Netty and Apache HTTP clients are replaced by the JDK based one below.
+        exclude(group = "software.amazon.awssdk", module = "netty-nio-client")
+        exclude(group = "software.amazon.awssdk", module = "apache-client")
+    }
+    implementation("software.amazon.awssdk:url-connection-client")
+    implementation("org.apache.tika:tika-core:$tikaVersion")
+    implementation("org.apache.commons:commons-imaging:$commonsImagingVersion")
+    implementation("net.coobird:thumbnailator:$thumbnailatorVersion")
+    implementation("net.javacrumbs.shedlock:shedlock-spring:$shedlockVersion")
+    implementation("net.javacrumbs.shedlock:shedlock-provider-jdbc-template:$shedlockVersion")
     runtimeOnly("org.postgresql:postgresql")
     runtimeOnly("org.springframework.modulith:spring-modulith-actuator")
 

@@ -59,6 +59,13 @@ isg:
       private-key: ${ISG_JWT_PRIVATE_KEY:}
     # Token lifetimes, lockout and the login rate limit (isg.security.auth.*) default to the
     # values in AuthSettings.
+  storage:
+    endpoint: ${S3_ENDPOINT:http://localhost:8333}
+    public-endpoint: ${S3_PUBLIC_ENDPOINT:}
+    region: ${S3_REGION:us-east-1}
+    bucket: ${S3_BUCKET:isg-media}
+    access-key: ${S3_ACCESS_KEY:}
+    secret-key: ${S3_SECRET_KEY:}
   bootstrap:
     admin:
       employee-no: ${ISG_BOOTSTRAP_ADMIN_EMPLOYEE_NO:admin}
@@ -71,6 +78,8 @@ spring:
     activate:
       on-profile: local
 isg:
+  storage:
+    create-bucket: true
   security:
     jwt:
       allow-ephemeral-key: true
@@ -86,6 +95,8 @@ spring:
   flyway:
     locations: classpath:db/migration, classpath:db/test-migration
 isg:
+  storage:
+    create-bucket: true
   security:
     jwt:
       allow-ephemeral-key: true

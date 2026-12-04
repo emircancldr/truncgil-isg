@@ -97,15 +97,27 @@ Diğer profillerde anahtar zorunludur; yoksa uygulama başlamaz.
 | `/api/v1/admin/roles`, `/permissions` | Özel roller (izin setleri); sistem rolleri salt okunur |
 | `GET /api/v1/qr/{code}` | QR etiketinden alan, ekipman ve harita merkezi (tüm kullanıcılar) |
 
+### Bildirim ve medya
+
+1. `POST /api/v1/attachments/upload-url`: 5 dakika geçerli imzalı yükleme adresi alınır.
+2. Dosya bu adrese doğrudan nesne deposuna `PUT` ile gönderilir.
+3. `POST /api/v1/attachments/{id}/complete`: sunucu dosyayı doğrular, konum bilgisini siler ve SHA-256
+   özetini kaydeder. Küçük resim arka planda üretilir.
+4. `POST /api/v1/reports`: `Idempotency-Key` başlığıyla bildirim gönderilir; alan konumdan bulunur.
+
+`GET /api/v1/reports` (İSG uzmanı; filtre ve Türkçe tam metin arama), `GET /api/v1/reports/{id}` ve
+`GET /api/v1/me/reports` ile listelenir. Kurallar: [docs/erd/reports.md](docs/erd/reports.md)
+
 **Bruno:** `docs/api/bruno` klasörünü Bruno'da aç ve `local` ortamını seç. `password`, `newPassword` ve
-`initialPassword` değerlerini gir. Önce `auth`, sonra `admin` klasöründeki istekleri sırayla çalıştır.
+`initialPassword` değerlerini gir. Önce `auth`, sonra `admin`, sonra `reports` klasöründeki istekleri
+sırayla çalıştır.
 
 ### Testler
 
 ```bash
 cd backend
 ./gradlew test        # birim, mimari ve (Docker açıksa) Testcontainers testleri
-./gradlew bootTestRun # API'yi geçici bir PostGIS konteyneriyle başlatır, compose gerekmez
+./gradlew bootTestRun # API'yi geçici PostGIS ve SeaweedFS konteynerleriyle başlatır, compose gerekmez
 ```
 
 Testcontainers testleri Docker çalışmıyorsa atlanır; CI'da her zaman çalışır.
@@ -119,3 +131,4 @@ Testcontainers testleri Docker çalışmıyorsa atlanır; CI'da her zaman çalı
 - [Organizasyon](docs/erd/organization.md)
 - [Kullanıcı ve yetki](docs/erd/users.md)
 - [Oturumlar](docs/erd/sessions.md)
+- [Bildirimler ve ekler](docs/erd/reports.md)

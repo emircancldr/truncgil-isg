@@ -1,0 +1,21 @@
+meta {
+  name: 07 My reports
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/v1/me/reports
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("lists own reports", function () {
+    expect(res.status).to.equal(200);
+  });
+}

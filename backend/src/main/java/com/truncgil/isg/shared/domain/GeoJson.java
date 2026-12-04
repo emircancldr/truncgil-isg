@@ -26,6 +26,11 @@ public final class GeoJson {
     /** A point; {@code coordinates} is {@code [lon, lat]}. */
     public record Point(String type, List<Double> coordinates) {
 
+        public org.locationtech.jts.geom.Point toJts() {
+            requireType(type, "Point");
+            return FACTORY.createPoint(coordinate(coordinates));
+        }
+
         public static Point of(org.locationtech.jts.geom.Point point) {
             return new Point("Point", List.of(point.getX(), point.getY()));
         }

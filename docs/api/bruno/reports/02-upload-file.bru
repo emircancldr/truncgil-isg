@@ -1,0 +1,29 @@
+meta {
+  name: 02 Upload file to storage
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{uploadUrl}}
+  body: file
+  auth: none
+}
+
+headers {
+  Content-Type: image/jpeg
+}
+
+body:file {
+  file: @file(../../samples/ornek-fotograf.jpg) @contentType(image/jpeg)
+}
+
+tests {
+  test("storage accepts the file", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  Dosya API'ye değil doğrudan nesne deposuna (SeaweedFS) gider. Adres 5 dakika geçerlidir.
+}

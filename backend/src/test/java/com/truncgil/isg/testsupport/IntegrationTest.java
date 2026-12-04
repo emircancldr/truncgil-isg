@@ -11,12 +11,15 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-/** Full application context on a PostGIS container. Skipped when Docker is not available. */
+/**
+ * Full application context on PostGIS and SeaweedFS containers. Skipped when Docker is not
+ * available.
+ */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, StorageTestConfiguration.class})
 @ActiveProfiles("test")
 @Testcontainers(disabledWithoutDocker = true)
 public @interface IntegrationTest {

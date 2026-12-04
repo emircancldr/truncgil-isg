@@ -1,0 +1,22 @@
+meta {
+  name: 06 Get report
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/reports/{{reportId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("returns signed photo and thumbnail URLs", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.attachments[0].url).to.be.a("string");
+  });
+}

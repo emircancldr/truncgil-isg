@@ -16,4 +16,7 @@ public interface SiteRepository {
     List<Site> findAllByOrderByCodeAsc();
 
     <S extends Site> S saveAndFlush(S entity);
+
+    /** An active site whose boundary contains the point. */
+    Optional<UUID> findContaining(double longitude, double latitude);
 }
