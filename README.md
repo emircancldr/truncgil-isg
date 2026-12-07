@@ -108,9 +108,17 @@ Diğer profillerde anahtar zorunludur; yoksa uygulama başlamaz.
 `GET /api/v1/reports` (İSG uzmanı; filtre ve Türkçe tam metin arama), `GET /api/v1/reports/{id}` ve
 `GET /api/v1/me/reports` ile listelenir. Kurallar: [docs/erd/reports.md](docs/erd/reports.md)
 
+### Triyaj ve iş emirleri
+
+İSG uzmanı bildirimi `POST /reports/{id}/review` ile açar; ardından `/reject` (gerekçeyle ret), `/link`
+(açık bir iş emrine mükerrer olarak bağlama) veya `/convert` (iş emri açma) komutlarından birini verir.
+İş emri `/api/v1/work-orders/{id}/` altındaki `assign`, `return`, `reroute`, `start`, `hold`, `resume`,
+`resolve`, `verify`, `reopen` ve `cancel` komutlarıyla ilerler. Tüm komutlar `If-Match` ister.
+Geçiş tablosu ve kurallar: [docs/erd/work-orders.md](docs/erd/work-orders.md)
+
 **Bruno:** `docs/api/bruno` klasörünü Bruno'da aç ve `local` ortamını seç. `password`, `newPassword` ve
-`initialPassword` değerlerini gir. Önce `auth`, sonra `admin`, sonra `reports` klasöründeki istekleri
-sırayla çalıştır.
+`initialPassword` değerlerini gir. Önce `auth`, sonra `admin`, `reports` ve `workflow` klasörlerindeki
+istekleri sırayla çalıştır. `workflow` klasörü bir bildirimi açılıştan kapanışa kadar yürütür.
 
 ### Testler
 
@@ -132,3 +140,4 @@ Testcontainers testleri Docker çalışmıyorsa atlanır; CI'da her zaman çalı
 - [Kullanıcı ve yetki](docs/erd/users.md)
 - [Oturumlar](docs/erd/sessions.md)
 - [Bildirimler ve ekler](docs/erd/reports.md)
+- [İş emirleri](docs/erd/work-orders.md)

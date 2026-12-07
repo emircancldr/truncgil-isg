@@ -1,0 +1,21 @@
+meta {
+  name: 12 Evidence complete
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/api/v1/attachments/{{evidenceId}}/complete
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("evidence is checked", function () {
+    expect(res.body.status).to.equal("READY");
+  });
+}

@@ -31,22 +31,44 @@ class AttachmentsService implements Attachments {
     @Override
     public List<AttachmentInfo> linkToReport(UUID reportId, UUID ownerId,
             Collection<UUID> attachmentIds) {
+        return usable(ownerId, attachmentIds, AttachmentPurpose.REPORT).stream().map(a -> {
+            a.linkToReport(reportId);
+            return info(a, false);
+        }).toList();
+    }
+
+    @Override
+    public List<AttachmentInfo> linkToWorkOrder(UUID workOrderId, UUID ownerId,
+            Collection<UUID> attachmentIds) {
+        return usable(ownerId, attachmentIds, AttachmentPurpose.EVIDENCE).stream().map(a -> {
+            a.linkToWorkOrder(workOrderId);
+            return info(a, false);
+        }).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AttachmentInfo> forWorkOrder(UUID workOrderId) {
+        return attachments.findByWorkOrderIdOrderByCreatedAtAsc(workOrderId).stream()
+                .map(a -> info(a, true)).toList();
+    }
+
+    /** Checked, unlinked uploads of the owner with the purpose, in the order of the ids. */
+    private List<Attachment> usable(UUID ownerId, Collection<UUID> attachmentIds,
+            AttachmentPurpose purpose) {
         List<UUID> ids = attachmentIds.stream().distinct().toList();
         Map<UUID, Attachment> found = attachments.findAllByIdIn(ids).stream()
                 .collect(Collectors.toMap(Attachment::getId, Function.identity()));
         for (UUID id : ids) {
             Attachment attachment = found.get(id);
             if (attachment == null || !attachment.getUploadedBy().equals(ownerId)
-                    || attachment.getPurpose() != AttachmentPurpose.REPORT
+                    || attachment.getPurpose() != purpose
                     || attachment.getStatus() != AttachmentStatus.READY) {
                 throw new BusinessRuleException("INVALID_ATTACHMENT", "Attachment " + id
                         + " cannot be used: upload and complete it first, and use it only once.");
             }
         }
-        return ids.stream().map(found::get).map(a -> {
-            a.linkToReport(reportId);
-            return info(a, false);
-        }).toList();
+        return ids.stream().map(found::get).toList();
     }
 
     @Override

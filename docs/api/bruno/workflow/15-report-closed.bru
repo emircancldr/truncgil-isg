@@ -1,0 +1,25 @@
+meta {
+  name: 15 Report is closed
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/api/v1/reports/{{reportId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("linked report closed with the work order", function () {
+    expect(res.body.status).to.equal("CLOSED");
+  });
+}
+
+docs {
+  Bildirim, iş emri kapanınca arka planda kapanır; birkaç saniye sonra çalıştır.
+}

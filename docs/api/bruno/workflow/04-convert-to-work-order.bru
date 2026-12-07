@@ -1,0 +1,46 @@
+meta {
+  name: 04 Convert to work order
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/reports/{{reportId}}/convert
+  body: json
+  auth: bearer
+}
+
+headers {
+  If-Match: {{reportETag}}
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "title": "Açık elektrik kablosu",
+    "unitId": "{{unitId}}",
+    "priority": "P1",
+    "interimMeasure": "Pano kilitlendi, alan şeritle kapatıldı"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("workOrderId", res.body.workOrder.id);
+    bru.setVar("reportETag", '"' + res.body.report.version + '"');
+  }
+}
+
+tests {
+  test("opens a work order", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.workOrder.woNo).to.match(/^IE-/);
+  });
+}
+
+docs {
+  P1 için geçici önlem zorunludur. Müdahale 1 saat, çözüm 8 saat sonrasına hesaplanır.
+}

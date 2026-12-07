@@ -1,0 +1,35 @@
+meta {
+  name: 10 Evidence upload URL
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/v1/attachments/upload-url
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "purpose": "EVIDENCE",
+    "contentType": "image/jpeg",
+    "sizeBytes": 5805
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("evidenceId", res.body.attachmentId);
+    bru.setVar("uploadUrl", res.body.uploadUrl);
+  }
+}
+
+docs {
+  "Sonra" fotoğrafı için EVIDENCE amacıyla yükleme adresi. Yalnızca birim personeli
+  (workorder.work izni) isteyebilir.
+}

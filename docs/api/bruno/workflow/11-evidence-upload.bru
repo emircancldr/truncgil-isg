@@ -1,0 +1,19 @@
+meta {
+  name: 11 Evidence upload to storage
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{uploadUrl}}
+  body: file
+  auth: none
+}
+
+headers {
+  Content-Type: image/jpeg
+}
+
+body:file {
+  file: @file(../../samples/ornek-fotograf.jpg) @contentType(image/jpeg)
+}

@@ -1,0 +1,27 @@
+meta {
+  name: 01 Grant OHS role to me
+  type: http
+  seq: 1
+}
+
+put {
+  url: {{baseUrl}}/api/v1/admin/users/{{meId}}/roles
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "roles": ["SYSTEM_ADMIN", "OHS_SPECIALIST"]
+  }
+}
+
+docs {
+  Tek kullanıcıyla bütün akışı denemek için admin hem İSG uzmanı hem de birim sorumlusu
+  olur. Önce auth/02 Me (meId), admin/01 Create units (unitId) çalışmış olmalı.
+  Bu iki istekten sonra auth/01 Login ile yeniden giriş yap; yeni izinler token'a öyle girer.
+}

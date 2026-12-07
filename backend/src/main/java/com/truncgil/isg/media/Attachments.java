@@ -18,4 +18,14 @@ public interface Attachments {
 
     /** Attachments of a report, oldest first, with signed download and thumbnail URLs. */
     List<AttachmentInfo> forReport(UUID reportId);
+
+    /**
+     * Links checked repair evidence of the owner to a work order, inside the caller's
+     * transaction. Same rules as {@link #linkToReport}, for uploads with purpose EVIDENCE.
+     */
+    List<AttachmentInfo> linkToWorkOrder(UUID workOrderId, UUID ownerId,
+            Collection<UUID> attachmentIds);
+
+    /** Evidence of a work order, oldest first, with signed URLs. */
+    List<AttachmentInfo> forWorkOrder(UUID workOrderId);
 }

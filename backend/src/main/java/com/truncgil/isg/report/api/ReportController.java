@@ -9,6 +9,7 @@ import com.truncgil.isg.report.application.ReportViews.SubmitResult;
 import com.truncgil.isg.report.application.SubmitReport;
 import com.truncgil.isg.report.domain.ReportStatus;
 import com.truncgil.isg.report.domain.ReportType;
+import com.truncgil.isg.shared.api.ETags;
 import com.truncgil.isg.shared.api.PageResponse;
 import com.truncgil.isg.shared.api.Pages;
 import io.swagger.v3.oas.annotations.Operation;
@@ -82,7 +83,8 @@ class ReportController {
 
     @GetMapping("/{id}")
     @Operation(summary = "One report; only its reporter and OHS specialists can see it")
-    ReportDetail get(@PathVariable UUID id) {
-        return queries.get(id);
+    ResponseEntity<ReportDetail> get(@PathVariable UUID id) {
+        ReportDetail report = queries.get(id);
+        return ETags.ok(report, report.version());
     }
 }

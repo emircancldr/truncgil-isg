@@ -1,0 +1,21 @@
+meta {
+  name: 02 Join unit as manager
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/api/v1/admin/users/{{meId}}/units/{{unitId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "memberRole": "MANAGER"
+  }
+}

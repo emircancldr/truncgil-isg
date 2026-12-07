@@ -17,6 +17,8 @@ public interface AttachmentRepository {
 
     List<Attachment> findByReportIdOrderByCreatedAtAsc(UUID reportId);
 
+    List<Attachment> findByWorkOrderIdOrderByCreatedAtAsc(UUID workOrderId);
+
     long countByUploadedByAndStatusNot(UUID uploadedBy, AttachmentStatus status);
 
     /** At most 500 attachments that were never linked and are older than the cutoff. */

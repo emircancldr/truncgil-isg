@@ -1,0 +1,36 @@
+meta {
+  name: 03 Review report
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/reports/{{reportId}}/review
+  body: none
+  auth: bearer
+}
+
+headers {
+  If-Match: {{reportETag}}
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("reportETag", '"' + res.body.report.version + '"');
+  }
+}
+
+tests {
+  test("report is under review", function () {
+    expect(res.body.report.status).to.equal("UNDER_REVIEW");
+  });
+}
+
+docs {
+  reports/04 Submit report ile oluşan bildirimi açar. reportETag ilk bildirimde "0" olur;
+  reports/06 Get report da güncel değeri yazar.
+}

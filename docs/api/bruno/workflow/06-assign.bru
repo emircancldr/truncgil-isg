@@ -1,0 +1,38 @@
+meta {
+  name: 06 Assign to me
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/work-orders/{{workOrderId}}/assign
+  body: json
+  auth: bearer
+}
+
+headers {
+  If-Match: {{woETag}}
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "assigneeId": "{{meId}}"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("woETag", '"' + res.body.version + '"');
+  }
+}
+
+tests {
+  test("status is ASSIGNED", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.status).to.equal("ASSIGNED");
+  });
+}

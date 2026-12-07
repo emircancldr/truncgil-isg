@@ -1,0 +1,27 @@
+meta {
+  name: 05 Get work order
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/work-orders/{{workOrderId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("woETag", '"' + res.body.version + '"');
+  }
+}
+
+tests {
+  test("work order is open", function () {
+    expect(res.body.status).to.equal("OPEN");
+  });
+}

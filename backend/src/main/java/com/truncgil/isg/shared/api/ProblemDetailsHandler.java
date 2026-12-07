@@ -2,6 +2,7 @@ package com.truncgil.isg.shared.api;
 
 import com.truncgil.isg.shared.domain.BusinessRuleException;
 import com.truncgil.isg.shared.domain.ConflictException;
+import com.truncgil.isg.shared.domain.ForbiddenException;
 import com.truncgil.isg.shared.domain.NotFoundException;
 import com.truncgil.isg.shared.domain.TooManyRequestsException;
 import com.truncgil.isg.shared.domain.UnauthorizedException;
@@ -78,8 +79,8 @@ public class ProblemDetailsHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.BAD_REQUEST, "INVALID_SORT", ex.getMessage());
     }
 
-    @ExceptionHandler(AccessDeniedException.class)
-    ProblemDetail handleAccessDenied(AccessDeniedException ex) {
+    @ExceptionHandler({AccessDeniedException.class, ForbiddenException.class})
+    ProblemDetail handleAccessDenied(RuntimeException ex) {
         return problem(HttpStatus.FORBIDDEN, "FORBIDDEN", "You are not allowed to do this.");
     }
 

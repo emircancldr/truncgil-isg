@@ -14,6 +14,12 @@ auth:bearer {
   token: {{accessToken}}
 }
 
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("meId", res.body.id);
+  }
+}
+
 tests {
   test("returns the profile", function () {
     expect(res.status).to.equal(200);

@@ -1,0 +1,39 @@
+meta {
+  name: 08 Hold
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/v1/work-orders/{{workOrderId}}/hold
+  body: json
+  auth: bearer
+}
+
+headers {
+  If-Match: {{woETag}}
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "reason": "MATERIAL",
+    "note": "Kablo kanalı bekleniyor"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("woETag", '"' + res.body.version + '"');
+  }
+}
+
+tests {
+  test("status is ON_HOLD", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.status).to.equal("ON_HOLD");
+  });
+}

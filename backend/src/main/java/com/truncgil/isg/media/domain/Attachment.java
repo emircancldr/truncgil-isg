@@ -92,6 +92,11 @@ public class Attachment {
         this.status = AttachmentStatus.LINKED;
     }
 
+    public void linkToWorkOrder(UUID workOrderId) {
+        this.workOrderId = workOrderId;
+        this.status = AttachmentStatus.LINKED;
+    }
+
     public MediaKind kind() {
         return MediaRules.kindOf(mimeType).orElseThrow();
     }

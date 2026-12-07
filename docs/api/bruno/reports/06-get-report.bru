@@ -14,6 +14,12 @@ auth:bearer {
   token: {{accessToken}}
 }
 
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("reportETag", '"' + res.body.version + '"');
+  }
+}
+
 tests {
   test("returns signed photo and thumbnail URLs", function () {
     expect(res.status).to.equal(200);

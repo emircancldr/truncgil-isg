@@ -1,6 +1,7 @@
 package com.truncgil.isg.report.domain;
 
 import com.truncgil.isg.shared.domain.BaseEntity;
+import com.truncgil.isg.shared.domain.BusinessRuleException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -90,6 +91,47 @@ public class HazardReport extends BaseEntity {
     public record Submission(String reportNo, ReportType type, String description,
             UUID categoryId, UUID equipmentId, UUID siteId, UUID locationId, Point position,
             String locationNote, UUID reporterId, ReportSource source, UUID clientRequestId) {
+    }
+
+    /** An OHS specialist opens the report; opening it again changes nothing. */
+    public void review(UUID by, Instant at) {
+        if (status != ReportStatus.UNDER_REVIEW) {
+            moveTo(ReportStatus.UNDER_REVIEW);
+            this.reviewedBy = by;
+            this.reviewedAt = at;
+        }
+    }
+
+    /** Rejects an invalid report; the reason is shown to the reporter. */
+    public void reject(String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw new BusinessRuleException("REASON_REQUIRED", "Give the reason for rejecting.");
+        }
+        moveTo(ReportStatus.REJECTED);
+        this.rejectionReason = reason.strip();
+    }
+
+    public void markConverted() {
+        moveTo(ReportStatus.CONVERTED);
+    }
+
+    public void markDuplicate() {
+        moveTo(ReportStatus.DUPLICATE);
+    }
+
+    /** The work order behind the report was verified and closed. */
+    public void close() {
+        moveTo(ReportStatus.CLOSED);
+    }
+
+    /** The work order behind the report was cancelled; it needs triage again. */
+    public void returnToReview() {
+        moveTo(ReportStatus.UNDER_REVIEW);
+    }
+
+    private void moveTo(ReportStatus next) {
+        ReportTransitions.check(status, next);
+        this.status = next;
     }
 
     public String getReportNo() {
