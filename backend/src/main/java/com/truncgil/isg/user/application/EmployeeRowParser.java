@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -20,10 +21,25 @@ final class EmployeeRowParser {
     static final int MAX_ROWS = 5000;
 
     private static final Pattern EMPLOYEE_NO = Pattern.compile(UserCommands.EMPLOYEE_NO_PATTERN);
-    private static final Pattern EMAIL =
-            Pattern.compile("^[^@\\s]++@[^@\\s.]++(?:\\.[^@\\s.]++)+$");
+    private static final Pattern EMAIL = Pattern.compile("^[^@\\s]++@([^@\\s]++)$");
 
     private EmployeeRowParser() {
+    }
+
+    /**
+     * One {@code @}, no spaces and a dotted domain without empty labels. The domain is checked
+     * in code: a repeated regex group would recurse once per label (Sonar S5998).
+     */
+    static boolean validEmail(String email) {
+        if (email.length() > 254) {
+            return false;
+        }
+        Matcher matcher = EMAIL.matcher(email);
+        if (!matcher.matches()) {
+            return false;
+        }
+        String domain = matcher.group(1);
+        return domain.indexOf('.') > 0 && !domain.endsWith(".") && !domain.contains("..");
     }
 
     static List<EmployeeRow> parse(List<List<String>> rows) {
@@ -93,7 +109,7 @@ final class EmployeeRowParser {
             errors.add("Ad soyad en fazla 200 karakter olabilir.");
         }
         if (email != null) {
-            if (email.length() > 254 || !EMAIL.matcher(email).matches()) {
+            if (!validEmail(email)) {
                 errors.add("E-posta geçersiz: " + email);
             } else {
                 duplicate(emails, email.toLowerCase(Locale.ROOT), rowNumber, "E-posta", errors);

@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.truncgil.isg.user.domain.MemberRole;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class EmployeeRowParserTest {
 
@@ -25,6 +27,24 @@ class EmployeeRowParserTest {
         assertThat(rows.get(1).rowNumber()).isEqualTo(4);
         assertThat(rows.get(1).email()).isNull();
         assertThat(rows.get(1).memberRole()).isEqualTo(MemberRole.STAFF);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"a@b.co", "ayse.yilmaz@mail.example.com.tr", "x+tag@sub.domain.io"})
+    void acceptsWellFormedEmails(String email) {
+        assertThat(EmployeeRowParser.validEmail(email)).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"plain", "a@b", "a@.b.co", "a@b.co.", "a@b..co", "a@@b.co", "a b@c.co",
+        "a@b c.co", "@b.co"})
+    void rejectsMalformedEmails(String email) {
+        assertThat(EmployeeRowParser.validEmail(email)).isFalse();
+    }
+
+    @Test
+    void rejectsEmailsLongerThan254Characters() {
+        assertThat(EmployeeRowParser.validEmail("a".repeat(250) + "@b.co")).isFalse();
     }
 
     @Test
