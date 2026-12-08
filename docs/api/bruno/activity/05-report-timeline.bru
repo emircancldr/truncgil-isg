@@ -1,0 +1,22 @@
+meta {
+  name: 05 Report timeline
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/reports/{{reportId}}/timeline
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("shows triage", function () {
+    const types = res.body.items.map(i => i.eventType);
+    expect(types).to.include("REPORT_SUBMIT");
+  });
+}

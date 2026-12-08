@@ -2,6 +2,8 @@ package com.truncgil.isg.workorder.domain;
 
 import com.truncgil.isg.shared.domain.BaseEntity;
 import com.truncgil.isg.shared.domain.BusinessRuleException;
+import com.truncgil.isg.shared.domain.ConflictException;
+import com.truncgil.isg.shared.domain.ForbiddenException;
 import com.truncgil.isg.shared.domain.Priority;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -62,10 +64,10 @@ public class WorkOrder extends BaseEntity {
     @Column(nullable = false, updatable = false)
     private UUID slaPolicyId;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private Instant responseDueAt;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private Instant resolutionDueAt;
 
     private String interimMeasure;
@@ -218,6 +220,40 @@ public class WorkOrder extends BaseEntity {
         openHold().ifPresent(hold -> hold.end(now));
         endAssignment(now, "CANCELLED: " + text);
         this.status = next;
+    }
+
+    /**
+     * OHS moves the due dates, for example when a spare part has a known delivery date. Not a
+     * state change, so it is outside the transition table; a reason is required.
+     */
+    public void changeDueDates(Instant newResponseDue, Instant newResolutionDue, String reason,
+            Set<WorkOrderActor> actors) {
+        if (!actors.contains(WorkOrderActor.OHS_SPECIALIST)) {
+            throw new ForbiddenException("Only OHS specialists change due dates.");
+        }
+        if (status.isFinished()) {
+            throw new ConflictException("INVALID_TRANSITION",
+                    "Due dates of a " + status + " work order cannot change.");
+        }
+        required(reason, "REASON_REQUIRED", "Give the reason for changing the due dates.");
+        if (newResolutionDue.isBefore(newResponseDue)) {
+            throw rule("INVALID_DUE_DATES", "The resolution is due after the response.");
+        }
+        this.responseDueAt = newResponseDue;
+        this.resolutionDueAt = newResolutionDue;
+    }
+
+    /**
+     * Late when not started after the response due date or not resolved after the resolution
+     * due date. Closed and cancelled work is never late.
+     */
+    public boolean isOverdue(Instant now) {
+        if (status.isFinished()) {
+            return false;
+        }
+        boolean responseLate = startedAt == null && now.isAfter(responseDueAt);
+        boolean resolutionLate = resolvedAt == null && now.isAfter(resolutionDueAt);
+        return responseLate || resolutionLate;
     }
 
     private void endAssignment(Instant now, String reason) {

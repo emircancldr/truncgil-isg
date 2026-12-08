@@ -7,4 +7,7 @@ import java.util.Optional;
 public interface SlaPolicyRepository {
 
     Optional<SlaPolicy> findByPriorityAndActiveTrue(Priority priority);
+
+    /** Longest response time of the active policies, in minutes; 0 when there is none. */
+    int findLongestResponseMinutes();
 }

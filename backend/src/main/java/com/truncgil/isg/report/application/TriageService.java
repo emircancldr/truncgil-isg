@@ -1,6 +1,7 @@
 package com.truncgil.isg.report.application;
 
 import com.truncgil.isg.media.Attachments;
+import com.truncgil.isg.report.ReportActivity;
 import com.truncgil.isg.report.ReportRejected;
 import com.truncgil.isg.report.application.ReportViews.ReportDetail;
 import com.truncgil.isg.report.application.TriageCommands.Convert;
@@ -8,12 +9,14 @@ import com.truncgil.isg.report.application.TriageCommands.Link;
 import com.truncgil.isg.report.application.TriageCommands.Reject;
 import com.truncgil.isg.report.domain.HazardReport;
 import com.truncgil.isg.report.domain.HazardReportRepository;
+import com.truncgil.isg.report.domain.ReportStatus;
 import com.truncgil.isg.shared.application.CurrentUserProvider;
 import com.truncgil.isg.shared.domain.NotFoundException;
 import com.truncgil.isg.workorder.NewWorkOrder;
 import com.truncgil.isg.workorder.WorkOrderRef;
 import com.truncgil.isg.workorder.WorkOrders;
 import java.time.Clock;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -51,26 +54,37 @@ public class TriageService {
 
     public TriageResult review(UUID id, int version) {
         HazardReport report = load(id, version);
+        ReportStatus from = report.getStatus();
         report.review(currentUser.require().id(), clock.instant());
+        if (from != report.getStatus()) {
+            activity(report, "REVIEW", from, Map.of());
+        }
         return result(report, null);
     }
 
     public TriageResult reject(UUID id, int version, Reject command) {
         HazardReport report = load(id, version);
+        ReportStatus from = report.getStatus();
         report.reject(command.reason());
         events.publishEvent(new ReportRejected(report.getId(), report.getReportNo(),
                 report.getReporterId(), report.getRejectionReason()));
+        activity(report, "REJECT", from, Map.of("reason", report.getRejectionReason()));
         return result(report, null);
     }
 
     public TriageResult link(UUID id, int version, Link command) {
         HazardReport report = load(id, version);
+        ReportStatus from = report.getStatus();
         report.markDuplicate();
-        return result(report, workOrders.linkDuplicate(command.workOrderId(), report.getId()));
+        WorkOrderRef workOrder = workOrders.linkDuplicate(command.workOrderId(), report.getId());
+        activity(report, "LINK", from, Map.of("workOrderId", workOrder.id().toString(),
+                "woNo", workOrder.woNo()));
+        return result(report, workOrder);
     }
 
     public TriageResult convert(UUID id, int version, Convert c) {
         HazardReport report = load(id, version);
+        ReportStatus from = report.getStatus();
         report.markConverted();
         WorkOrderRef opened = workOrders.openFromReport(new NewWorkOrder(report.getId(),
                 c.title(), orDefault(c.description(), report.getDescription()), c.unitId(),
@@ -78,7 +92,16 @@ public class TriageService {
                 orDefault(c.categoryId(), report.getCategoryId()),
                 orDefault(c.locationId(), report.getLocationId()),
                 orDefault(c.equipmentId(), report.getEquipmentId())));
+        activity(report, "CONVERT", from, Map.of("workOrderId", opened.id().toString(),
+                "woNo", opened.woNo()));
         return result(report, opened);
+    }
+
+    private void activity(HazardReport report, String action, ReportStatus from,
+            Map<String, String> details) {
+        events.publishEvent(new ReportActivity(report.getId(), report.getReportNo(), action,
+                from.name(), report.getStatus().name(), currentUser.require().id(), details,
+                clock.instant()));
     }
 
     private HazardReport load(UUID id, int version) {

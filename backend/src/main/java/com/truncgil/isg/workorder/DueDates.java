@@ -1,4 +1,4 @@
-package com.truncgil.isg.sla;
+package com.truncgil.isg.workorder;
 
 import java.time.Instant;
 import java.util.UUID;

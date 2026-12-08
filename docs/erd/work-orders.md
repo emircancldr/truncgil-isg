@@ -93,12 +93,16 @@ doğrulanır. Önce rol, sonra durum kontrol edilir: yanlış rol `403`, yanlı�
   kabul edilir, diğeri `409` alır (UAT-03).
 - **Görünürlük:** İSG uzmanı ve üst yönetim tüm iş emirlerini, birim sorumlusu kendi birimlerininkileri,
   personel kendisine atananları görür. Kapsam dışındaki iş emri `404` döner.
-- **Termin:** müdahale ve çözüm terminleri açılışta önceliğin `sla_policy` kaydından hesaplanır
+- **Termin:** müdahale ve çözüm terminleri açılışta önceliğin `sla_policy` kaydından hesaplanır. Hesap
+  `workorder` modülünde tanımlı `DueDateCalculator` arayüzü üzerinden `sla` modülünde yapılır; böylece
+  `sla` modülü iş emri olaylarını döngü oluşturmadan dinleyebilir
   (P1: 1 sa / 8 sa, P2: 4 sa / 2 gün, P3: 1 gün / 7 gün, P4: 3 gün / 30 gün). Beklemede sayaç durmaz.
 - **Bildirimler:** bir bildirim aynı anda yalnızca bir iş emrine bağlanabilir (koşullu benzersiz indeks).
   İş emri kapanınca bağlı bildirimler kapanır, iptal edilince bağlantılar sona erer ve bildirimler
   yeniden incelemeye döner. Bu güncellemeler olaylarla, işlem tamamlandıktan sonra yapılır.
 - **Olaylar:** `WorkOrderCreated`, `WorkOrderAssigned`, `WorkOrderReturned`, `WorkOrderResolved`,
   `WorkOrderClosed`, `WorkOrderCancelled`, `ReportRejected`. Bildirim gönderen dinleyiciler Gün 9'da.
-- **Gerekçeler:** iade gerekçesi atama geçmişine, ret gerekçesi bildirime yazılır. Geri gönderme ve
-  iptal gerekçeleri şimdilik yalnızca olaylarda taşınır; Gün 8'deki zaman çizelgesi bunları kalıcı tutacak.
+- **Gerekçeler:** iade gerekçesi atama geçmişine, ret gerekçesi bildirime yazılır. Bütün komutların
+  gerekçe ve ayrıntıları zaman çizelgesinde saklanır ([activity.md](activity.md)).
+- **Termin değişikliği:** İSG uzmanı kapanmamış bir iş emrinin terminlerini gerekçeyle değiştirebilir
+  (`POST /work-orders/{id}/due-dates`). Bu bir durum geçişi olmadığı için geçiş tablosunda yer almaz.

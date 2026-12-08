@@ -1,6 +1,7 @@
 package com.truncgil.isg.report.application;
 
 import com.truncgil.isg.media.Attachments;
+import com.truncgil.isg.report.ReportVisibility;
 import com.truncgil.isg.report.application.ReportViews.ReportDetail;
 import com.truncgil.isg.report.application.ReportViews.ReportSummary;
 import com.truncgil.isg.report.domain.HazardReport;
@@ -20,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @Transactional(readOnly = true)
-public class ReportQueryService {
+public class ReportQueryService implements ReportVisibility {
 
     static final String REVIEW_PERMISSION = "report.review";
 
@@ -49,8 +50,17 @@ public class ReportQueryService {
     public ReportDetail get(UUID id) {
         CurrentUser user = currentUser.require();
         HazardReport report = reports.findById(id)
-                .filter(r -> r.getReporterId().equals(user.id()) || user.has(REVIEW_PERMISSION))
+                .filter(r -> visible(r, user))
                 .orElseThrow(() -> new NotFoundException("Report", id));
         return ReportDetail.of(report, attachments.forReport(id));
+    }
+
+    @Override
+    public boolean isVisible(UUID reportId, CurrentUser user) {
+        return reports.findById(reportId).filter(r -> visible(r, user)).isPresent();
+    }
+
+    private static boolean visible(HazardReport report, CurrentUser user) {
+        return report.getReporterId().equals(user.id()) || user.has(REVIEW_PERMISSION);
     }
 }

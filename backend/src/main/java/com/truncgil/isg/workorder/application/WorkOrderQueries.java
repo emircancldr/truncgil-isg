@@ -3,7 +3,9 @@ package com.truncgil.isg.workorder.application;
 import com.truncgil.isg.shared.domain.Priority;
 import com.truncgil.isg.workorder.domain.WorkOrder;
 import com.truncgil.isg.workorder.domain.WorkOrderStatus;
+import java.time.Instant;
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,5 +20,8 @@ public interface WorkOrderQueries {
      */
     Page<WorkOrder> search(boolean all, Collection<UUID> unitIds, UUID userId,
             WorkOrderStatus status, UUID unitId, Priority priority, UUID assigneeId,
-            Pageable pageable);
+            boolean overdue, Instant now, Pageable pageable);
+
+    /** See {@link com.truncgil.isg.workorder.WorkOrderDeadlines#candidates}. */
+    List<WorkOrder> deadlineCandidates(Instant responseHorizon, Instant now);
 }

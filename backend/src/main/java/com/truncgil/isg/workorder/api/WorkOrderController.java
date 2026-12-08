@@ -5,6 +5,7 @@ import com.truncgil.isg.shared.api.PageResponse;
 import com.truncgil.isg.shared.api.Pages;
 import com.truncgil.isg.shared.domain.Priority;
 import com.truncgil.isg.workorder.application.WorkOrderCommands.Assign;
+import com.truncgil.isg.workorder.application.WorkOrderCommands.ChangeDueDates;
 import com.truncgil.isg.workorder.application.WorkOrderCommands.Hold;
 import com.truncgil.isg.workorder.application.WorkOrderCommands.Reason;
 import com.truncgil.isg.workorder.application.WorkOrderCommands.Reroute;
@@ -53,15 +54,17 @@ class WorkOrderController {
     }
 
     @GetMapping
-    @Operation(summary = "Work orders in the caller's scope, most urgent first")
+    @Operation(summary = "Work orders in the caller's scope, most urgent first",
+            description = "overdue=true lists only work that is late.")
     PageResponse<WorkOrderSummary> search(@RequestParam(required = false) WorkOrderStatus status,
             @RequestParam(required = false) UUID unitId,
             @RequestParam(required = false) Priority priority,
             @RequestParam(required = false) UUID assigneeId,
+            @RequestParam(defaultValue = "false") boolean overdue,
             @PageableDefault(size = 50, sort = "resolutionDueAt", direction = Sort.Direction.ASC)
             Pageable pageable) {
         return PageResponse.from(queries.search(
-                new WorkOrderFilter(status, unitId, priority, assigneeId),
+                new WorkOrderFilter(status, unitId, priority, assigneeId, overdue),
                 Pages.checked(pageable, "resolutionDueAt", "responseDueAt", "createdAt",
                         "priority")));
     }
@@ -147,6 +150,14 @@ class WorkOrderController {
             @RequestHeader(value = IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody Reason command) {
         return ok(commands.cancel(id, ETags.version(ifMatch), command));
+    }
+
+    @PostMapping("/{id}/due-dates")
+    @Operation(summary = "OHS moves the due dates with a reason")
+    ResponseEntity<WorkOrderDetail> changeDueDates(@PathVariable UUID id,
+            @RequestHeader(value = IF_MATCH, required = false) String ifMatch,
+            @Valid @RequestBody ChangeDueDates command) {
+        return ok(commands.changeDueDates(id, ETags.version(ifMatch), command));
     }
 
     private static ResponseEntity<WorkOrderDetail> ok(WorkOrderDetail detail) {

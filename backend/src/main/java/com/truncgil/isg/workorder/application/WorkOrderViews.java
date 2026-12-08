@@ -19,12 +19,12 @@ public final class WorkOrderViews {
 
     public record WorkOrderSummary(UUID id, String woNo, String title, WorkOrderStatus status,
             Priority priority, UUID unitId, UUID assigneeId, Instant responseDueAt,
-            Instant resolutionDueAt, Instant createdAt) {
+            Instant resolutionDueAt, boolean overdue, Instant createdAt) {
 
-        static WorkOrderSummary of(WorkOrder w) {
+        static WorkOrderSummary of(WorkOrder w, Instant now) {
             return new WorkOrderSummary(w.getId(), w.getWoNo(), w.getTitle(), w.getStatus(),
                     w.getPriority(), w.getUnitId(), w.getAssigneeId(), w.getResponseDueAt(),
-                    w.getResolutionDueAt(), w.getCreatedAt());
+                    w.getResolutionDueAt(), w.isOverdue(now), w.getCreatedAt());
         }
     }
 
@@ -32,18 +32,19 @@ public final class WorkOrderViews {
     public record WorkOrderDetail(UUID id, String woNo, String title, String description,
             WorkOrderStatus status, Priority priority, UUID unitId, UUID assigneeId,
             UUID categoryId, UUID locationId, UUID equipmentId, Instant responseDueAt,
-            Instant resolutionDueAt, String interimMeasure, String resolutionNote,
+            Instant resolutionDueAt, boolean overdue, String interimMeasure, String resolutionNote,
             UUID createdBy, Instant createdAt, Instant startedAt, Instant resolvedAt,
             Instant closedAt, UUID closedBy, int reopenCount, List<ReportLink> reports,
             List<Assignment> assignments, List<Hold> holds, List<AttachmentInfo> evidence,
             Integer version) {
 
         static WorkOrderDetail of(WorkOrder w, List<WorkOrderReport> links,
-                List<AttachmentInfo> evidence) {
+                List<AttachmentInfo> evidence, Instant now) {
             return new WorkOrderDetail(w.getId(), w.getWoNo(), w.getTitle(), w.getDescription(),
                     w.getStatus(), w.getPriority(), w.getUnitId(), w.getAssigneeId(),
                     w.getCategoryId(), w.getLocationId(), w.getEquipmentId(),
-                    w.getResponseDueAt(), w.getResolutionDueAt(), w.getInterimMeasure(),
+                    w.getResponseDueAt(), w.getResolutionDueAt(), w.isOverdue(now),
+                    w.getInterimMeasure(),
                     w.getResolutionNote(), w.getCreatedBy(), w.getCreatedAt(), w.getStartedAt(),
                     w.getResolvedAt(), w.getClosedAt(), w.getClosedBy(), w.getReopenCount(),
                     links.stream().map(l -> new ReportLink(l.getReportId(), l.getLinkType(),

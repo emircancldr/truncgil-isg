@@ -9,9 +9,10 @@ import com.truncgil.isg.shared.domain.BusinessRuleException;
 import com.truncgil.isg.shared.domain.ConflictException;
 import com.truncgil.isg.shared.domain.ForbiddenException;
 import com.truncgil.isg.shared.domain.NotFoundException;
-import com.truncgil.isg.sla.DueDates;
-import com.truncgil.isg.sla.SlaPolicies;
+import com.truncgil.isg.workorder.DueDateCalculator;
+import com.truncgil.isg.workorder.DueDates;
 import com.truncgil.isg.workorder.NewWorkOrder;
+import com.truncgil.isg.workorder.WorkOrderActivity;
 import com.truncgil.isg.workorder.WorkOrderCreated;
 import com.truncgil.isg.workorder.WorkOrderRef;
 import com.truncgil.isg.workorder.WorkOrders;
@@ -23,6 +24,7 @@ import com.truncgil.isg.workorder.domain.WorkOrderReportRepository;
 import com.truncgil.isg.workorder.domain.WorkOrderRepository;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -37,7 +39,7 @@ class WorkOrderOpening implements WorkOrders {
 
     private final WorkOrderRepository workOrders;
     private final WorkOrderReportRepository links;
-    private final SlaPolicies slaPolicies;
+    private final DueDateCalculator dueDates;
     private final UnitDirectory units;
     private final DocumentNumbers numbers;
     private final CurrentUserProvider currentUser;
@@ -45,11 +47,11 @@ class WorkOrderOpening implements WorkOrders {
     private final Clock clock;
 
     WorkOrderOpening(WorkOrderRepository workOrders, WorkOrderReportRepository links,
-            SlaPolicies slaPolicies, UnitDirectory units, DocumentNumbers numbers,
+            DueDateCalculator dueDates, UnitDirectory units, DocumentNumbers numbers,
             CurrentUserProvider currentUser, ApplicationEventPublisher events, Clock clock) {
         this.workOrders = workOrders;
         this.links = links;
-        this.slaPolicies = slaPolicies;
+        this.dueDates = dueDates;
         this.units = units;
         this.numbers = numbers;
         this.currentUser = currentUser;
@@ -65,7 +67,7 @@ class WorkOrderOpening implements WorkOrders {
         }
         requireUnlinked(command.reportId());
         Instant now = clock.instant();
-        DueDates due = slaPolicies.dueDates(command.priority(), now);
+        DueDates due = dueDates.dueDates(command.priority(), now);
         WorkOrder workOrder = WorkOrder.open(new WorkOrder.Opening(numbers.next(NUMBER_PREFIX),
                 command.title(), command.description(), command.priority(), command.unitId(),
                 command.categoryId(), command.locationId(), command.equipmentId(),
@@ -77,6 +79,13 @@ class WorkOrderOpening implements WorkOrders {
         events.publishEvent(new WorkOrderCreated(workOrder.getId(), workOrder.getWoNo(),
                 workOrder.getUnitId(), workOrder.getPriority().name(), command.reportId(),
                 workOrder.getResponseDueAt(), workOrder.getResolutionDueAt()));
+        events.publishEvent(new WorkOrderActivity(workOrder.getId(), workOrder.getWoNo(),
+                "CREATE", null, workOrder.getStatus().name(), user.id(), Map.of(
+                        "reportId", command.reportId().toString(),
+                        "unitId", workOrder.getUnitId().toString(),
+                        "priority", workOrder.getPriority().name(),
+                        "responseDueAt", workOrder.getResponseDueAt().toString(),
+                        "resolutionDueAt", workOrder.getResolutionDueAt().toString()), now));
         return ref(workOrder);
     }
 
@@ -93,8 +102,12 @@ class WorkOrderOpening implements WorkOrders {
                     "Duplicates can only be linked to a work order that is still open.");
         }
         requireUnlinked(reportId);
+        Instant now = clock.instant();
         links.save(new WorkOrderReport(workOrderId, reportId, ReportLinkType.DUPLICATE,
-                user.id(), clock.instant()));
+                user.id(), now));
+        events.publishEvent(new WorkOrderActivity(workOrderId, workOrder.getWoNo(),
+                "LINK_DUPLICATE", workOrder.getStatus().name(), workOrder.getStatus().name(),
+                user.id(), Map.of("reportId", reportId.toString()), now));
         return ref(workOrder);
     }
 

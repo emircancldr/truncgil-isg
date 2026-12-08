@@ -1,10 +1,13 @@
-package com.truncgil.isg.sla;
+package com.truncgil.isg.workorder;
 
 import com.truncgil.isg.shared.domain.Priority;
 import java.time.Instant;
 
-/** Due date calculation offered to the work order module. */
-public interface SlaPolicies {
+/**
+ * Computes the due dates of a new work order. Declared here and implemented by the SLA module,
+ * so the SLA module may depend on work orders (it follows their events) without a cycle.
+ */
+public interface DueDateCalculator {
 
     /**
      * Due dates of a work order opened at the given time with the given priority.

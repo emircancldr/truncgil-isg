@@ -4,6 +4,7 @@ import com.truncgil.isg.workorder.domain.HoldReason;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -30,5 +31,12 @@ public final class WorkOrderCommands {
     public record Resolve(
             @NotBlank @Size(max = 2000) String resolutionNote,
             @NotNull @Size(max = 5) List<@NotNull UUID> attachmentIds) {
+    }
+
+    /** New due dates with the reason, for example a known delivery date of a spare part. */
+    public record ChangeDueDates(
+            @NotNull Instant responseDueAt,
+            @NotNull Instant resolutionDueAt,
+            @NotBlank @Size(max = 1000) String reason) {
     }
 }

@@ -1,0 +1,27 @@
+meta {
+  name: 03 Comment on work order
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/work-orders/{{workOrderId}}/comments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "body": "Malzeme depoda var mı?"
+  }
+}
+
+tests {
+  test("comment added", function () {
+    expect(res.status).to.equal(201);
+  });
+}

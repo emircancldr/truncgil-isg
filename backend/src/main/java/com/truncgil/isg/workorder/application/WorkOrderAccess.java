@@ -61,7 +61,7 @@ class WorkOrderAccess {
                 : EnumSet.noneOf(WorkOrderActor.class);
     }
 
-    private boolean canSee(CurrentUser user, WorkOrder workOrder) {
+    boolean canSee(CurrentUser user, WorkOrder workOrder) {
         return user.has(READ_ALL)
                 || user.id().equals(workOrder.getAssigneeId())
                 || memberships.managedUnitIds(user.id()).contains(workOrder.getUnitId());

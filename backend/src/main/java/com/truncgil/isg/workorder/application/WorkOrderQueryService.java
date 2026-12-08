@@ -9,6 +9,8 @@ import com.truncgil.isg.workorder.application.WorkOrderViews.WorkOrderDetail;
 import com.truncgil.isg.workorder.application.WorkOrderViews.WorkOrderSummary;
 import com.truncgil.isg.workorder.domain.WorkOrder;
 import com.truncgil.isg.workorder.domain.WorkOrderReportRepository;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -34,16 +36,18 @@ public class WorkOrderQueryService {
     private final UnitMemberships memberships;
     private final Attachments attachments;
     private final CurrentUserProvider currentUser;
+    private final Clock clock;
 
     WorkOrderQueryService(WorkOrderQueries queries, WorkOrderAccess access,
             WorkOrderReportRepository links, UnitMemberships memberships,
-            Attachments attachments, CurrentUserProvider currentUser) {
+            Attachments attachments, CurrentUserProvider currentUser, Clock clock) {
         this.queries = queries;
         this.access = access;
         this.links = links;
         this.memberships = memberships;
         this.attachments = attachments;
         this.currentUser = currentUser;
+        this.clock = clock;
     }
 
     public Page<WorkOrderSummary> search(WorkOrderFilter filter, Pageable pageable) {
@@ -54,15 +58,16 @@ public class WorkOrderQueryService {
             unitIds.addAll(memberships.managedUnitIds(user.id()));
         }
         unitIds.add(NO_UNIT);
+        Instant now = clock.instant();
         return queries.search(scope == RecordScope.ALL, unitIds, user.id(), filter.status(),
-                filter.unitId(), filter.priority(), filter.assigneeId(), pageable)
-                .map(WorkOrderSummary::of);
+                filter.unitId(), filter.priority(), filter.assigneeId(), filter.overdue(), now,
+                pageable).map(w -> WorkOrderSummary.of(w, now));
     }
 
     public WorkOrderDetail get(UUID id) {
         WorkOrder workOrder = access.loadVisible(id, currentUser.require());
         return WorkOrderDetail.of(workOrder,
                 links.findByIdWorkOrderIdAndUnlinkedAtIsNullOrderByLinkedAtAsc(id),
-                attachments.forWorkOrder(id));
+                attachments.forWorkOrder(id), clock.instant());
     }
 }

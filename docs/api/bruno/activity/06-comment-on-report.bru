@@ -1,0 +1,27 @@
+meta {
+  name: 06 Comment on report
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/reports/{{reportId}}/comments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "body": "Alan şeritle kapatıldı"
+  }
+}
+
+tests {
+  test("comment added", function () {
+    expect(res.status).to.equal(201);
+  });
+}

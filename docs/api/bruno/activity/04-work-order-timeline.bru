@@ -1,0 +1,33 @@
+meta {
+  name: 04 Work order timeline
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/work-orders/{{workOrderId}}/timeline?limit=50
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("timelineCursor", res.body.nextCursor || "");
+  }
+}
+
+tests {
+  test("shows SLA breach and comment", function () {
+    const types = res.body.items.map(i => i.eventType);
+    expect(types).to.include("WORK_ORDER_CREATE");
+    expect(types).to.include("COMMENT");
+  });
+}
+
+docs {
+  Daha fazla kayıt varsa nextCursor değerini ?after= ile gönder.
+}

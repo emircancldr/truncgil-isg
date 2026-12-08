@@ -116,9 +116,17 @@ Diğer profillerde anahtar zorunludur; yoksa uygulama başlamaz.
 `resolve`, `verify`, `reopen` ve `cancel` komutlarıyla ilerler. Tüm komutlar `If-Match` ister.
 Geçiş tablosu ve kurallar: [docs/erd/work-orders.md](docs/erd/work-orders.md)
 
+### Termin takibi, zaman çizelgesi ve yorumlar
+
+Dakikada bir çalışan görev terminleri izler ve üç kademeli eşikleri `sla_event` tablosuna bir kez yazar;
+geciken işler `GET /api/v1/work-orders?overdue=true` ile listelenir. Her bildirim ve iş emrinin
+`/timeline` (imleçle sayfalı) ve `/comments` uçları vardır. Ayrıntılar: [docs/erd/activity.md](docs/erd/activity.md)
+
 **Bruno:** `docs/api/bruno` klasörünü Bruno'da aç ve `local` ortamını seç. `password`, `newPassword` ve
 `initialPassword` değerlerini gir. Önce `auth`, sonra `admin`, `reports` ve `workflow` klasörlerindeki
-istekleri sırayla çalıştır. `workflow` klasörü bir bildirimi açılıştan kapanışa kadar yürütür.
+istekleri sırayla çalıştır. `workflow` klasörü bir bildirimi açılıştan kapanışa kadar yürütür;
+`activity` klasörünü `workflow/05` ile `06` arasında çalıştırırsan iş emri gecikmeye düşer ve zaman
+çizelgesinde termin eşikleri görünür.
 
 ### Testler
 
@@ -141,3 +149,4 @@ Testcontainers testleri Docker çalışmıyorsa atlanır; CI'da her zaman çalı
 - [Oturumlar](docs/erd/sessions.md)
 - [Bildirimler ve ekler](docs/erd/reports.md)
 - [İş emirleri](docs/erd/work-orders.md)
+- [Termin takibi, zaman çizelgesi ve yorumlar](docs/erd/activity.md)

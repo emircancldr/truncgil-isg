@@ -4,6 +4,7 @@ import com.truncgil.isg.media.AttachmentInfo;
 import com.truncgil.isg.media.Attachments;
 import com.truncgil.isg.media.MediaKind;
 import com.truncgil.isg.organization.OrganizationLookup;
+import com.truncgil.isg.report.ReportActivity;
 import com.truncgil.isg.report.ReportSubmitted;
 import com.truncgil.isg.report.application.PlaceResolver.Place;
 import com.truncgil.isg.report.application.ReportViews.ReportDetail;
@@ -16,6 +17,7 @@ import com.truncgil.isg.shared.domain.BusinessRuleException;
 import com.truncgil.isg.shared.domain.ConflictException;
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.locationtech.jts.geom.Point;
@@ -92,6 +94,10 @@ public class ReportService {
         events.publishEvent(new ReportSubmitted(report.getId(), report.getReportNo(),
                 report.getType().name(), report.getSiteId(), report.getLocationId(),
                 report.getCategoryId(), reporterId, clock.instant()));
+        events.publishEvent(new ReportActivity(report.getId(), report.getReportNo(), "SUBMIT",
+                null, report.getStatus().name(), reporterId,
+                Map.of("type", report.getType().name(), "source", report.getSource().name(),
+                        "attachments", Integer.toString(linked.size())), clock.instant()));
         return new SubmitResult(ReportDetail.of(report, attachments.forReport(report.getId())),
                 false);
     }
