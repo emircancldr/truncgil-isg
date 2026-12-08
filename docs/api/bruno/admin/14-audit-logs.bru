@@ -1,0 +1,27 @@
+meta {
+  name: 14 Audit log
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/api/v1/admin/audit-logs?entityType=SYSTEM_SETTING&limit=20
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("the setting change is logged", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.items[0].action).to.equal("SETTING_CHANGED");
+  });
+}
+
+docs {
+  Filters: actorId, action, entityType, entityId, from, to. Pass nextCursor as ?before= for older
+  entries. Refused access to other people's records appears as ACCESS_DENIED.
+}

@@ -1,0 +1,22 @@
+meta {
+  name: 03 Unread count
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/me/notifications/unread-count
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("returns a count", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.count).to.be.a("number");
+  });
+}

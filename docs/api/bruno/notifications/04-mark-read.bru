@@ -1,0 +1,21 @@
+meta {
+  name: 04 Mark read
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/me/notifications/{{notificationId}}/read
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("marked read", function () {
+    expect(res.status).to.equal(204);
+  });
+}

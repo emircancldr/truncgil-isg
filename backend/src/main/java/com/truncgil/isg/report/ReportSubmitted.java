@@ -5,7 +5,7 @@ import java.util.UUID;
 
 /**
  * A new hazard report was saved. The notification module tells the OHS specialists and the
- * AI module analyses it (phase 4); listeners arrive on later days.
+ * AI module analyses it (phase 4).
  */
 public record ReportSubmitted(UUID reportId, String reportNo, String type, UUID siteId,
         UUID locationId, UUID categoryId, UUID reporterId, Instant submittedAt) {

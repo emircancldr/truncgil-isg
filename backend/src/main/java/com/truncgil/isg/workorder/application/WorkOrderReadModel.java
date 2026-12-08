@@ -2,19 +2,21 @@ package com.truncgil.isg.workorder.application;
 
 import com.truncgil.isg.shared.application.CurrentUser;
 import com.truncgil.isg.workorder.Deadline;
+import com.truncgil.isg.workorder.WorkOrderContacts;
 import com.truncgil.isg.workorder.WorkOrderDeadlines;
 import com.truncgil.isg.workorder.WorkOrderVisibility;
 import com.truncgil.isg.workorder.domain.WorkOrderRepository;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Work order reads offered to the SLA and activity modules. */
+/** Work order reads offered to the SLA, activity and notification modules. */
 @Service
 @Transactional(readOnly = true)
-class WorkOrderReadModel implements WorkOrderDeadlines, WorkOrderVisibility {
+class WorkOrderReadModel implements WorkOrderDeadlines, WorkOrderVisibility, WorkOrderContacts {
 
     private final WorkOrderQueries queries;
     private final WorkOrderRepository workOrders;
@@ -37,7 +39,13 @@ class WorkOrderReadModel implements WorkOrderDeadlines, WorkOrderVisibility {
     }
 
     @Override
-    public boolean isVisible(UUID workOrderId, CurrentUser user) {
-        return workOrders.findById(workOrderId).filter(w -> access.canSee(user, w)).isPresent();
+    public void requireVisible(UUID workOrderId, CurrentUser user) {
+        access.loadVisible(workOrderId, user);
+    }
+
+    @Override
+    public Optional<Contact> find(UUID workOrderId) {
+        return workOrders.findById(workOrderId).map(w -> new Contact(w.getId(), w.getWoNo(),
+                w.getUnitId(), w.getAssigneeId(), w.getCreatedBy()));
     }
 }

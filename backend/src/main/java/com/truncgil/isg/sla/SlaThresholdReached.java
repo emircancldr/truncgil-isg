@@ -6,7 +6,7 @@ import java.util.UUID;
 /**
  * A work order crossed an escalation threshold. Published once per work order and threshold.
  * Level 1 goes to the unit manager, level 2 also to the OHS specialists, level 3 to the
- * executives (notifications on day 9).
+ * executives (see the notification module).
  *
  * @param threshold RESPONSE_WARNING, RESPONSE_BREACH, RESOLUTION_BREACH or RESOLUTION_CRITICAL
  * @param crossedAt when the threshold was reached

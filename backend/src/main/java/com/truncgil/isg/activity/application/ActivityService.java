@@ -1,6 +1,7 @@
 package com.truncgil.isg.activity.application;
 
 import com.truncgil.isg.activity.CommentAdded;
+import com.truncgil.isg.activity.CommentThreads;
 import com.truncgil.isg.activity.application.ActivityViews.CommentView;
 import com.truncgil.isg.activity.application.ActivityViews.TimelineEntry;
 import com.truncgil.isg.activity.domain.Subject;
@@ -9,11 +10,11 @@ import com.truncgil.isg.report.ReportVisibility;
 import com.truncgil.isg.shared.application.CursorPage;
 import com.truncgil.isg.shared.application.CurrentUser;
 import com.truncgil.isg.shared.application.CurrentUserProvider;
-import com.truncgil.isg.shared.domain.NotFoundException;
 import com.truncgil.isg.workorder.WorkOrderVisibility;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -25,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @Transactional
-public class ActivityService {
+public class ActivityService implements CommentThreads {
 
     public static final int MAX_PAGE = 100;
 
@@ -75,14 +76,20 @@ public class ActivityService {
         return comment;
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Set<UUID> commenterIds(UUID reportId, UUID workOrderId) {
+        return store.commenterIds(reportId != null
+                ? Subject.report(reportId)
+                : Subject.workOrder(workOrderId));
+    }
+
     private CurrentUser requireVisible(Subject subject) {
         CurrentUser user = currentUser.require();
-        boolean visible = subject.type() == Subject.Type.REPORT
-                ? reports.isVisible(subject.id(), user)
-                : workOrders.isVisible(subject.id(), user);
-        if (!visible) {
-            throw new NotFoundException(subject.type() == Subject.Type.REPORT
-                    ? "Report" : "Work order", subject.id());
+        if (subject.type() == Subject.Type.REPORT) {
+            reports.requireVisible(subject.id(), user);
+        } else {
+            workOrders.requireVisible(subject.id(), user);
         }
         return user;
     }

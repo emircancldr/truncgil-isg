@@ -1,14 +1,17 @@
 package com.truncgil.isg.report.application;
 
 import com.truncgil.isg.media.Attachments;
+import com.truncgil.isg.report.ReportContacts;
 import com.truncgil.isg.report.ReportVisibility;
 import com.truncgil.isg.report.application.ReportViews.ReportDetail;
 import com.truncgil.isg.report.application.ReportViews.ReportSummary;
 import com.truncgil.isg.report.domain.HazardReport;
 import com.truncgil.isg.report.domain.HazardReportRepository;
+import com.truncgil.isg.shared.application.AuditTrail;
 import com.truncgil.isg.shared.application.CurrentUser;
 import com.truncgil.isg.shared.application.CurrentUserProvider;
 import com.truncgil.isg.shared.domain.NotFoundException;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,25 +20,29 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Report lists and details. OHS specialists see every report; everyone else only their own,
- * and someone else's report answers 404 as if it did not exist.
+ * and someone else's report answers 404 as if it did not exist. Such attempts are written to
+ * the audit log (implementation plan, section 13.2).
  */
 @Service
 @Transactional(readOnly = true)
-public class ReportQueryService implements ReportVisibility {
+public class ReportQueryService implements ReportVisibility, ReportContacts {
 
     static final String REVIEW_PERMISSION = "report.review";
+    static final String AUDIT_ENTITY = "REPORT";
 
     private final HazardReportRepository reports;
     private final ReportQueries queries;
     private final Attachments attachments;
     private final CurrentUserProvider currentUser;
+    private final AuditTrail audit;
 
     ReportQueryService(HazardReportRepository reports, ReportQueries queries,
-            Attachments attachments, CurrentUserProvider currentUser) {
+            Attachments attachments, CurrentUserProvider currentUser, AuditTrail audit) {
         this.reports = reports;
         this.queries = queries;
         this.attachments = attachments;
         this.currentUser = currentUser;
+        this.audit = audit;
     }
 
     /** All reports; the endpoint is limited to users with {@code report.review}. */
@@ -48,16 +55,28 @@ public class ReportQueryService implements ReportVisibility {
     }
 
     public ReportDetail get(UUID id) {
-        CurrentUser user = currentUser.require();
-        HazardReport report = reports.findById(id)
-                .filter(r -> visible(r, user))
-                .orElseThrow(() -> new NotFoundException("Report", id));
-        return ReportDetail.of(report, attachments.forReport(id));
+        return ReportDetail.of(loadVisible(id, currentUser.require()), attachments.forReport(id));
     }
 
     @Override
-    public boolean isVisible(UUID reportId, CurrentUser user) {
-        return reports.findById(reportId).filter(r -> visible(r, user)).isPresent();
+    public void requireVisible(UUID reportId, CurrentUser user) {
+        loadVisible(reportId, user);
+    }
+
+    @Override
+    public Optional<Contact> find(UUID reportId) {
+        return reports.findById(reportId)
+                .map(r -> new Contact(r.getId(), r.getReportNo(), r.getReporterId()));
+    }
+
+    private HazardReport loadVisible(UUID id, CurrentUser user) {
+        HazardReport report = reports.findById(id)
+                .orElseThrow(() -> new NotFoundException("Report", id));
+        if (!visible(report, user)) {
+            audit.accessDenied(AUDIT_ENTITY, id);
+            throw new NotFoundException("Report", id);
+        }
+        return report;
     }
 
     private static boolean visible(HazardReport report, CurrentUser user) {

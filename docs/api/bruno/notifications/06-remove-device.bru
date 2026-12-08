@@ -1,0 +1,26 @@
+meta {
+  name: 06 Remove device
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/me/devices/{{deviceId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("device removed", function () {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  The live stream (GET /api/v1/me/notifications/stream, server-sent events) is easier to watch
+  with curl; see the README.
+}

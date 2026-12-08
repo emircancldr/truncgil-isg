@@ -29,16 +29,16 @@ public class EscalationJob {
 
     private final WorkOrderDeadlines deadlines;
     private final SlaPolicyRepository policies;
-    private final SlaEventLog log;
+    private final SlaEventLog eventLog;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transactions;
     private final Clock clock;
 
-    EscalationJob(WorkOrderDeadlines deadlines, SlaPolicyRepository policies, SlaEventLog log,
+    EscalationJob(WorkOrderDeadlines deadlines, SlaPolicyRepository policies, SlaEventLog eventLog,
             ApplicationEventPublisher events, TransactionTemplate transactions, Clock clock) {
         this.deadlines = deadlines;
         this.policies = policies;
-        this.log = log;
+        this.eventLog = eventLog;
         this.events = events;
         this.transactions = transactions;
         this.clock = clock;
@@ -79,7 +79,8 @@ public class EscalationJob {
                 ? d.responseDueAt()
                 : d.resolutionDueAt();
         Boolean recorded = transactions.execute(status -> {
-            if (!log.recordOnce(d.workOrderId(), threshold.name(), threshold.level(), dueAt, now)) {
+            if (!eventLog.recordOnce(d.workOrderId(), threshold.name(), threshold.level(), dueAt,
+                    now)) {
                 return false;
             }
             events.publishEvent(new SlaThresholdReached(d.workOrderId(), d.woNo(), d.unitId(),

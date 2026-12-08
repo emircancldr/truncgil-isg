@@ -20,7 +20,8 @@ final class EmployeeRowParser {
     static final int MAX_ROWS = 5000;
 
     private static final Pattern EMPLOYEE_NO = Pattern.compile(UserCommands.EMPLOYEE_NO_PATTERN);
-    private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+    private static final Pattern EMAIL =
+            Pattern.compile("^[^@\\s]++@[^@\\s.]++(?:\\.[^@\\s.]++)+$");
 
     private EmployeeRowParser() {
     }

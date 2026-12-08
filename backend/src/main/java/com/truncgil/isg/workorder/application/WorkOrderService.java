@@ -10,6 +10,8 @@ import com.truncgil.isg.user.UnitMemberships;
 import com.truncgil.isg.workorder.WorkOrderAssigned;
 import com.truncgil.isg.workorder.WorkOrderCancelled;
 import com.truncgil.isg.workorder.WorkOrderClosed;
+import com.truncgil.isg.workorder.WorkOrderReopened;
+import com.truncgil.isg.workorder.WorkOrderRerouted;
 import com.truncgil.isg.workorder.WorkOrderResolved;
 import com.truncgil.isg.workorder.WorkOrderReturned;
 import com.truncgil.isg.workorder.application.WorkOrderCommands.Assign;
@@ -83,12 +85,15 @@ public class WorkOrderService {
 
     public WorkOrderDetail reroute(UUID id, int version, Reroute command) {
         return execute(id, version, "REROUTE", (wo, user, actors, now) -> {
-            String previousUnit = wo.getUnitId().toString();
+            UUID previousUnit = wo.getUnitId();
             wo.reroute(command.unitId(), actors);
             if (units.findById(command.unitId()).filter(UnitRef::active).isEmpty()) {
                 throw new BusinessRuleException("INVALID_UNIT", "Choose an active unit.");
             }
-            return Map.of("fromUnitId", previousUnit, "toUnitId", command.unitId().toString());
+            events.publishEvent(new WorkOrderRerouted(wo.getId(), wo.getWoNo(), previousUnit,
+                    command.unitId(), user.id()));
+            return Map.of("fromUnitId", previousUnit.toString(),
+                    "toUnitId", command.unitId().toString());
         });
     }
 
@@ -142,6 +147,8 @@ public class WorkOrderService {
     public WorkOrderDetail reopen(UUID id, int version, Reason command) {
         return execute(id, version, "REOPEN", (wo, user, actors, now) -> {
             wo.reopen(command.reason(), actors);
+            events.publishEvent(new WorkOrderReopened(wo.getId(), wo.getWoNo(), wo.getUnitId(),
+                    wo.getAssigneeId(), command.reason(), user.id()));
             return Map.of("reason", command.reason());
         });
     }

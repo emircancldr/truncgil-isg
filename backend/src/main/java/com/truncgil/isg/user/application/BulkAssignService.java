@@ -1,17 +1,23 @@
 package com.truncgil.isg.user.application;
 
+import com.truncgil.isg.shared.application.AuditTrail;
 import com.truncgil.isg.shared.application.CurrentUserProvider;
 import com.truncgil.isg.shared.application.SearchPatterns;
 import com.truncgil.isg.shared.domain.BusinessRuleException;
 import com.truncgil.isg.user.domain.AppUser;
 import com.truncgil.isg.user.domain.AppUserRepository;
 import com.truncgil.isg.user.domain.Role;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Bulk role and unit assignment. All users change in one transaction or none does. */
+/**
+ * Bulk role and unit assignment. All users change in one transaction or none does; the request
+ * and the users it reached are written to the audit log as one entry.
+ */
 @Service
 public class BulkAssignService {
 
@@ -21,13 +27,15 @@ public class BulkAssignService {
     private final UserQueries queries;
     private final UserAccessManager access;
     private final CurrentUserProvider currentUser;
+    private final AuditTrail audit;
 
     BulkAssignService(AppUserRepository users, UserQueries queries, UserAccessManager access,
-            CurrentUserProvider currentUser) {
+            CurrentUserProvider currentUser, AuditTrail audit) {
         this.users = users;
         this.queries = queries;
         this.access = access;
         this.currentUser = currentUser;
+        this.audit = audit;
     }
 
     @Transactional
@@ -59,6 +67,12 @@ public class BulkAssignService {
                         command.unit().title());
             }
         }
+        Map<String, Object> change = new LinkedHashMap<>();
+        change.put("addRoles", orEmpty(command.addRoles()));
+        change.put("removeRoles", orEmpty(command.removeRoles()));
+        change.put("unit", command.unit());
+        change.put("userIds", ids);
+        audit.changed("USERS_BULK_ASSIGNED", UserChangeLog.ENTITY, null, null, change);
         return new BulkAssignCommand.Result(ids.size());
     }
 

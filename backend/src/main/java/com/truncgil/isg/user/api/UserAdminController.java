@@ -5,6 +5,7 @@ import com.truncgil.isg.shared.api.PageResponse;
 import com.truncgil.isg.shared.api.Pages;
 import com.truncgil.isg.user.application.BulkAssignCommand;
 import com.truncgil.isg.user.application.BulkAssignService;
+import com.truncgil.isg.user.application.UserAccessAdminService;
 import com.truncgil.isg.user.application.UserAdminService;
 import com.truncgil.isg.user.application.UserCommands.CreateUser;
 import com.truncgil.isg.user.application.UserCommands.SetMembership;
@@ -45,10 +46,13 @@ import org.springframework.web.bind.annotation.RestController;
 class UserAdminController {
 
     private final UserAdminService users;
+    private final UserAccessAdminService access;
     private final BulkAssignService bulk;
 
-    UserAdminController(UserAdminService users, BulkAssignService bulk) {
+    UserAdminController(UserAdminService users, UserAccessAdminService access,
+            BulkAssignService bulk) {
         this.users = users;
+        this.access = access;
         this.bulk = bulk;
     }
 
@@ -110,19 +114,19 @@ class UserAdminController {
     @PutMapping("/{id}/roles")
     @Operation(summary = "Replace the system roles granted directly; EMPLOYEE is always kept")
     UserDetail setRoles(@PathVariable UUID id, @Valid @RequestBody SetRoles command) {
-        return users.setRoles(id, command);
+        return access.setRoles(id, command);
     }
 
     @PutMapping("/{id}/units/{unitId}")
     @Operation(summary = "Add the user to a unit or change the unit role")
     UserDetail putMembership(@PathVariable UUID id, @PathVariable UUID unitId,
             @Valid @RequestBody SetMembership command) {
-        return users.putMembership(id, unitId, command);
+        return access.putMembership(id, unitId, command);
     }
 
     @DeleteMapping("/{id}/units/{unitId}")
     UserDetail removeMembership(@PathVariable UUID id, @PathVariable UUID unitId) {
-        return users.removeMembership(id, unitId);
+        return access.removeMembership(id, unitId);
     }
 
     @PostMapping("/bulk-assign")

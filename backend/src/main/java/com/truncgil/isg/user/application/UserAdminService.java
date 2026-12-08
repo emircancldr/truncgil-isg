@@ -8,8 +8,6 @@ import com.truncgil.isg.shared.domain.NotFoundException;
 import com.truncgil.isg.user.UserDeactivated;
 import com.truncgil.isg.user.UserPasswordReset;
 import com.truncgil.isg.user.application.UserCommands.CreateUser;
-import com.truncgil.isg.user.application.UserCommands.SetMembership;
-import com.truncgil.isg.user.application.UserCommands.SetRoles;
 import com.truncgil.isg.user.application.UserCommands.UpdateUser;
 import com.truncgil.isg.user.application.UserViews.TemporaryPassword;
 import com.truncgil.isg.user.application.UserViews.UserDetail;
@@ -17,7 +15,6 @@ import com.truncgil.isg.user.application.UserViews.UserSummary;
 import com.truncgil.isg.user.domain.AppUser;
 import com.truncgil.isg.user.domain.AppUserRepository;
 import com.truncgil.isg.user.domain.Role;
-import com.truncgil.isg.user.domain.RoleRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -28,29 +25,34 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** User administration for system administrators. Users are deactivated, never deleted. */
+/**
+ * User administration for system administrators; roles and unit memberships are changed through
+ * {@link UserAccessAdminService}. Users are deactivated, never deleted. Every
+ * change is written to the audit log with the user before and after it; opening a user's detail
+ * is logged as a read of personal data (implementation plan, section 13.4).
+ */
 @Service
 @Transactional
 public class UserAdminService {
 
     private final AppUserRepository users;
     private final UserQueries queries;
-    private final RoleRepository roles;
     private final UserAccessManager access;
     private final PasswordEncoder passwordEncoder;
     private final CurrentUserProvider currentUser;
     private final ApplicationEventPublisher events;
+    private final UserChangeLog changes;
 
-    UserAdminService(AppUserRepository users, UserQueries queries, RoleRepository roles,
-            UserAccessManager access, PasswordEncoder passwordEncoder,
-            CurrentUserProvider currentUser, ApplicationEventPublisher events) {
+    UserAdminService(AppUserRepository users, UserQueries queries, UserAccessManager access,
+            PasswordEncoder passwordEncoder, CurrentUserProvider currentUser,
+            ApplicationEventPublisher events, UserChangeLog changes) {
         this.users = users;
         this.queries = queries;
-        this.roles = roles;
         this.access = access;
         this.passwordEncoder = passwordEncoder;
         this.currentUser = currentUser;
         this.events = events;
+        this.changes = changes;
     }
 
     @Transactional(readOnly = true)
@@ -61,7 +63,9 @@ public class UserAdminService {
 
     @Transactional(readOnly = true)
     public UserDetail get(UUID id) {
-        return access.detail(load(id));
+        UserDetail detail = access.detail(load(id));
+        changes.viewed(id);
+        return detail;
     }
 
     public TemporaryPassword create(CreateUser command) {
@@ -81,16 +85,20 @@ public class UserAdminService {
         user.requirePasswordChange();
         users.saveAndFlush(user);
         access.grant(user, granted, currentUser.require().id());
-        return new TemporaryPassword(access.detail(user), password);
+        UserDetail created = access.detail(user);
+        changes.created(created);
+        return new TemporaryPassword(created, password);
     }
 
     public UserDetail update(UUID id, int version, UpdateUser command) {
         AppUser user = load(id);
         user.checkVersion(version);
         requireFreeEmail(command.email(), id);
-        user.updateProfile(command.fullName(), blankToNull(command.email()), command.phone(),
-                command.jobTitle());
-        return access.detail(users.saveAndFlush(user));
+        return changes.record("USER_UPDATED", user, () -> {
+            user.updateProfile(command.fullName(), blankToNull(command.email()),
+                    command.phone(), command.jobTitle());
+            return access.detail(users.saveAndFlush(user));
+        });
     }
 
     /**
@@ -101,54 +109,32 @@ public class UserAdminService {
         requireNotSelf(id, "You cannot deactivate your own account.");
         AppUser user = load(id);
         user.checkVersion(version);
-        user.deactivate();
-        events.publishEvent(new UserDeactivated(id));
-        return access.detail(users.saveAndFlush(user));
+        return changes.record("USER_DEACTIVATED", user, () -> {
+            user.deactivate();
+            events.publishEvent(new UserDeactivated(id));
+            return access.detail(users.saveAndFlush(user));
+        });
     }
 
     public UserDetail activate(UUID id, int version) {
         AppUser user = load(id);
         user.checkVersion(version);
-        user.activate();
-        return access.detail(users.saveAndFlush(user));
+        return changes.record("USER_ACTIVATED", user, () -> {
+            user.activate();
+            return access.detail(users.saveAndFlush(user));
+        });
     }
 
     /** Sets a new temporary password, lifts a lock and ends all sessions of the user. */
     public TemporaryPassword resetPassword(UUID id) {
         AppUser user = load(id);
         String password = TemporaryPasswords.generate();
-        user.resetPassword(passwordEncoder.encode(password));
-        events.publishEvent(new UserPasswordReset(id));
-        return new TemporaryPassword(access.detail(users.saveAndFlush(user)), password);
-    }
-
-    public UserDetail setRoles(UUID id, SetRoles command) {
-        AppUser user = load(id);
-        List<String> wanted = new ArrayList<>(command.roles());
-        wanted.add(UserAccessManager.EMPLOYEE);
-        if (!wanted.contains(UserAccessManager.SYSTEM_ADMIN)) {
-            requireNotSelf(id, "You cannot remove your own administrator role.");
-        }
-        List<Role> granted = access.assignableRoles(wanted);
-        List<Role> revoked = roles.findCodesByUserId(id).stream()
-                .filter(code -> !wanted.contains(code))
-                .map(code -> roles.findByCode(code).orElseThrow())
-                .toList();
-        access.revoke(user, revoked);
-        access.grant(user, granted, currentUser.require().id());
-        return access.detail(user);
-    }
-
-    public UserDetail putMembership(UUID id, UUID unitId, SetMembership command) {
-        AppUser user = load(id);
-        access.putMembership(user, unitId, command.memberRole(), command.title());
-        return access.detail(user);
-    }
-
-    public UserDetail removeMembership(UUID id, UUID unitId) {
-        AppUser user = load(id);
-        access.removeMembership(user, unitId);
-        return access.detail(user);
+        UserDetail after = changes.record("USER_PASSWORD_RESET", user, () -> {
+            user.resetPassword(passwordEncoder.encode(password));
+            events.publishEvent(new UserPasswordReset(id));
+            return access.detail(users.saveAndFlush(user));
+        });
+        return new TemporaryPassword(after, password);
     }
 
     private void requireFreeEmail(String email, UUID ownerId) {

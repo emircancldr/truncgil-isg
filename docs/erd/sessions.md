@@ -45,4 +45,5 @@ erDiagram
   diğer cihazlardaki oturumları etkilenmez.
 - Çıkış yalnızca o ailenin token'larını, şifre değişikliği kullanıcının tüm token'larını iptal eder.
 - Süresi dolan token'lar her gece 03:15'te (UTC) silinir.
-- `user_device` push bildirimleri için hazırlandı; cihaz kaydı Gün 24'te eklenecek.
+- `user_device` push bildirimleri içindir; cihaz kaydı `POST /me/devices` ile yapılır
+  (bkz. [notifications.md](notifications.md)).

@@ -7,6 +7,7 @@ import com.truncgil.isg.activity.domain.TimelineCursor;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /** Timeline and comment storage. Implemented with SQL in the infrastructure layer. */
@@ -22,4 +23,7 @@ public interface ActivityStore {
 
     /** Comments after the given one (null: from the start), oldest first. */
     List<CommentView> comments(Subject subject, UUID after, int limit);
+
+    /** Authors of the comments that were not deleted. */
+    Set<UUID> commenterIds(Subject subject);
 }

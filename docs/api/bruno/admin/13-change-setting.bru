@@ -1,0 +1,32 @@
+meta {
+  name: 13 Change setting
+  type: http
+  seq: 13
+}
+
+put {
+  url: {{baseUrl}}/api/v1/admin/settings/privacy.retention-days
+  body: json
+  auth: bearer
+}
+
+headers {
+  If-Match: {{settingETag}}
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "value": 1095
+  }
+}
+
+tests {
+  test("setting changed", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.value).to.equal(1095);
+  });
+}

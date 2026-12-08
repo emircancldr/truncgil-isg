@@ -1,5 +1,6 @@
 package com.truncgil.isg.workorder.application;
 
+import com.truncgil.isg.shared.application.AuditTrail;
 import com.truncgil.isg.shared.application.CurrentUser;
 import com.truncgil.isg.shared.domain.NotFoundException;
 import com.truncgil.isg.user.UnitMemberships;
@@ -14,7 +15,8 @@ import org.springframework.stereotype.Component;
 /**
  * Who sees a work order and which parts they play in it. OHS specialists and executives see all
  * work orders, unit managers those of their units and staff the ones assigned to them; anything
- * else answers 404 as if it did not exist (implementation plan, section 13.2).
+ * else answers 404 as if it did not exist and is written to the audit log (implementation plan,
+ * section 13.2).
  */
 @Component
 class WorkOrderAccess {
@@ -23,20 +25,28 @@ class WorkOrderAccess {
     static final String ASSIGN = "workorder.assign";
     static final String WORK = "workorder.work";
     static final String READ_ALL = "workorder.read.all";
+    static final String AUDIT_ENTITY = "WORK_ORDER";
 
     private final WorkOrderRepository workOrders;
     private final UnitMemberships memberships;
+    private final AuditTrail audit;
 
-    WorkOrderAccess(WorkOrderRepository workOrders, UnitMemberships memberships) {
+    WorkOrderAccess(WorkOrderRepository workOrders, UnitMemberships memberships,
+            AuditTrail audit) {
         this.workOrders = workOrders;
         this.memberships = memberships;
+        this.audit = audit;
     }
 
     /** The work order if the user may see it. */
     WorkOrder loadVisible(UUID id, CurrentUser user) {
-        return workOrders.findById(id)
-                .filter(wo -> canSee(user, wo))
+        WorkOrder workOrder = workOrders.findById(id)
                 .orElseThrow(() -> new NotFoundException("Work order", id));
+        if (!canSee(user, workOrder)) {
+            audit.accessDenied(AUDIT_ENTITY, id);
+            throw new NotFoundException("Work order", id);
+        }
+        return workOrder;
     }
 
     Set<WorkOrderActor> actors(CurrentUser user, WorkOrder workOrder) {

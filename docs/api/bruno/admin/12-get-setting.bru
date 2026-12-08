@@ -1,0 +1,28 @@
+meta {
+  name: 12 Get setting
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/api/v1/admin/settings/privacy.retention-days
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("settingETag", res.headers["etag"]);
+  }
+}
+
+tests {
+  test("returns the setting with its ETag", function () {
+    expect(res.status).to.equal(200);
+    expect(res.headers["etag"]).to.be.a("string");
+  });
+}

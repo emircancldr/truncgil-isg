@@ -1,0 +1,41 @@
+meta {
+  name: 01 Register device
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/me/devices
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "platform": "IOS",
+    "pushToken": "bruno0123456789abcdef0123456789abcdef0123456789abcdef0123456789ab",
+    "appVersion": "1.0.0"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("deviceId", res.body.id);
+  }
+}
+
+tests {
+  test("device registered", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.platform).to.equal("IOS");
+  });
+}
+
+docs {
+  Registering the same token again updates the device instead of adding a new one. Without APNs
+  keys the push copies of notifications are recorded as SKIPPED.
+}

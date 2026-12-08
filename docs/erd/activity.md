@@ -45,7 +45,7 @@ erDiagram
 
 ## Termin motoru
 
-| Kademe | Eşik (`sla_event.type`) | Ne zaman | Bildirim (Gün 9) |
+| Kademe | Eşik (`sla_event.type`) | Ne zaman | Bildirim |
 | --- | --- | --- | --- |
 | 1 | `RESPONSE_WARNING` | Müdahale süresinin %75'i doldu, iş başlatılmadı | Birim sorumlusu |
 | 2 | `RESPONSE_BREACH` | Müdahale süresi aşıldı, iş başlatılmadı | Birim sorumlusu, İSG uzmanı |
@@ -78,5 +78,6 @@ erDiagram
 
 - Kaydı görebilen herkes yorum yazabilir ve okuyabilir: bildirimde bildiren ve İSG uzmanları; iş
   emrinde İSG uzmanı, üst yönetim, birim sorumlusu ve atanan personel. Diğerleri `404` alır.
-- Her yorum zaman çizelgesine `COMMENT` olarak düşer ve `CommentAdded` olayı yayınlanır (bildirimler
-  Gün 9'da). Düzenleme ve silme alanları tabloda hazır, uç noktaları sonra eklenecek.
+- Her yorum zaman çizelgesine `COMMENT` olarak düşer ve `CommentAdded` olayı yayınlanır; kaydın
+  ilgilileri uygulama içi bildirim alır ([notifications.md](notifications.md)). Düzenleme ve silme
+  alanları tabloda hazır, uç noktaları sonra eklenecek.

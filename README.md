@@ -85,7 +85,7 @@ Diğer profillerde anahtar zorunludur; yoksa uygulama başlamaz.
 ### Yönetim
 
 `/api/v1/admin/**` altındaki uçlar en az bir yönetim izni ister; her uç ayrıca kendi iznini kontrol eder
-(`admin.organization`, `admin.users`, `admin.roles`). Kayıt güncellerken `GET` yanıtındaki `ETag` değeri
+(`admin.organization`, `admin.users`, `admin.roles`, `admin.settings`, `audit.read`). Kayıt güncellerken `GET` yanıtındaki `ETag` değeri
 `If-Match` başlığıyla gönderilir; başlık yoksa `428`, kayıt bu arada değiştiyse `409` döner.
 
 | Uç nokta | Açıklama |
@@ -95,6 +95,8 @@ Diğer profillerde anahtar zorunludur; yoksa uygulama başlamaz.
 | `/api/v1/admin/users/bulk-assign` | Filtre veya id listesiyle toplu rol ve birim atama |
 | `/api/v1/admin/users/import` | Excel/CSV ile personel aktarma, hata raporu, şablon |
 | `/api/v1/admin/roles`, `/permissions` | Özel roller (izin setleri); sistem rolleri salt okunur |
+| `/api/v1/admin/settings` | Sistem ayarları (push, e-posta, saklama süresi); değişiklikler denetim kaydına yazılır |
+| `GET /api/v1/admin/audit-logs` | Denetim kaydı: yönetim işlemleri, başkasının kaydına erişim denemeleri, kişisel veri okumaları |
 | `GET /api/v1/qr/{code}` | QR etiketinden alan, ekipman ve harita merkezi (tüm kullanıcılar) |
 
 ### Bildirim ve medya
@@ -122,9 +124,24 @@ Dakikada bir çalışan görev terminleri izler ve üç kademeli eşikleri `sla_
 geciken işler `GET /api/v1/work-orders?overdue=true` ile listelenir. Her bildirim ve iş emrinin
 `/timeline` (imleçle sayfalı) ve `/comments` uçları vardır. Ayrıntılar: [docs/erd/activity.md](docs/erd/activity.md)
 
+### Bildirim merkezi ve canlı akış
+
+Olaylar (yeni bildirim, iş emri açıldı/atandı/iade/tamamlandı/geri gönderildi, termin uyarısı, yorum)
+ilgili kişilere uygulama içi bildirim olarak düşer; atama gibi işlem gerektirenler push olarak da
+gönderilir. `GET /api/v1/me/notifications` (imleçle sayfalı), `/unread-count`, `POST .../{id}/read`,
+`.../read-all`; cihaz kaydı `POST /api/v1/me/devices`. Canlı akış (SSE):
+
+```bash
+curl -N -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/me/notifications/stream
+```
+
+APNs ve FCM anahtarları `.env` içinde boşsa push teslimatları `SKIPPED` olarak kaydedilir, akış
+etkilenmez. Kurallar, kanallar ve denetim kaydı: [docs/erd/notifications.md](docs/erd/notifications.md)
+
 **Bruno:** `docs/api/bruno` klasörünü Bruno'da aç ve `local` ortamını seç. `password`, `newPassword` ve
 `initialPassword` değerlerini gir. Önce `auth`, sonra `admin`, `reports` ve `workflow` klasörlerindeki
-istekleri sırayla çalıştır. `workflow` klasörü bir bildirimi açılıştan kapanışa kadar yürütür;
+istekleri sırayla çalıştır. `workflow` klasörü bir bildirimi açılıştan kapanışa kadar yürütür,
+`notifications` klasörü ardından bildirim merkezini ve cihaz kaydını gösterir;
 `activity` klasörünü `workflow/05` ile `06` arasında çalıştırırsan iş emri gecikmeye düşer ve zaman
 çizelgesinde termin eşikleri görünür.
 
@@ -150,3 +167,4 @@ Testcontainers testleri Docker çalışmıyorsa atlanır; CI'da her zaman çalı
 - [Bildirimler ve ekler](docs/erd/reports.md)
 - [İş emirleri](docs/erd/work-orders.md)
 - [Termin takibi, zaman çizelgesi ve yorumlar](docs/erd/activity.md)
+- [Bildirim merkezi, denetim kaydı ve sistem ayarları](docs/erd/notifications.md)

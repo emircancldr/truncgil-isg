@@ -10,7 +10,9 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -115,6 +117,19 @@ class JdbcActivityStore implements ActivityStore {
                 .param("limit", limit)
                 .query(JdbcActivityStore::comment)
                 .list();
+    }
+
+    @Override
+    public Set<UUID> commenterIds(Subject subject) {
+        return new HashSet<>(jdbc.sql("""
+                        SELECT DISTINCT c.author_id
+                        FROM comment c
+                        WHERE (c.report_id = :reportId OR c.work_order_id = :workOrderId)
+                          AND c.deleted_at IS NULL""")
+                .param("reportId", reportId(subject))
+                .param("workOrderId", workOrderId(subject))
+                .query(UUID.class)
+                .list());
     }
 
     private TimelineEntry entry(ResultSet rs, int row) throws SQLException {

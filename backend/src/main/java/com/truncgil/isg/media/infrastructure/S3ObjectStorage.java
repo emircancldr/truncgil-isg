@@ -7,8 +7,12 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Duration;
 import java.util.Optional;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
@@ -28,6 +32,9 @@ class S3ObjectStorage implements ObjectStorage, InitializingBean {
 
     private static final Logger LOG = LoggerFactory.getLogger(S3ObjectStorage.class);
     private static final int NOT_FOUND = 404;
+    /** Downloads may hold personal photos: only the application user can read them. */
+    private static final FileAttribute<Set<PosixFilePermission>> OWNER_ONLY =
+            PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------"));
 
     private final S3Client s3;
     private final S3Presigner presigner;
@@ -88,12 +95,18 @@ class S3ObjectStorage implements ObjectStorage, InitializingBean {
         }
     }
 
+    /** The temporary file is removed again when the download breaks off half way. */
     @Override
     public Path download(String key) {
         try (ResponseInputStream<GetObjectResponse> in =
                 s3.getObject(o -> o.bucket(properties.bucket()).key(key))) {
-            Path file = Files.createTempFile("isg-upload-", ".tmp");
-            Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
+            Path file = Files.createTempFile("isg-upload-", ".tmp", OWNER_ONLY);
+            try {
+                Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException | RuntimeException ex) {
+                Files.deleteIfExists(file);
+                throw ex;
+            }
             return file;
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);

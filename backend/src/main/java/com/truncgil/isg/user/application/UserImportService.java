@@ -2,6 +2,7 @@ package com.truncgil.isg.user.application;
 
 import com.truncgil.isg.organization.UnitDirectory;
 import com.truncgil.isg.organization.UnitRef;
+import com.truncgil.isg.shared.application.AuditTrail;
 import com.truncgil.isg.shared.application.CurrentUserProvider;
 import com.truncgil.isg.shared.domain.NotFoundException;
 import com.truncgil.isg.shared.domain.PasswordPolicy;
@@ -46,10 +47,12 @@ public class UserImportService {
     private final PasswordEncoder passwordEncoder;
     private final CurrentUserProvider currentUser;
     private final Clock clock;
+    private final AuditTrail audit;
 
     UserImportService(Spreadsheets spreadsheets, AppUserRepository users, ImportJobRepository jobs,
             UserAccessManager access, UnitDirectory unitDirectory,
-            PasswordEncoder passwordEncoder, CurrentUserProvider currentUser, Clock clock) {
+            PasswordEncoder passwordEncoder, CurrentUserProvider currentUser, Clock clock,
+            AuditTrail audit) {
         this.spreadsheets = spreadsheets;
         this.users = users;
         this.jobs = jobs;
@@ -58,6 +61,7 @@ public class UserImportService {
         this.passwordEncoder = passwordEncoder;
         this.currentUser = currentUser;
         this.clock = clock;
+        this.audit = audit;
     }
 
     @Transactional
@@ -74,8 +78,12 @@ public class UserImportService {
         job.complete(rows.size(), run.created + run.updated, errorRows,
                 run.errors.isEmpty() ? null : ImportErrorReport.csv(run.errors), clock.instant());
         jobs.save(job);
-        return new ImportResult(job.getId(), rows.size(), run.created, run.updated, errorRows,
-                run.errors.stream().limit(MAX_LISTED_ERRORS).toList());
+        ImportResult result = new ImportResult(job.getId(), rows.size(), run.created,
+                run.updated, errorRows, run.errors.stream().limit(MAX_LISTED_ERRORS).toList());
+        audit.changed("USERS_IMPORTED", "IMPORT_JOB", job.getId(), null, Map.of("fileName",
+                String.valueOf(fileName), "totalRows", rows.size(), "createdRows", run.created,
+                "updatedRows", run.updated, "errorRows", errorRows));
+        return result;
     }
 
     private void importRow(EmployeeRow row, Run run) {

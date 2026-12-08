@@ -71,6 +71,19 @@ isg:
       employee-no: ${ISG_BOOTSTRAP_ADMIN_EMPLOYEE_NO:admin}
       full-name: ${ISG_BOOTSTRAP_ADMIN_FULL_NAME:Sistem Yöneticisi}
       password: ${ISG_BOOTSTRAP_ADMIN_PASSWORD:}
+  notification:
+    # A push provider without keys is skipped; its deliveries are recorded as SKIPPED. E-mail
+    # needs spring.mail.host (SPRING_MAIL_HOST) and the notification.email.enabled setting.
+    apns:
+      team-id: ${APNS_TEAM_ID:}
+      key-id: ${APNS_KEY_ID:}
+      private-key: ${APNS_PRIVATE_KEY:}
+      bundle-id: ${APNS_BUNDLE_ID:}
+      production: ${APNS_PRODUCTION:true}
+    fcm:
+      service-account: ${FCM_SERVICE_ACCOUNT:}
+    mail:
+      from: ${MAIL_FROM:isg@localhost}
 
 ---
 spring:
