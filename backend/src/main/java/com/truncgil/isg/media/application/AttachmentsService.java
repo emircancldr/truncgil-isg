@@ -7,9 +7,14 @@ import com.truncgil.isg.media.domain.AttachmentPurpose;
 import com.truncgil.isg.media.domain.AttachmentRepository;
 import com.truncgil.isg.media.domain.AttachmentStatus;
 import com.truncgil.isg.shared.domain.BusinessRuleException;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -53,11 +58,42 @@ class AttachmentsService implements Attachments {
                 .map(a -> info(a, true)).toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<byte[]> thumbnail(UUID attachmentId) {
+        return attachments.findById(attachmentId)
+                .filter(a -> a.getStatus() == AttachmentStatus.LINKED)
+                .map(Attachment::getThumbnailKey)
+                .map(this::read);
+    }
+
+    private byte[] read(String key) {
+        Path file = storage.download(key);
+        try {
+            return Files.readAllBytes(file);
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        } finally {
+            deleteQuietly(file);
+        }
+    }
+
+    private static void deleteQuietly(Path file) {
+        try {
+            Files.deleteIfExists(file);
+        } catch (IOException ignored) {
+            // A left-over temporary file is harmless; the operating system clears the folder.
+        }
+    }
+
     /** Checked, unlinked uploads of the owner with the purpose, in the order of the ids. */
     private List<Attachment> usable(UUID ownerId, Collection<UUID> attachmentIds,
             AttachmentPurpose purpose) {
         List<UUID> ids = attachmentIds.stream().distinct().toList();
-        Map<UUID, Attachment> found = attachments.findAllByIdIn(ids).stream()
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, Attachment> found = attachments.lockAllByIdIn(ids).stream()
                 .collect(Collectors.toMap(Attachment::getId, Function.identity()));
         for (UUID id : ids) {
             Attachment attachment = found.get(id);

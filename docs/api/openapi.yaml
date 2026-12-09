@@ -1,0 +1,4595 @@
+openapi: 3.1.0
+info:
+  description: "Hazard reporting, work order and tracking platform"
+  title: Trunçgil İSG API
+  version: v1
+servers:
+- description: This server
+  url: /
+security:
+- bearer: []
+tags:
+- description: The signed-in user
+  name: Me
+- description: Notification center and live stream
+  name: "Me: notifications"
+- description: "Login, token refresh, logout and password change"
+  name: Auth
+- description: Timelines and comments
+  name: Activity
+- description: Push notification targets
+  name: "Me: devices"
+- description: Hazard reports
+  name: Reports
+paths:
+  /.well-known/jwks.json:
+    get:
+      operationId: jwks
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: OK
+      security: []
+      summary: Public keys that verify access tokens
+      tags:
+      - Auth
+  /api/v1/admin/audit-logs:
+    get:
+      operationId: search_4
+      parameters:
+      - in: query
+        name: actorId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: action
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: entityType
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: entityId
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: before
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CursorPageAuditLogView"
+          description: OK
+      summary: "Search the audit log by actor, action, record and time"
+      tags:
+      - "Admin: audit log"
+  /api/v1/admin/categories:
+    get:
+      operationId: list_3
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoryView"
+          description: OK
+      tags:
+      - "Admin: categories"
+    post:
+      operationId: create_6
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCategory"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CategoryView"
+          description: OK
+      summary: Create a category or a sub category
+      tags:
+      - "Admin: categories"
+  /api/v1/admin/categories/{id}:
+    get:
+      operationId: get_7
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CategoryView"
+          description: OK
+      tags:
+      - "Admin: categories"
+    put:
+      operationId: update_7
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCategory"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CategoryView"
+          description: OK
+      tags:
+      - "Admin: categories"
+  /api/v1/admin/categories/{id}/deactivate:
+    post:
+      operationId: deactivate_5
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CategoryView"
+          description: OK
+      summary: Deactivate a category
+      tags:
+      - "Admin: categories"
+  /api/v1/admin/equipment:
+    get:
+      operationId: search_2
+      parameters:
+      - in: query
+        name: locationId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: q
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: pageable
+        required: true
+        schema:
+          $ref: "#/components/schemas/Pageable"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseEquipmentView"
+          description: OK
+      summary: "Search equipment by code or name, optionally within a location"
+      tags:
+      - "Admin: equipment"
+    post:
+      operationId: create_5
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEquipment"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EquipmentView"
+          description: OK
+      summary: Create equipment
+      tags:
+      - "Admin: equipment"
+  /api/v1/admin/equipment/{id}:
+    get:
+      operationId: get_6
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EquipmentView"
+          description: OK
+      tags:
+      - "Admin: equipment"
+    put:
+      operationId: update_6
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEquipment"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EquipmentView"
+          description: OK
+      tags:
+      - "Admin: equipment"
+  /api/v1/admin/equipment/{id}/deactivate:
+    post:
+      operationId: deactivate_4
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EquipmentView"
+          description: OK
+      summary: Deactivate equipment
+      tags:
+      - "Admin: equipment"
+  /api/v1/admin/locations:
+    get:
+      operationId: tree
+      parameters:
+      - in: query
+        name: siteId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LocationView"
+          description: OK
+      summary: "Location tree of a site, parents before children"
+      tags:
+      - "Admin: locations"
+    post:
+      operationId: create_4
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLocation"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LocationView"
+          description: OK
+      summary: Create a location; the area is a GeoJSON Polygon
+      tags:
+      - "Admin: locations"
+  /api/v1/admin/locations/{id}:
+    get:
+      operationId: get_5
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LocationView"
+          description: OK
+      tags:
+      - "Admin: locations"
+    put:
+      operationId: update_5
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLocation"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LocationView"
+          description: OK
+      tags:
+      - "Admin: locations"
+  /api/v1/admin/locations/{id}/deactivate:
+    post:
+      operationId: deactivate_3
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LocationView"
+          description: OK
+      summary: Deactivate a location without active sub locations and equipment
+      tags:
+      - "Admin: locations"
+  /api/v1/admin/permissions:
+    get:
+      operationId: permissions
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PermissionView"
+          description: OK
+      summary: Every permission that can be put into a role
+      tags:
+      - "Admin: roles"
+  /api/v1/admin/qr-labels.pdf:
+    get:
+      description: Pass ids as repeated or comma separated parameters; at most 240.
+      operationId: print
+      parameters:
+      - in: query
+        name: locationIds
+        required: false
+        schema:
+          type: array
+          default: []
+          items:
+            type: string
+            format: uuid
+      - in: query
+        name: equipmentIds
+        required: false
+        schema:
+          type: array
+          default: []
+          items:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: byte
+          description: OK
+      summary: "QR labels of the chosen locations and equipment, 24 to an A4 page"
+      tags:
+      - "Admin: QR labels"
+  /api/v1/admin/roles:
+    get:
+      operationId: list_2
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RoleView"
+          description: OK
+      tags:
+      - "Admin: roles"
+    post:
+      operationId: create_3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRole"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RoleView"
+          description: OK
+      summary: Create a custom role
+      tags:
+      - "Admin: roles"
+  /api/v1/admin/roles/{id}:
+    get:
+      operationId: get_4
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RoleView"
+          description: OK
+      tags:
+      - "Admin: roles"
+    put:
+      operationId: update_4
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRole"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RoleView"
+          description: OK
+      summary: Rename a custom role and replace its permissions
+      tags:
+      - "Admin: roles"
+  /api/v1/admin/settings:
+    get:
+      operationId: list_5
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SettingView"
+          description: OK
+      tags:
+      - "Admin: settings"
+  /api/v1/admin/settings/{key}:
+    get:
+      operationId: get_3
+      parameters:
+      - in: path
+        name: key
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SettingView"
+          description: OK
+      tags:
+      - "Admin: settings"
+    put:
+      operationId: update_3
+      parameters:
+      - in: path
+        name: key
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSetting"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SettingView"
+          description: OK
+      summary: Change a setting; the change is written to the audit log
+      tags:
+      - "Admin: settings"
+  /api/v1/admin/sites:
+    get:
+      operationId: list_1
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SiteView"
+          description: OK
+      tags:
+      - "Admin: sites"
+    post:
+      operationId: create_2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSite"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SiteView"
+          description: OK
+      summary: Create a site; the boundary is a GeoJSON MultiPolygon
+      tags:
+      - "Admin: sites"
+  /api/v1/admin/sites/{id}:
+    get:
+      operationId: get_2
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SiteView"
+          description: OK
+      tags:
+      - "Admin: sites"
+    put:
+      operationId: update_2
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSite"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SiteView"
+          description: OK
+      tags:
+      - "Admin: sites"
+  /api/v1/admin/sites/{id}/deactivate:
+    post:
+      operationId: deactivate_2
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SiteView"
+          description: OK
+      summary: Deactivate a site
+      tags:
+      - "Admin: sites"
+  /api/v1/admin/units:
+    get:
+      operationId: list
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UnitView"
+          description: OK
+      tags:
+      - "Admin: units"
+    post:
+      operationId: create_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUnit"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UnitView"
+          description: OK
+      summary: Create a unit or a sub unit
+      tags:
+      - "Admin: units"
+  /api/v1/admin/units/{id}:
+    get:
+      operationId: get_1
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UnitView"
+          description: OK
+      tags:
+      - "Admin: units"
+    put:
+      operationId: update_1
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameUnit"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UnitView"
+          description: OK
+      tags:
+      - "Admin: units"
+  /api/v1/admin/units/{id}/deactivate:
+    post:
+      operationId: deactivate_1
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UnitView"
+          description: OK
+      summary: Deactivate a unit without active sub units
+      tags:
+      - "Admin: units"
+  /api/v1/admin/users:
+    get:
+      operationId: search_1
+      parameters:
+      - in: query
+        name: q
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+          enum:
+          - ACTIVE
+          - LOCKED
+          - INACTIVE
+      - in: query
+        name: unitId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: roleCode
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: pageable
+        required: true
+        schema:
+          $ref: "#/components/schemas/Pageable"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseUserSummary"
+          description: OK
+      summary: "Search users by name, employee number or e-mail"
+      tags:
+      - "Admin: users"
+    post:
+      description: Returns a temporary password once; the user must change it at first
+        login.
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUser"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TemporaryPassword"
+          description: OK
+      summary: Create a user
+      tags:
+      - "Admin: users"
+  /api/v1/admin/users/bulk-assign:
+    post:
+      operationId: bulkAssign
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkAssignCommand"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Result"
+          description: OK
+      summary: Grant or revoke roles and assign a unit for many users at once
+      tags:
+      - "Admin: users"
+  /api/v1/admin/users/import:
+    post:
+      description: "Columns: Sicil No and Ad Soyad (required), E-posta, Telefon, Unvan,\
+        \ Birim Kodu, Birim Rolü. New users get initialPassword and must change it\
+        \ at first login."
+      operationId: importEmployees
+      parameters:
+      - in: query
+        name: initialPassword
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ImportResult"
+          description: OK
+      summary: Import employees
+      tags:
+      - "Admin: users"
+  /api/v1/admin/users/import/template.xlsx:
+    get:
+      operationId: template
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+          description: OK
+      summary: Empty import file with the expected columns and an example row
+      tags:
+      - "Admin: users"
+  /api/v1/admin/users/import/{jobId}:
+    get:
+      operationId: job
+      parameters:
+      - in: path
+        name: jobId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ImportJobView"
+          description: OK
+      tags:
+      - "Admin: users"
+  /api/v1/admin/users/import/{jobId}/errors.csv:
+    get:
+      operationId: errorReport
+      parameters:
+      - in: path
+        name: jobId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+          description: OK
+      summary: Rows that were skipped and why; 404 when every row was imported
+      tags:
+      - "Admin: users"
+  /api/v1/admin/users/{id}:
+    get:
+      operationId: get
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserDetail"
+          description: OK
+      tags:
+      - "Admin: users"
+    put:
+      operationId: update
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUser"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserDetail"
+          description: OK
+      tags:
+      - "Admin: users"
+  /api/v1/admin/users/{id}/activate:
+    post:
+      operationId: activate
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserDetail"
+          description: OK
+      summary: Activate a user again and lift a login lock
+      tags:
+      - "Admin: users"
+  /api/v1/admin/users/{id}/deactivate:
+    post:
+      operationId: deactivate
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserDetail"
+          description: OK
+      summary: Deactivate a user and end all of their sessions
+      tags:
+      - "Admin: users"
+  /api/v1/admin/users/{id}/reset-password:
+    post:
+      operationId: resetPassword
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TemporaryPassword"
+          description: OK
+      summary: Set a temporary password and end all sessions of the user
+      tags:
+      - "Admin: users"
+  /api/v1/admin/users/{id}/roles:
+    put:
+      operationId: setRoles
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetRoles"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserDetail"
+          description: OK
+      summary: Replace the system roles granted directly; EMPLOYEE is always kept
+      tags:
+      - "Admin: users"
+  /api/v1/admin/users/{id}/units/{unitId}:
+    delete:
+      operationId: removeMembership
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: unitId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserDetail"
+          description: OK
+      tags:
+      - "Admin: users"
+    put:
+      operationId: putMembership
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: unitId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetMembership"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserDetail"
+          description: OK
+      summary: Add the user to a unit or change the unit role
+      tags:
+      - "Admin: users"
+  /api/v1/attachments/upload-url:
+    post:
+      description: "Photos: JPEG or PNG up to 10 MB. Videos: MP4 or MOV up to 50 MB\
+        \ and 30 seconds."
+      operationId: requestUpload
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestUpload"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UploadTicket"
+          description: OK
+      summary: "Get a signed address for one upload, valid for 5 minutes"
+      tags:
+      - Attachments
+  /api/v1/attachments/{id}:
+    get:
+      operationId: get_10
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AttachmentView"
+          description: OK
+      summary: An own upload with signed download addresses
+      tags:
+      - Attachments
+  /api/v1/attachments/{id}/complete:
+    post:
+      description: "Verifies the real file type, removes location metadata from photos\
+        \ and records the SHA-256 hash. The thumbnail follows in the background."
+      operationId: complete
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AttachmentView"
+          description: OK
+      summary: Check the uploaded file
+      tags:
+      - Attachments
+  /api/v1/auth/login:
+    post:
+      description: 5 wrong passwords lock the account for 15 minutes; at most 10 requests
+        per minute from one address.
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+          description: OK
+      security: []
+      summary: Sign in with employee number or e-mail
+      tags:
+      - Auth
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+      security: []
+      summary: End the session the refresh token belongs to
+      tags:
+      - Auth
+  /api/v1/auth/password:
+    post:
+      description: Ends every session of the user and returns a new token pair.
+      operationId: changePassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+          description: OK
+      summary: Change the password
+      tags:
+      - Auth
+  /api/v1/auth/refresh:
+    post:
+      description: Each refresh token works once. Presenting a used token ends the
+        whole session.
+      operationId: refresh
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+          description: OK
+      security: []
+      summary: Exchange a refresh token for a new token pair
+      tags:
+      - Auth
+  /api/v1/dashboard/summary:
+    get:
+      operationId: summary
+      parameters:
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: unitId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Summary"
+          description: OK
+      summary: "Open and overdue work, average response and resolution times, on-time\
+        \ rate and distributions by unit, location, category, priority and status"
+      tags:
+      - Dashboard
+  /api/v1/dashboard/trends:
+    get:
+      description: Points start at midnight in the plant's time zone (Europe/Istanbul).
+      operationId: trends
+      parameters:
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: unitId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: interval
+        required: false
+        schema:
+          type: string
+          default: DAY
+          enum:
+          - DAY
+          - WEEK
+          - MONTH
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Trends"
+          description: OK
+      summary: "Reports, opened, resolved and closed work per day, week or month"
+      tags:
+      - Dashboard
+  /api/v1/exports/work-orders.xlsx:
+    get:
+      description: Same filters as the work order list; from and to limit the opening
+        time. Above 10000 rows the request is refused with EXPORT_TOO_LARGE.
+      operationId: workOrders_1
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: priority
+        required: false
+        schema:
+          type: string
+          enum:
+          - P1
+          - P2
+          - P3
+          - P4
+      - in: query
+        name: unitId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: overdue
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date-time
+      responses:
+        "200":
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: byte
+          description: OK
+      summary: "Work orders in the caller's scope as an Excel file, newest first"
+      tags:
+      - Exports
+  /api/v1/map/heatmap:
+    get:
+      description: Rejected reports are left out. At most 5000 points.
+      operationId: heatmap
+      parameters:
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: unitId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/FeatureCollectionHeatPoint"
+          description: OK
+      summary: "Report density of the period: nearby reports merged with a weight"
+      tags:
+      - Map
+  /api/v1/map/work-orders:
+    get:
+      description: At most 2000 points; truncated=true means more matched.
+      operationId: workOrders
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: priority
+        required: false
+        schema:
+          type: string
+          enum:
+          - P1
+          - P2
+          - P3
+          - P4
+      - in: query
+        name: unitId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/FeatureCollectionWorkOrderPin"
+          description: OK
+      summary: "Work orders as points, open ones unless a status is given"
+      tags:
+      - Map
+  /api/v1/me:
+    get:
+      operationId: me
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+          description: OK
+      summary: "Profile, roles, permissions and unit memberships of the current user"
+      tags:
+      - Me
+  /api/v1/me/devices:
+    post:
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterDevice"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/DeviceView"
+          description: Created
+      summary: Register or refresh this device's push token
+      tags:
+      - "Me: devices"
+  /api/v1/me/devices/{id}:
+    delete:
+      operationId: remove
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+      summary: "Stop push notifications to this device, for example on logout"
+      tags:
+      - "Me: devices"
+  /api/v1/me/notifications:
+    get:
+      operationId: list_4
+      parameters:
+      - in: query
+        name: before
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: unread
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CursorPageNotificationView"
+          description: OK
+      summary: "My notifications, newest first; unread=true for unread ones only"
+      tags:
+      - "Me: notifications"
+  /api/v1/me/notifications/read-all:
+    post:
+      operationId: markAllRead
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Updated"
+          description: OK
+      summary: Mark all my notifications read
+      tags:
+      - "Me: notifications"
+  /api/v1/me/notifications/stream:
+    get:
+      operationId: stream
+      parameters:
+      - in: header
+        name: Last-Event-ID
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            text/event-stream:
+              schema:
+                $ref: "#/components/schemas/SseEmitter"
+          description: OK
+      summary: Live stream of my new notifications (SSE)
+      tags:
+      - "Me: notifications"
+  /api/v1/me/notifications/unread-count:
+    get:
+      operationId: unreadCount
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UnreadCount"
+          description: OK
+      tags:
+      - "Me: notifications"
+  /api/v1/me/notifications/{id}/read:
+    post:
+      operationId: markRead
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+      summary: Mark one of my notifications read
+      tags:
+      - "Me: notifications"
+  /api/v1/me/reports:
+    get:
+      operationId: mine
+      parameters:
+      - in: query
+        name: pageable
+        required: true
+        schema:
+          $ref: "#/components/schemas/Pageable"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseReportSummary"
+          description: OK
+      summary: "Reports sent by the current user, newest first"
+      tags:
+      - Me
+  /api/v1/qr/{code}:
+    get:
+      operationId: resolve_1
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/QrResolution"
+          description: OK
+      summary: "Location or equipment behind a QR label, with the map centre"
+      tags:
+      - QR
+  /api/v1/reports:
+    get:
+      description: q searches the description with Turkish word stems; locationId
+        includes every location below it.
+      operationId: search
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+          enum:
+          - SUBMITTED
+          - UNDER_REVIEW
+          - CONVERTED
+          - DUPLICATE
+          - REJECTED
+          - CLOSED
+      - in: query
+        name: type
+        required: false
+        schema:
+          type: string
+          enum:
+          - UNSAFE_CONDITION
+          - UNSAFE_ACT
+          - NEAR_MISS
+          - FAULT
+      - in: query
+        name: siteId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: locationId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: categoryId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: q
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: pageable
+        required: true
+        schema:
+          $ref: "#/components/schemas/Pageable"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseReportSummary"
+          description: OK
+      summary: "All reports for the OHS specialists, newest first"
+      tags:
+      - Reports
+    post:
+      description: Generate one Idempotency-Key (UUID) per report and resend with
+        the same key; a resend returns the first report with the Idempotent-Replayed
+        header instead of creating a second one.
+      operationId: submit
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitReport"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReportDetail"
+          description: OK
+      summary: Send a hazard report
+      tags:
+      - Reports
+  /api/v1/reports/{id}:
+    get:
+      operationId: get_9
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReportDetail"
+          description: OK
+      summary: One report; only its reporter and OHS specialists can see it
+      tags:
+      - Reports
+  /api/v1/reports/{id}/comments:
+    get:
+      operationId: reportComments
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: after
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CursorPageCommentView"
+          description: OK
+      tags:
+      - Activity
+    post:
+      operationId: commentOnReport
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewComment"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommentView"
+          description: Created
+      summary: Comment on a report you can see
+      tags:
+      - Activity
+  /api/v1/reports/{id}/convert:
+    post:
+      description: Due dates follow the SLA policy of the priority; P1 needs an interim
+        measure.
+      operationId: convert
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Convert"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TriageResult"
+          description: OK
+      summary: Open a work order from a report under review
+      tags:
+      - Reports
+  /api/v1/reports/{id}/link:
+    post:
+      operationId: link
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Link"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TriageResult"
+          description: OK
+      summary: Link a report under review to an open work order as a duplicate
+      tags:
+      - Reports
+  /api/v1/reports/{id}/reject:
+    post:
+      operationId: reject
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Reject"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TriageResult"
+          description: OK
+      summary: Reject a report under review with a reason for the reporter
+      tags:
+      - Reports
+  /api/v1/reports/{id}/review:
+    post:
+      operationId: review
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TriageResult"
+          description: OK
+      summary: Open a new report for review
+      tags:
+      - Reports
+  /api/v1/reports/{id}/timeline:
+    get:
+      operationId: reportTimeline
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: after
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CursorPageTimelineEntry"
+          description: OK
+      summary: "Everything that happened to a report, in order"
+      tags:
+      - Activity
+  /api/v1/work-orders:
+    get:
+      description: overdue=true lists only work that is late.
+      operationId: search_3
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+          enum:
+          - OPEN
+          - ASSIGNED
+          - IN_PROGRESS
+          - ON_HOLD
+          - RESOLVED
+          - CLOSED
+          - RETURNED
+          - CANCELLED
+      - in: query
+        name: unitId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: priority
+        required: false
+        schema:
+          type: string
+          enum:
+          - P1
+          - P2
+          - P3
+          - P4
+      - in: query
+        name: assigneeId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: overdue
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - in: query
+        name: pageable
+        required: true
+        schema:
+          $ref: "#/components/schemas/Pageable"
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseWorkOrderSummary"
+          description: OK
+      summary: "Work orders in the caller's scope, most urgent first"
+      tags:
+      - Work orders
+  /api/v1/work-orders/{id}:
+    get:
+      operationId: get_8
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/WorkOrderDetail"
+          description: OK
+      tags:
+      - Work orders
+  /api/v1/work-orders/{id}/assign:
+    post:
+      operationId: assign
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Assign"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/WorkOrderDetail"
+          description: OK
+      summary: Unit manager assigns or reassigns the work to a unit member
+      tags:
+      - Work orders
+  /api/v1/work-orders/{id}/cancel:
+    post:
+      operationId: cancel
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Reason"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/WorkOrderDetail"
+          description: OK
+      summary: OHS cancels the work order; its reports go back to review
+      tags:
+      - Work orders
+  /api/v1/work-orders/{id}/closure-form.pdf:
+    get:
+      description: A work order that is not closed yet is printed as a draft.
+      operationId: closureForm
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: byte
+          description: OK
+      summary: "Closure form with photos before and after, timeline and sign-off"
+      tags:
+      - Exports
+  /api/v1/work-orders/{id}/comments:
+    get:
+      operationId: workOrderComments
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: after
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CursorPageCommentView"
+          description: OK
+      tags:
+      - Activity
+    post:
+      operationId: commentOnWorkOrder
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewComment"
+        required: true
+      responses:
+        "201":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CommentView"
+          description: Created
+      summary: Comment on a work order you can see
+      tags:
+      - Activity
+  /api/v1/work-orders/{id}/due-dates:
+    post:
+      operationId: changeDueDates
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeDueDates"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/WorkOrderDetail"
+          description: OK
+      summary: OHS moves the due dates with a reason
+      tags:
+      - Work orders
+  /api/v1/work-orders/{id}/hold:
+    post:
+      operationId: hold
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Hold"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/WorkOrderDetail"
+          description: OK
+      summary: Pause the work with a reason; the SLA clock keeps running
+      tags:
+      - Work orders
+  /api/v1/work-orders/{id}/reopen:
+    post:
+      operationId: reopen
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Reason"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/WorkOrderDetail"
+          description: OK
+      summary: OHS sends the work back to the same person with a reason
+      tags:
+      - Work orders
+  /api/v1/work-orders/{id}/reroute:
+    post:
+      operationId: reroute
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Reroute"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/WorkOrderDetail"
+          description: OK
+      summary: OHS sends a returned work order to another unit
+      tags:
+      - Work orders
+  /api/v1/work-orders/{id}/resolve:
+    post:
+      description: Needs a resolution note and at least one "after" photo uploaded
+        with purpose EVIDENCE.
+      operationId: resolve
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Resolve"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/WorkOrderDetail"
+          description: OK
+      summary: The assignee finishes the repair
+      tags:
+      - Work orders
+  /api/v1/work-orders/{id}/resume:
+    post:
+      operationId: resume
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/WorkOrderDetail"
+          description: OK
+      tags:
+      - Work orders
+  /api/v1/work-orders/{id}/return:
+    post:
+      operationId: returnToOhs
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Reason"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/WorkOrderDetail"
+          description: OK
+      summary: Unit manager returns the work to OHS with a reason
+      tags:
+      - Work orders
+  /api/v1/work-orders/{id}/start:
+    post:
+      operationId: start
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/WorkOrderDetail"
+          description: OK
+      summary: The assignee starts the work
+      tags:
+      - Work orders
+  /api/v1/work-orders/{id}/timeline:
+    get:
+      operationId: workOrderTimeline
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: after
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CursorPageTimelineEntry"
+          description: OK
+      summary: "Everything that happened to a work order, in order"
+      tags:
+      - Activity
+  /api/v1/work-orders/{id}/verify:
+    post:
+      operationId: verify
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/WorkOrderDetail"
+          description: OK
+      summary: OHS accepts the repair and closes the work order and its reports
+      tags:
+      - Work orders
+components:
+  schemas:
+    Assign:
+      type: object
+      properties:
+        assigneeId:
+          type: string
+          format: uuid
+      required:
+      - assigneeId
+    Assignment:
+      type: object
+      properties:
+        assignedAt:
+          type: string
+          format: date-time
+        assignedBy:
+          type: string
+          format: uuid
+        assigneeId:
+          type: string
+          format: uuid
+        endReason:
+          type: string
+        endedAt:
+          type: string
+          format: date-time
+        unitId:
+          type: string
+          format: uuid
+    AttachmentInfo:
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        durationSec:
+          type: integer
+          format: int32
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - PHOTO
+          - VIDEO
+        mimeType:
+          type: string
+        sha256:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int64
+        thumbnailUrl:
+          type: string
+          format: uri
+        url:
+          type: string
+          format: uri
+    AttachmentView:
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        downloadUrl:
+          type: string
+          format: uri
+        durationSec:
+          type: integer
+          format: int32
+        id:
+          type: string
+          format: uuid
+        mimeType:
+          type: string
+        purpose:
+          type: string
+          enum:
+          - REPORT
+          - EVIDENCE
+        sha256:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int64
+        status:
+          type: string
+        thumbnailUrl:
+          type: string
+          format: uri
+    AuditLogView:
+      type: object
+      properties:
+        action:
+          type: string
+        actorId:
+          type: string
+          format: uuid
+        actorName:
+          type: string
+        after:
+          $ref: "#/components/schemas/JsonNode"
+        before:
+          $ref: "#/components/schemas/JsonNode"
+        entityId:
+          type: string
+        entityType:
+          type: string
+        id:
+          type: integer
+          format: int64
+        ipAddress:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        userAgent:
+          type: string
+    BulkAssignCommand:
+      type: object
+      properties:
+        addRoles:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        filter:
+          $ref: "#/components/schemas/UserFilter"
+        removeRoles:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        unit:
+          $ref: "#/components/schemas/UnitAssignment"
+        userIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 5000
+          minItems: 0
+    CategoryView:
+      type: object
+      properties:
+        active:
+          type: boolean
+        code:
+          type: string
+        defaultPriority:
+          type: string
+          enum:
+          - P1
+          - P2
+          - P3
+          - P4
+        defaultUnitId:
+          type: string
+          format: uuid
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          format: int32
+    ChangeDueDates:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 1000
+          minLength: 0
+        resolutionDueAt:
+          type: string
+          format: date-time
+        responseDueAt:
+          type: string
+          format: date-time
+      required:
+      - reason
+      - resolutionDueAt
+      - responseDueAt
+    ChangePasswordRequest:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+          maxLength: 200
+          minLength: 0
+        newPassword:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - currentPassword
+      - newPassword
+    CommentView:
+      type: object
+      properties:
+        authorId:
+          type: string
+          format: uuid
+        authorName:
+          type: string
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+    Convert:
+      type: object
+      properties:
+        categoryId:
+          type: string
+          format: uuid
+        description:
+          type: string
+          maxLength: 4000
+          minLength: 0
+        equipmentId:
+          type: string
+          format: uuid
+        interimMeasure:
+          type: string
+          maxLength: 2000
+          minLength: 0
+        locationId:
+          type: string
+          format: uuid
+        priority:
+          type: string
+          enum:
+          - P1
+          - P2
+          - P3
+          - P4
+        title:
+          type: string
+          maxLength: 150
+          minLength: 0
+        unitId:
+          type: string
+          format: uuid
+      required:
+      - priority
+      - title
+      - unitId
+    CreateCategory:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 32
+          minLength: 0
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        defaultPriority:
+          type: string
+          enum:
+          - P1
+          - P2
+          - P3
+          - P4
+        defaultUnitId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 200
+          minLength: 0
+        parentId:
+          type: string
+          format: uuid
+      required:
+      - code
+      - name
+    CreateEquipment:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 32
+          minLength: 0
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        criticality:
+          type: string
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
+          - CRITICAL
+        locationId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 200
+          minLength: 0
+        type:
+          type: string
+          maxLength: 64
+          minLength: 0
+        unitId:
+          type: string
+          format: uuid
+      required:
+      - code
+      - criticality
+      - locationId
+      - name
+    CreateLocation:
+      type: object
+      properties:
+        area:
+          $ref: "#/components/schemas/PolygonShape"
+        code:
+          type: string
+          maxLength: 32
+          minLength: 0
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        name:
+          type: string
+          maxLength: 200
+          minLength: 0
+        parentId:
+          type: string
+          format: uuid
+        siteId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - BUILDING
+          - FLOOR
+          - ZONE
+          - ROOM
+          - LINE
+          - OUTDOOR
+      required:
+      - code
+      - name
+      - siteId
+      - type
+    CreateRole:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 50
+          minLength: 0
+          pattern: "^[A-Z][A-Z0-9_]*$"
+        name:
+          type: string
+          maxLength: 100
+          minLength: 0
+        permissions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+      required:
+      - code
+      - name
+      - permissions
+    CreateSite:
+      type: object
+      properties:
+        address:
+          type: string
+          maxLength: 500
+          minLength: 0
+        boundary:
+          $ref: "#/components/schemas/MultiPolygonShape"
+        code:
+          type: string
+          maxLength: 32
+          minLength: 0
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        name:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - code
+      - name
+    CreateUnit:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 32
+          minLength: 0
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        name:
+          type: string
+          maxLength: 200
+          minLength: 0
+        parentId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - DEPARTMENT
+          - UNIT
+          - TEAM
+      required:
+      - code
+      - name
+      - type
+    CreateUser:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+        employeeNo:
+          type: string
+          maxLength: 32
+          minLength: 0
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        fullName:
+          type: string
+          maxLength: 200
+          minLength: 0
+        jobTitle:
+          type: string
+          maxLength: 120
+          minLength: 0
+        phone:
+          type: string
+          maxLength: 32
+          minLength: 0
+        roles:
+          type: array
+          items:
+            type: string
+            minLength: 1
+      required:
+      - employeeNo
+      - fullName
+    CursorPageAuditLogView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditLogView"
+        nextCursor:
+          type: string
+    CursorPageCommentView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommentView"
+        nextCursor:
+          type: string
+    CursorPageNotificationView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/NotificationView"
+        nextCursor:
+          type: string
+    CursorPageTimelineEntry:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelineEntry"
+        nextCursor:
+          type: string
+    DeviceView:
+      type: object
+      properties:
+        appVersion:
+          type: string
+        id:
+          type: string
+          format: uuid
+        lastSeenAt:
+          type: string
+          format: date-time
+        platform:
+          type: string
+          enum:
+          - IOS
+          - ANDROID
+          - WEB
+    Distributions:
+      type: object
+      properties:
+        byCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/Slice"
+        byLocation:
+          type: array
+          items:
+            $ref: "#/components/schemas/Slice"
+        byPriority:
+          type: array
+          items:
+            $ref: "#/components/schemas/Slice"
+        byStatus:
+          type: array
+          items:
+            $ref: "#/components/schemas/Slice"
+        byUnit:
+          type: array
+          items:
+            $ref: "#/components/schemas/Slice"
+    EquipmentRef:
+      type: object
+      properties:
+        code:
+          type: string
+        criticality:
+          type: string
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
+          - CRITICAL
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        type:
+          type: string
+        unitId:
+          type: string
+          format: uuid
+    EquipmentView:
+      type: object
+      properties:
+        active:
+          type: boolean
+        code:
+          type: string
+        criticality:
+          type: string
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
+          - CRITICAL
+        id:
+          type: string
+          format: uuid
+        locationId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        qrCode:
+          type: string
+        type:
+          type: string
+        unitId:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          format: int32
+    FeatureCollectionHeatPoint:
+      type: object
+      properties:
+        features:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeatureHeatPoint"
+        truncated:
+          type: boolean
+        type:
+          type: string
+    FeatureCollectionWorkOrderPin:
+      type: object
+      properties:
+        features:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeatureWorkOrderPin"
+        truncated:
+          type: boolean
+        type:
+          type: string
+    FeatureHeatPoint:
+      type: object
+      properties:
+        geometry:
+          $ref: "#/components/schemas/Point"
+        properties:
+          $ref: "#/components/schemas/HeatPoint"
+        type:
+          type: string
+    FeatureWorkOrderPin:
+      type: object
+      properties:
+        geometry:
+          $ref: "#/components/schemas/Point"
+        properties:
+          $ref: "#/components/schemas/WorkOrderPin"
+        type:
+          type: string
+    HeatPoint:
+      type: object
+      properties:
+        weight:
+          type: integer
+          format: int64
+    Hold:
+      type: object
+      properties:
+        endedAt:
+          type: string
+          format: date-time
+        note:
+          type: string
+        reason:
+          type: string
+          enum:
+          - MATERIAL
+          - APPROVAL
+          - CONTRACTOR
+          - PRODUCTION_STOP
+          - OTHER
+        startedAt:
+          type: string
+          format: date-time
+    ImportJobView:
+      type: object
+      properties:
+        completedAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+          format: uuid
+        errorRows:
+          type: integer
+          format: int32
+        fileName:
+          type: string
+        hasErrorReport:
+          type: boolean
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        successRows:
+          type: integer
+          format: int32
+        totalRows:
+          type: integer
+          format: int32
+    ImportResult:
+      type: object
+      properties:
+        createdRows:
+          type: integer
+          format: int32
+        errorRows:
+          type: integer
+          format: int32
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/RowError"
+        jobId:
+          type: string
+          format: uuid
+        totalRows:
+          type: integer
+          format: int32
+        updatedRows:
+          type: integer
+          format: int32
+    JsonNode: {}
+    Link:
+      type: object
+      properties:
+        workOrderId:
+          type: string
+          format: uuid
+      required:
+      - workOrderId
+    LocationRef:
+      type: object
+      properties:
+        breadcrumb:
+          type: array
+          items:
+            type: string
+        code:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        siteId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - BUILDING
+          - FLOOR
+          - ZONE
+          - ROOM
+          - LINE
+          - OUTDOOR
+    LocationView:
+      type: object
+      properties:
+        active:
+          type: boolean
+        area:
+          $ref: "#/components/schemas/PolygonShape"
+        code:
+          type: string
+        depth:
+          type: integer
+          format: int32
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+        qrCode:
+          type: string
+        siteId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - BUILDING
+          - FLOOR
+          - ZONE
+          - ROOM
+          - LINE
+          - OUTDOOR
+        version:
+          type: integer
+          format: int32
+    LoginRequest:
+      type: object
+      properties:
+        login:
+          type: string
+          maxLength: 254
+          minLength: 0
+        password:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - login
+      - password
+    Membership:
+      type: object
+      properties:
+        memberRole:
+          type: string
+        title:
+          type: string
+        unitCode:
+          type: string
+        unitId:
+          type: string
+          format: uuid
+        unitName:
+          type: string
+    MultiPolygonShape:
+      type: object
+      properties:
+        coordinates:
+          type: array
+          items:
+            type: array
+            items:
+              type: array
+              items:
+                type: array
+                items:
+                  type: number
+                  format: double
+        type:
+          type: string
+    NewComment:
+      type: object
+      properties:
+        body:
+          type: string
+          maxLength: 2000
+          minLength: 0
+      required:
+      - body
+    NotificationView:
+      type: object
+      properties:
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        readAt:
+          type: string
+          format: date-time
+        reportId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        type:
+          type: string
+          enum:
+          - REPORT_SUBMITTED
+          - REPORT_REJECTED
+          - REPORT_CLOSED
+          - WORK_ORDER_CREATED
+          - WORK_ORDER_REROUTED
+          - WORK_ORDER_ASSIGNED
+          - WORK_ORDER_RETURNED
+          - WORK_ORDER_RESOLVED
+          - WORK_ORDER_REOPENED
+          - SLA_THRESHOLD
+          - COMMENT_ADDED
+        workOrderId:
+          type: string
+          format: uuid
+    PageResponseEquipmentView:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/EquipmentView"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PageResponseReportSummary:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportSummary"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PageResponseUserSummary:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserSummary"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PageResponseWorkOrderSummary:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkOrderSummary"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    Pageable:
+      type: object
+      properties:
+        page:
+          type: integer
+          format: int32
+          minimum: 0
+        size:
+          type: integer
+          format: int32
+          minimum: 1
+        sort:
+          type: array
+          items:
+            type: string
+    PermissionView:
+      type: object
+      properties:
+        code:
+          type: string
+        description:
+          type: string
+    Point:
+      type: object
+      properties:
+        coordinates:
+          type: array
+          items:
+            type: number
+            format: double
+        type:
+          type: string
+    PolygonShape:
+      type: object
+      properties:
+        coordinates:
+          type: array
+          items:
+            type: array
+            items:
+              type: array
+              items:
+                type: number
+                format: double
+        type:
+          type: string
+    QrResolution:
+      type: object
+      properties:
+        center:
+          $ref: "#/components/schemas/Point"
+        equipment:
+          $ref: "#/components/schemas/EquipmentRef"
+        kind:
+          type: string
+          enum:
+          - LOCATION
+          - EQUIPMENT
+        location:
+          $ref: "#/components/schemas/LocationRef"
+    Reason:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 1000
+          minLength: 0
+      required:
+      - reason
+    RefreshTokenRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - refreshToken
+    RegisterDevice:
+      type: object
+      properties:
+        appVersion:
+          type: string
+          maxLength: 32
+          minLength: 0
+        platform:
+          type: string
+          enum:
+          - IOS
+          - ANDROID
+          - WEB
+        pushToken:
+          type: string
+          maxLength: 512
+          minLength: 0
+          pattern: "[A-Za-z0-9:_.\\-]+"
+      required:
+      - platform
+      - pushToken
+    Reject:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 2000
+          minLength: 0
+      required:
+      - reason
+    RenameUnit:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - name
+    ReportDetail:
+      type: object
+      properties:
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttachmentInfo"
+        categoryId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        description:
+          type: string
+        equipmentId:
+          type: string
+          format: uuid
+        id:
+          type: string
+          format: uuid
+        locationId:
+          type: string
+          format: uuid
+        locationNote:
+          type: string
+        position:
+          $ref: "#/components/schemas/Point"
+        rejectionReason:
+          type: string
+        reportNo:
+          type: string
+        reporterId:
+          type: string
+          format: uuid
+        reviewedAt:
+          type: string
+          format: date-time
+        siteId:
+          type: string
+          format: uuid
+        source:
+          type: string
+          enum:
+          - WEB
+          - IOS
+          - ANDROID
+        status:
+          type: string
+          enum:
+          - SUBMITTED
+          - UNDER_REVIEW
+          - CONVERTED
+          - DUPLICATE
+          - REJECTED
+          - CLOSED
+        type:
+          type: string
+          enum:
+          - UNSAFE_CONDITION
+          - UNSAFE_ACT
+          - NEAR_MISS
+          - FAULT
+        version:
+          type: integer
+          format: int32
+    ReportLink:
+      type: object
+      properties:
+        linkType:
+          type: string
+          enum:
+          - ORIGIN
+          - DUPLICATE
+        linkedAt:
+          type: string
+          format: date-time
+        reportId:
+          type: string
+          format: uuid
+    ReportSummary:
+      type: object
+      properties:
+        attachmentCount:
+          type: integer
+          format: int32
+        categoryId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        excerpt:
+          type: string
+        id:
+          type: string
+          format: uuid
+        locationId:
+          type: string
+          format: uuid
+        locationName:
+          type: string
+        reportNo:
+          type: string
+        reporterId:
+          type: string
+          format: uuid
+        reporterName:
+          type: string
+        siteId:
+          type: string
+          format: uuid
+        source:
+          type: string
+          enum:
+          - WEB
+          - IOS
+          - ANDROID
+        status:
+          type: string
+          enum:
+          - SUBMITTED
+          - UNDER_REVIEW
+          - CONVERTED
+          - DUPLICATE
+          - REJECTED
+          - CLOSED
+        type:
+          type: string
+          enum:
+          - UNSAFE_CONDITION
+          - UNSAFE_ACT
+          - NEAR_MISS
+          - FAULT
+    RequestUpload:
+      type: object
+      properties:
+        contentType:
+          type: string
+          minLength: 1
+        purpose:
+          type: string
+          enum:
+          - REPORT
+          - EVIDENCE
+        sizeBytes:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      required:
+      - contentType
+      - purpose
+    Reroute:
+      type: object
+      properties:
+        unitId:
+          type: string
+          format: uuid
+      required:
+      - unitId
+    Resolve:
+      type: object
+      properties:
+        attachmentIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 5
+          minItems: 0
+        resolutionNote:
+          type: string
+          maxLength: 2000
+          minLength: 0
+      required:
+      - attachmentIds
+      - resolutionNote
+    Result:
+      type: object
+      properties:
+        affectedUsers:
+          type: integer
+          format: int32
+    RoleView:
+      type: object
+      properties:
+        code:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        system:
+          type: boolean
+        version:
+          type: integer
+          format: int32
+    RowError:
+      type: object
+      properties:
+        employeeNo:
+          type: string
+        message:
+          type: string
+        row:
+          type: integer
+          format: int32
+    SetMembership:
+      type: object
+      properties:
+        memberRole:
+          type: string
+          enum:
+          - MANAGER
+          - STAFF
+        title:
+          type: string
+          maxLength: 120
+          minLength: 0
+      required:
+      - memberRole
+    SetRoles:
+      type: object
+      properties:
+        roles:
+          type: array
+          items:
+            type: string
+            minLength: 1
+      required:
+      - roles
+    SettingView:
+      type: object
+      properties:
+        description:
+          type: string
+        key:
+          type: string
+        kind:
+          type: string
+          enum:
+          - BOOLEAN
+          - INTEGER
+        updatedAt:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+          format: uuid
+        value: {}
+        version:
+          type: integer
+          format: int32
+    SiteView:
+      type: object
+      properties:
+        active:
+          type: boolean
+        address:
+          type: string
+        boundary:
+          $ref: "#/components/schemas/MultiPolygonShape"
+        code:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        version:
+          type: integer
+          format: int32
+    Slice:
+      type: object
+      properties:
+        count:
+          type: integer
+          format: int64
+        key:
+          type: string
+        label:
+          type: string
+    SseEmitter:
+      type: object
+      properties:
+        timeout:
+          type: integer
+          format: int64
+    SubmitReport:
+      type: object
+      properties:
+        attachmentIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 6
+          minItems: 0
+        categoryId:
+          type: string
+          format: uuid
+        description:
+          type: string
+          maxLength: 2000
+          minLength: 0
+        equipmentId:
+          type: string
+          format: uuid
+        locationId:
+          type: string
+          format: uuid
+        locationNote:
+          type: string
+          maxLength: 200
+          minLength: 0
+        position:
+          $ref: "#/components/schemas/Point"
+        siteId:
+          type: string
+          format: uuid
+        source:
+          type: string
+          enum:
+          - WEB
+          - IOS
+          - ANDROID
+        type:
+          type: string
+          enum:
+          - UNSAFE_CONDITION
+          - UNSAFE_ACT
+          - NEAR_MISS
+          - FAULT
+      required:
+      - description
+      - position
+      - source
+      - type
+    Summary:
+      type: object
+      properties:
+        avgResolutionMinutes:
+          type: number
+          format: double
+        avgResponseMinutes:
+          type: number
+          format: double
+        closed:
+          type: integer
+          format: int64
+        distributions:
+          $ref: "#/components/schemas/Distributions"
+        from:
+          type: string
+          format: date-time
+        onTimeRate:
+          type: number
+          format: double
+        open:
+          type: integer
+          format: int64
+        opened:
+          type: integer
+          format: int64
+        overdue:
+          type: integer
+          format: int64
+        resolved:
+          type: integer
+          format: int64
+        to:
+          type: string
+          format: date-time
+    TemporaryPassword:
+      type: object
+      properties:
+        temporaryPassword:
+          type: string
+        user:
+          $ref: "#/components/schemas/UserDetail"
+    TimelineEntry:
+      type: object
+      properties:
+        actorId:
+          type: string
+          format: uuid
+        actorName:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+        eventType:
+          type: string
+        fromStatus:
+          type: string
+        id:
+          type: integer
+          format: int64
+        occurredAt:
+          type: string
+          format: date-time
+        toStatus:
+          type: string
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        expiresIn:
+          type: integer
+          format: int64
+        passwordChangeRequired:
+          type: boolean
+        refreshExpiresIn:
+          type: integer
+          format: int64
+        refreshToken:
+          type: string
+        tokenType:
+          type: string
+    TrendPoint:
+      type: object
+      properties:
+        closed:
+          type: integer
+          format: int64
+        opened:
+          type: integer
+          format: int64
+        reported:
+          type: integer
+          format: int64
+        resolved:
+          type: integer
+          format: int64
+        resolvedOnTime:
+          type: integer
+          format: int64
+        start:
+          type: string
+          format: date-time
+    Trends:
+      type: object
+      properties:
+        from:
+          type: string
+          format: date-time
+        interval:
+          type: string
+        points:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendPoint"
+        to:
+          type: string
+          format: date-time
+    TriageResult:
+      type: object
+      properties:
+        report:
+          $ref: "#/components/schemas/ReportDetail"
+        workOrder:
+          $ref: "#/components/schemas/WorkOrderRef"
+    UnitAssignment:
+      type: object
+      properties:
+        memberRole:
+          type: string
+          enum:
+          - MANAGER
+          - STAFF
+        title:
+          type: string
+          maxLength: 120
+          minLength: 0
+        unitId:
+          type: string
+          format: uuid
+      required:
+      - memberRole
+      - unitId
+    UnitView:
+      type: object
+      properties:
+        active:
+          type: boolean
+        code:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - DEPARTMENT
+          - UNIT
+          - TEAM
+        version:
+          type: integer
+          format: int32
+    UnreadCount:
+      type: object
+      properties:
+        count:
+          type: integer
+          format: int64
+    UpdateCategory:
+      type: object
+      properties:
+        defaultPriority:
+          type: string
+          enum:
+          - P1
+          - P2
+          - P3
+          - P4
+        defaultUnitId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - name
+    UpdateEquipment:
+      type: object
+      properties:
+        criticality:
+          type: string
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
+          - CRITICAL
+        name:
+          type: string
+          maxLength: 200
+          minLength: 0
+        type:
+          type: string
+          maxLength: 64
+          minLength: 0
+        unitId:
+          type: string
+          format: uuid
+      required:
+      - criticality
+      - name
+    UpdateLocation:
+      type: object
+      properties:
+        area:
+          $ref: "#/components/schemas/PolygonShape"
+        name:
+          type: string
+          maxLength: 200
+          minLength: 0
+        type:
+          type: string
+          enum:
+          - BUILDING
+          - FLOOR
+          - ZONE
+          - ROOM
+          - LINE
+          - OUTDOOR
+      required:
+      - name
+      - type
+    UpdateRole:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          minLength: 0
+        permissions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+      required:
+      - name
+      - permissions
+    UpdateSetting:
+      type: object
+      properties:
+        value: {}
+      required:
+      - value
+    UpdateSite:
+      type: object
+      properties:
+        address:
+          type: string
+          maxLength: 500
+          minLength: 0
+        boundary:
+          $ref: "#/components/schemas/MultiPolygonShape"
+        name:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - name
+    UpdateUser:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+        fullName:
+          type: string
+          maxLength: 200
+          minLength: 0
+        jobTitle:
+          type: string
+          maxLength: 120
+          minLength: 0
+        phone:
+          type: string
+          maxLength: 32
+          minLength: 0
+      required:
+      - fullName
+    Updated:
+      type: object
+      properties:
+        updated:
+          type: integer
+          format: int32
+    UploadTicket:
+      type: object
+      properties:
+        attachmentId:
+          type: string
+          format: uuid
+        expiresAt:
+          type: string
+          format: date-time
+        headers:
+          type: object
+          additionalProperties:
+            type: string
+        method:
+          type: string
+        uploadUrl:
+          type: string
+          format: uri
+    UserDetail:
+      type: object
+      properties:
+        email:
+          type: string
+        employeeNo:
+          type: string
+        fullName:
+          type: string
+        id:
+          type: string
+          format: uuid
+        jobTitle:
+          type: string
+        lastLoginAt:
+          type: string
+          format: date-time
+        lockedUntil:
+          type: string
+          format: date-time
+        mustChangePassword:
+          type: boolean
+        phone:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - LOCKED
+          - INACTIVE
+        units:
+          type: array
+          items:
+            $ref: "#/components/schemas/Membership"
+        version:
+          type: integer
+          format: int32
+    UserFilter:
+      type: object
+      properties:
+        q:
+          type: string
+        roleCode:
+          type: string
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - LOCKED
+          - INACTIVE
+        unitId:
+          type: string
+          format: uuid
+    UserProfile:
+      type: object
+      properties:
+        email:
+          type: string
+        employeeNo:
+          type: string
+        fullName:
+          type: string
+        id:
+          type: string
+          format: uuid
+        jobTitle:
+          type: string
+        kvkkConsentRequired:
+          type: boolean
+        passwordChangeRequired:
+          type: boolean
+        permissions:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+        phone:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+        units:
+          type: array
+          items:
+            $ref: "#/components/schemas/Membership"
+    UserSummary:
+      type: object
+      properties:
+        email:
+          type: string
+        employeeNo:
+          type: string
+        fullName:
+          type: string
+        id:
+          type: string
+          format: uuid
+        jobTitle:
+          type: string
+        lastLoginAt:
+          type: string
+          format: date-time
+        mustChangePassword:
+          type: boolean
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - LOCKED
+          - INACTIVE
+    WorkOrderDetail:
+      type: object
+      properties:
+        assigneeId:
+          type: string
+          format: uuid
+        assignments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assignment"
+        categoryId:
+          type: string
+          format: uuid
+        closedAt:
+          type: string
+          format: date-time
+        closedBy:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+          format: uuid
+        description:
+          type: string
+        equipmentId:
+          type: string
+          format: uuid
+        evidence:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttachmentInfo"
+        holds:
+          type: array
+          items:
+            $ref: "#/components/schemas/Hold"
+        id:
+          type: string
+          format: uuid
+        interimMeasure:
+          type: string
+        locationId:
+          type: string
+          format: uuid
+        overdue:
+          type: boolean
+        priority:
+          type: string
+          enum:
+          - P1
+          - P2
+          - P3
+          - P4
+        reopenCount:
+          type: integer
+          format: int32
+        reports:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportLink"
+        resolutionDueAt:
+          type: string
+          format: date-time
+        resolutionNote:
+          type: string
+        resolvedAt:
+          type: string
+          format: date-time
+        responseDueAt:
+          type: string
+          format: date-time
+        startedAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - OPEN
+          - ASSIGNED
+          - IN_PROGRESS
+          - ON_HOLD
+          - RESOLVED
+          - CLOSED
+          - RETURNED
+          - CANCELLED
+        title:
+          type: string
+        unitId:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          format: int32
+        woNo:
+          type: string
+    WorkOrderPin:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        overdue:
+          type: boolean
+        priority:
+          type: string
+        resolutionDueAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+        title:
+          type: string
+        unitName:
+          type: string
+        woNo:
+          type: string
+    WorkOrderRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        woNo:
+          type: string
+    WorkOrderSummary:
+      type: object
+      properties:
+        assigneeId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        overdue:
+          type: boolean
+        priority:
+          type: string
+          enum:
+          - P1
+          - P2
+          - P3
+          - P4
+        resolutionDueAt:
+          type: string
+          format: date-time
+        responseDueAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - OPEN
+          - ASSIGNED
+          - IN_PROGRESS
+          - ON_HOLD
+          - RESOLVED
+          - CLOSED
+          - RETURNED
+          - CANCELLED
+        title:
+          type: string
+        unitId:
+          type: string
+          format: uuid
+        woNo:
+          type: string
+  securitySchemes:
+    bearer:
+      bearerFormat: JWT
+      scheme: bearer
+      type: http

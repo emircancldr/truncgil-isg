@@ -1,0 +1,27 @@
+meta {
+  name: 03 Map work orders
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/map/work-orders?status=OPEN
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("returns GeoJSON", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.type).to.equal("FeatureCollection");
+  });
+}
+
+docs {
+  GeoJSON FeatureCollection of work order pins (at most 2000; truncated says more exist).
+  Position: the original report's point, else a point inside the location's area.
+}

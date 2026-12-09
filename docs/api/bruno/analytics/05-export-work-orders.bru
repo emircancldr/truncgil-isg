@@ -1,0 +1,26 @@
+meta {
+  name: 05 Export work orders (Excel)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/exports/work-orders.xlsx?overdue=false
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("returns a workbook", function () {
+    expect(res.status).to.equal(200);
+    expect(res.headers["content-disposition"]).to.contain(".xlsx");
+  });
+}
+
+docs {
+  Filters: status, priority, overdue, from, to, unitId. At most 10000 rows (EXPORT_TOO_LARGE).
+}

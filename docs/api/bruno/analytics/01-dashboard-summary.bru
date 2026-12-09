@@ -1,0 +1,27 @@
+meta {
+  name: 01 Dashboard summary
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/dashboard/summary
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("returns totals", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.open).to.be.a("number");
+  });
+}
+
+docs {
+  Optional: from, to (ISO instants, default last 30 days, at most 366 days), unitId. Needs
+  analytics.read.all or analytics.read.unit; unit managers see only their units.
+}

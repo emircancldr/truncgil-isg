@@ -1,0 +1,26 @@
+meta {
+  name: 02 Dashboard trends
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/dashboard/trends?interval=WEEK
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("returns one point per interval", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.points.length).to.be.at.least(1);
+  });
+}
+
+docs {
+  interval: DAY, WEEK or MONTH, cut in the business time zone (ISG_BUSINESS_ZONE).
+}

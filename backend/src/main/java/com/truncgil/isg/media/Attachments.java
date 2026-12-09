@@ -2,6 +2,7 @@ package com.truncgil.isg.media;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Attachment operations offered to the modules that own reports and work orders. */
@@ -28,4 +29,11 @@ public interface Attachments {
 
     /** Evidence of a work order, oldest first, with signed URLs. */
     List<AttachmentInfo> forWorkOrder(UUID workOrderId);
+
+    /**
+     * The JPEG thumbnail of a linked photo, for printed forms; empty for unknown attachments,
+     * videos and photos whose thumbnail is not ready yet. Callers check access to the report or
+     * work order first.
+     */
+    Optional<byte[]> thumbnail(UUID attachmentId);
 }

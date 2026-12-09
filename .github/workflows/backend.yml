@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - "backend/**"
+      - "docs/api/openapi.yaml"
       - ".github/workflows/backend.yml"
   pull_request:
     paths:
       - "backend/**"
+      - "docs/api/openapi.yaml"
       - ".github/workflows/backend.yml"
 
 permissions:
@@ -40,6 +42,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       # Unit, architecture and Testcontainers integration tests (Docker is available on the runner).
+      # OpenApiContractTest fails when the API no longer matches docs/api/openapi.yaml.
       - name: Build and test
         run: ./gradlew build
 

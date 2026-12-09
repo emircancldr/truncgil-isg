@@ -1,6 +1,8 @@
 # Local development services: PostgreSQL 18 + PostGIS and SeaweedFS (S3 gateway).
 # Run from the repository root:
 #   docker compose --env-file .env -f infra/docker-compose.yml up -d
+# Prometheus and Grafana (scraping the API on the host) start with the monitoring profile:
+#   docker compose --env-file .env -f infra/docker-compose.yml --profile monitoring up -d
 name: truncgil-isg
 
 services:
@@ -53,6 +55,50 @@ services:
       retries: 12
       start_period: 15s
 
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    environment:
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+    # Writes the scrape token to a file (credentials_file) instead of keeping it in the config.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        [ -n "$${METRICS_TOKEN}" ] || { echo "set METRICS_TOKEN in .env" >&2; exit 1; }
+        printf '%s' "$${METRICS_TOKEN}" > /tmp/metrics-token
+        exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml \
+          --storage.tsdb.path=/prometheus --storage.tsdb.retention.time=15d
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/isg-api.json
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+
 volumes:
   postgres-data:
   seaweedfs-data:
+  prometheus-data:
+  grafana-data:

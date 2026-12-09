@@ -9,6 +9,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -68,7 +69,7 @@ public class Attachment {
         this.sizeBytes = sizeBytes;
         this.uploadedBy = uploadedBy;
         this.createdAt = now;
-        this.storageKey = purpose.name().toLowerCase() + "/" + id;
+        this.storageKey = purpose.name().toLowerCase(Locale.ROOT) + "/" + id;
     }
 
     /** A new upload; the client receives a signed address for {@link #getStorageKey()}. */

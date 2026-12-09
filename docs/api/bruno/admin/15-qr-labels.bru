@@ -1,0 +1,27 @@
+meta {
+  name: 15 QR labels (PDF)
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/api/v1/admin/qr-labels.pdf?locationIds={{locationId}}&equipmentIds={{equipmentId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("returns a PDF", function () {
+    expect(res.status).to.equal(200);
+    expect(res.headers["content-type"]).to.contain("application/pdf");
+  });
+}
+
+docs {
+  A4 sheet of 3 x 8 labels; at most 240 labels per call. Set QR_BASE_URL to print a link
+  (base URL + code) instead of the bare code.
+}

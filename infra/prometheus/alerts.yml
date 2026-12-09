@@ -1,0 +1,48 @@
+# Alert rules from implementation plan section 14.3. Alertmanager routing is configured per
+# installation; the disk rule watches the volume the API writes to (Micrometer disk metrics).
+# The backup rule arrives together with the backup scripts.
+groups:
+  - name: isg-api
+    rules:
+      - alert: ServiceDown
+        expr: up{job="isg-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: API metrics endpoint unreachable for 2 minutes
+
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="isg-api", status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{job="isg-api"}[5m])) > 0.02
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: 5xx responses above 2% for 5 minutes
+
+      - alert: SlowResponses
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_server_requests_seconds_bucket{job="isg-api"}[5m]))) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: p95 response time above 1 second for 10 minutes
+
+      - alert: DiskAlmostFull
+        expr: 1 - (disk_free_bytes{job="isg-api"} / disk_total_bytes{job="isg-api"}) > 0.8
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Disk usage above 80%
+
+      - alert: NotificationDeliveriesFailing
+        expr: sum(increase(isg_notification_deliveries_total{job="isg-api", outcome="failed"}[24h])) > 100
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 100 notification deliveries failed in the last 24 hours

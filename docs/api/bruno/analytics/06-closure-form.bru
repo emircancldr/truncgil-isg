@@ -1,0 +1,26 @@
+meta {
+  name: 06 Closure form (PDF)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/work-orders/{{workOrderId}}/closure-form.pdf
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("returns a PDF", function () {
+    expect(res.status).to.equal(200);
+    expect(res.headers["content-type"]).to.contain("application/pdf");
+  });
+}
+
+docs {
+  Run workflow/ first. A form printed before the work order is closed is marked as a draft.
+}

@@ -6,6 +6,7 @@ import com.truncgil.isg.notification.domain.Platform;
 import com.truncgil.isg.notification.domain.PushMessage;
 import com.truncgil.isg.notification.domain.SendResult;
 import com.truncgil.isg.user.UserDirectory;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -32,6 +33,8 @@ public class DeliveryDispatcher {
     static final int BATCH = 100;
     static final Duration LEASE = Duration.ofMinutes(2);
     static final int MAX_ERROR = 500;
+    /** Delivery attempts by channel and outcome; alert when "failed" grows (section 14.3). */
+    static final String METRIC = "isg.notification.deliveries";
 
     private final DeliveryStore deliveries;
     private final DeviceStore devices;
@@ -39,15 +42,17 @@ public class DeliveryDispatcher {
     private final Map<Platform, PushSender> push = new EnumMap<>(Platform.class);
     private final EmailSender email;
     private final Clock clock;
+    private final MeterRegistry meters;
 
     DeliveryDispatcher(DeliveryStore deliveries, DeviceStore devices, UserDirectory directory,
-            List<PushSender> pushSenders, EmailSender email, Clock clock) {
+            List<PushSender> pushSenders, EmailSender email, Clock clock, MeterRegistry meters) {
         this.deliveries = deliveries;
         this.devices = devices;
         this.directory = directory;
         pushSenders.forEach(sender -> push.put(sender.platform(), sender));
         this.email = email;
         this.clock = clock;
+        this.meters = meters;
     }
 
     @Scheduled(fixedDelayString = "${isg.notification.dispatch-delay:PT5S}")
@@ -101,6 +106,15 @@ public class DeliveryDispatcher {
     }
 
     private void record(DueDelivery d, SendResult result, Instant now) {
+        String outcome = switch (result) {
+            case SendResult.Sent _ -> "sent";
+            case SendResult.Skipped _ -> "skipped";
+            case SendResult.Rejected _ -> "rejected";
+            case SendResult.Retry _ when d.attemptCount() + 1 >= DeliveryPolicy.MAX_ATTEMPTS ->
+                    "failed";
+            case SendResult.Retry _ -> "retry";
+        };
+        meters.counter(METRIC, "channel", d.channel(), "outcome", outcome).increment();
         switch (result) {
             case SendResult.Sent _ -> deliveries.markSent(d.id(), now);
             case SendResult.Skipped skipped -> deliveries.markSkipped(d.id(),

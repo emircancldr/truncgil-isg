@@ -53,6 +53,11 @@ public abstract class WorkflowTestSupport extends MediaTestSupport {
         sites.save(site);
     }
 
+    /** A longitude inside the test site, for reports sent by the tests themselves. */
+    protected double siteLongitude() {
+        return baseLon + 0.005;
+    }
+
     protected AppUser member(Unit memberOf, MemberRole role) {
         AppUser user = createUser("EMPLOYEE");
         unitMembers.save(new UnitMember(memberOf.getId(), user, role, null, Instant.now()));
@@ -67,7 +72,7 @@ public abstract class WorkflowTestSupport extends MediaTestSupport {
                         .content("""
                                 {"type":"UNSAFE_ACT","description":"Açık kablo","source":"WEB",
                                  "position":{"type":"Point","coordinates":[%s,41.005]}}"""
-                                .formatted(baseLon + 0.005)))
+                                .formatted(siteLongitude())))
                 .andExpect(status().isCreated()).andReturn();
         String id = read(created, "$.id");
         command(specialist, "/api/v1/reports/" + id + "/review", "\"0\"", null)

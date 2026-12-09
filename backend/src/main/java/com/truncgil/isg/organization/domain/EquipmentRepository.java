@@ -1,5 +1,6 @@
 package com.truncgil.isg.organization.domain;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,6 +15,8 @@ public interface EquipmentRepository {
     Optional<Equipment> findByQrCode(String qrCode);
 
     List<Equipment> findByLocationId(UUID locationId);
+
+    List<Equipment> findAllByIdIn(Collection<UUID> ids);
 
     Optional<Equipment> findByCode(String code);
 

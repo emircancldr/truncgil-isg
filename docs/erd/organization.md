@@ -92,7 +92,12 @@ SELECT * FROM location WHERE path <@ '<bina-path>'::ltree ORDER BY path;
 - Yabancı anahtar indeksleri: `location.parent_id`, `unit.parent_id`, `category.parent_id`,
   `category.default_unit_id`, `equipment.location_id`, `equipment.unit_id`
 - `qr_code` alan ve ekipman oluşturulurken üretilir: `L-` (alan) veya `E-` (ekipman) ve karışmayan
-  karakterlerden 10 rastgele karakter (örnek `E-7KQ2MZP9HX`). Tahmin edilemez; etiket basımı Gün 10'da.
+  karakterlerden 10 rastgele karakter (örnek `E-7KQ2MZP9HX`). Tahmin edilemez.
+- **QR etiketleri:** `GET /api/v1/admin/qr-labels.pdf?locationIds=…&equipmentIds=…`
+  (`admin.organization` izni) A4 kâğıda 3 × 8 etiket basar; tek çağrıda en fazla 240 etiket.
+  Etikette QR kodu, alan veya ekipman adı, kökten gelen isim yolu ve kodun kendisi yazar. QR'ın
+  içeriği `QR_BASE_URL` tanımlıysa `<QR_BASE_URL>/<kod>` (telefon kamerası doğrudan bildirim
+  ekranını açar), boşsa yalnızca koddur. Bilinmeyen bir id `404` döner.
 - `GET /api/v1/qr/{code}` alanı, ekipmanı, kökten alana uzanan isim yolunu ve harita merkezini döner.
   Merkez, alanın kendisinin ya da çizilmiş en yakın üst alanın ağırlık merkezidir.
 - Alt alanı veya aktif ekipmanı olan bir alan, aktif alt birimi olan bir birim pasife alınamaz.

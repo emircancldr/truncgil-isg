@@ -138,12 +138,51 @@ curl -N -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v1/me/notifi
 APNs ve FCM anahtarları `.env` içinde boşsa push teslimatları `SKIPPED` olarak kaydedilir, akış
 etkilenmez. Kurallar, kanallar ve denetim kaydı: [docs/erd/notifications.md](docs/erd/notifications.md)
 
+### Dashboard, harita, Excel, kapanış formu ve QR etiketleri
+
+İSG uzmanı ve üst yönetim tüm birimleri, birim sorumlusu kendi birimlerini görür:
+`GET /api/v1/dashboard/summary` ve `/trends`, `GET /api/v1/map/work-orders` ve `/heatmap` (GeoJSON),
+`GET /api/v1/exports/work-orders.xlsx`, `GET /api/v1/work-orders/{id}/closure-form.pdf`. Yönetici
+`GET /api/v1/admin/qr-labels.pdf?locationIds=…&equipmentIds=…` ile A4 etiket sayfası basar;
+`QR_BASE_URL` tanımlıysa QR kodu bağlantı olarak basılır. Metrik tanımları ve sınırlar:
+[docs/erd/analytics.md](docs/erd/analytics.md)
+
+### Demo verisi
+
+`demo` profili boş bir veritabanına örnek fabrika yükler: 17 alan, 9 birim, 14 ekipman, 40 kullanıcı,
+150 bildirim ve bunlardan açılan iş emirleri (son 90 güne yayılmış; açık, geciken, kapanmış).
+Profil, `DEMO` sahası zaten varsa hiçbir şey yapmaz.
+
+```bash
+cd backend
+DEMO_PASSWORD='en-az-10-karakter' SPRING_PROFILES_ACTIVE=local,demo ./gradlew bootRun
+```
+
+Tüm demo kullanıcılarının şifresi `DEMO_PASSWORD` değeridir. Giriş adları: `isg1`–`isg3` (İSG uzmanı),
+`yonetim1`, `yonetim2` (üst yönetim), `sorumlu.elk`, `sorumlu.mek` … (birim sorumlusu),
+`personel.elk1` … (bakım personeli), `calisan01`–`calisan08` (çalışan). Gerçek kurulumda kullanma.
+
+### İzleme
+
+API, `METRICS_TOKEN` tanımlıysa `/actuator/prometheus` ucunu bu token ile açar. Prometheus ve Grafana
+`monitoring` profiliyle başlar ve bilgisayarda çalışan API'yi izler:
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.yml --profile monitoring up -d
+```
+
+Grafana <http://localhost:3001> (kullanıcı `admin`, şifre `GRAFANA_ADMIN_PASSWORD`), Prometheus
+<http://localhost:9090>. "Trunçgil İSG · API" panosu istek hızı, 5xx oranı, p50/p95 yanıt süresi,
+JVM, bağlantı havuzu, açık ve geciken iş emirleri ile bildirim gönderimlerini gösterir. Alarm
+kuralları (Uygulama Planı 14.3): `infra/prometheus/alerts.yml`.
+
 **Bruno:** `docs/api/bruno` klasörünü Bruno'da aç ve `local` ortamını seç. `password`, `newPassword` ve
 `initialPassword` değerlerini gir. Önce `auth`, sonra `admin`, `reports` ve `workflow` klasörlerindeki
 istekleri sırayla çalıştır. `workflow` klasörü bir bildirimi açılıştan kapanışa kadar yürütür,
 `notifications` klasörü ardından bildirim merkezini ve cihaz kaydını gösterir;
 `activity` klasörünü `workflow/05` ile `06` arasında çalıştırırsan iş emri gecikmeye düşer ve zaman
-çizelgesinde termin eşikleri görünür.
+çizelgesinde termin eşikleri görünür. `analytics` klasörü `workflow` sonrasında dashboard, harita,
+Excel ve kapanış formunu indirir.
 
 ### Testler
 
@@ -154,6 +193,14 @@ cd backend
 ```
 
 Testcontainers testleri Docker çalışmıyorsa atlanır; CI'da her zaman çalışır.
+
+`docs/api/openapi.yaml` dondurulmuş API sözleşmesidir; `OpenApiContractTest` çalışan API'nin
+sözleşmesini bu dosyayla karşılaştırır ve fark varsa test kırılır. API'yi bilerek değiştirdiysen
+dosyayı yeniden üret ve farkı commit'e ekle:
+
+```bash
+OPENAPI_UPDATE=true ./gradlew test --tests '*OpenApiContractTest'
+```
 
 ## Mimari kararlar
 
@@ -168,3 +215,4 @@ Testcontainers testleri Docker çalışmıyorsa atlanır; CI'da her zaman çalı
 - [İş emirleri](docs/erd/work-orders.md)
 - [Termin takibi, zaman çizelgesi ve yorumlar](docs/erd/activity.md)
 - [Bildirim merkezi, denetim kaydı ve sistem ayarları](docs/erd/notifications.md)
+- [Dashboard, harita, dışa aktarım ve kapanış formu](docs/erd/analytics.md)

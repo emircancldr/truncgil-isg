@@ -29,9 +29,22 @@ spring:
       # Employee import files; 5000 rows of Excel stay far below this.
       max-file-size: 5MB
       max-request-size: 6MB
+  modulith:
+    events:
+      # Entries left unfinished by a crash or restart count as failed after this long and are
+      # retried by EventPublicationMaintenance.
+      staleness:
+        published: PT15M
+        processing: PT15M
+        resubmitted: PT15M
 
 server:
   port: ${SERVER_PORT:8080}
+
+# Stable key order, so docs/api/openapi.yaml only changes when the API does (OpenApiContractTest).
+springdoc:
+  writer-with-order-by-keys: true
+  writer-with-default-pretty-printer: true
 
 management:
   endpoints:
@@ -39,12 +52,27 @@ management:
       default: none
     web:
       exposure:
-        include: health, info
+        include: health, info, prometheus
   endpoint:
     health:
       access: read-only
     info:
       access: read-only
+    # Scraped with the METRICS_TOKEN bearer token (MetricsSecurityConfig).
+    prometheus:
+      access: read-only
+  metrics:
+    tags:
+      application: truncgil-isg
+    distribution:
+      # Histogram buckets let Prometheus compute p50/p95 latency across instances.
+      percentiles-histogram:
+        "[http.server.requests]": true
+      # Bounds keep the bucket count (series per endpoint) small.
+      minimum-expected-value:
+        "[http.server.requests]": 5ms
+      maximum-expected-value:
+        "[http.server.requests]": 10s
 
 logging:
   pattern:
@@ -71,6 +99,17 @@ isg:
       employee-no: ${ISG_BOOTSTRAP_ADMIN_EMPLOYEE_NO:admin}
       full-name: ${ISG_BOOTSTRAP_ADMIN_FULL_NAME:Sistem Yöneticisi}
       password: ${ISG_BOOTSTRAP_ADMIN_PASSWORD:}
+  metrics:
+    # Static bearer token of the Prometheus scraper, at least 32 characters; empty locks
+    # /actuator/prometheus.
+    token: ${METRICS_TOKEN:}
+  # Time zone of the plant: document numbers restart with its year, dashboard trends start at
+  # its midnight and exported files show its local time.
+  business-zone: ${ISG_BUSINESS_ZONE:Europe/Istanbul}
+  qr:
+    # Printed QR labels encode this address followed by the code (for example
+    # https://isg.example.com/q), so a phone camera opens the report form; empty prints the code.
+    base-url: ${QR_BASE_URL:}
   notification:
     # A push provider without keys is skipped; its deliveries are recorded as SKIPPED. E-mail
     # needs spring.mail.host (SPRING_MAIL_HOST) and the notification.email.enabled setting.
@@ -99,6 +138,16 @@ isg:
 logging:
   level:
     com.truncgil.isg: debug
+
+---
+# Fictional demo plant (DemoDataLoader); combine with another profile, for example local,demo.
+spring:
+  config:
+    activate:
+      on-profile: demo
+isg:
+  demo:
+    password: ${DEMO_PASSWORD:}
 
 ---
 spring:

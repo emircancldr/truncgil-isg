@@ -1,0 +1,17 @@
+# Scrapes the API running on the host (./gradlew bootRun). The bearer token is METRICS_TOKEN,
+# written to /tmp/metrics-token by the container entrypoint (infra/docker-compose.yml).
+global:
+  scrape_interval: 15s
+  evaluation_interval: 30s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: isg-api
+    metrics_path: /actuator/prometheus
+    authorization:
+      type: Bearer
+      credentials_file: /tmp/metrics-token
+    static_configs:
+      - targets: ["host.docker.internal:8080"]

@@ -45,7 +45,7 @@ class SecurityConfig {
 
     private static final String[] PUBLIC_PATHS = {
         "/.well-known/jwks.json", "/actuator/health/**", "/actuator/info", "/v3/api-docs/**",
-        "/swagger-ui/**", "/swagger-ui.html"
+        "/v3/api-docs.yaml", "/swagger-ui/**", "/swagger-ui.html"
     };
 
     /**
@@ -100,7 +100,8 @@ class SecurityConfig {
         cors.setAllowedOrigins(allowedOrigins);
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(List.of("*"));
-        cors.setExposedHeaders(List.of("X-Trace-Id", "ETag", "Retry-After"));
+        cors.setExposedHeaders(
+                List.of("X-Trace-Id", "ETag", "Retry-After", "Content-Disposition"));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", cors);
         return source;

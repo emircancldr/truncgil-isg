@@ -13,7 +13,11 @@ public interface AttachmentRepository {
 
     Optional<Attachment> findById(UUID id);
 
-    List<Attachment> findAllByIdIn(Collection<UUID> ids);
+    /**
+     * Loads and row-locks the attachments about to be linked, so a concurrent link of the same
+     * upload waits, and the background thumbnail update is neither lost nor overwritten.
+     */
+    List<Attachment> lockAllByIdIn(Collection<UUID> ids);
 
     List<Attachment> findByReportIdOrderByCreatedAtAsc(UUID reportId);
 
@@ -27,7 +31,7 @@ public interface AttachmentRepository {
     /**
      * Sets only the thumbnail column. The thumbnail is produced in the background while the
      * attachment may be linked to a report at the same moment; saving the whole entity there
-     * would undo the link.
+     * would undo the link (the link itself locks the row, see {@link #lockAllByIdIn}).
      */
     int updateThumbnailKey(UUID id, String thumbnailKey);
 

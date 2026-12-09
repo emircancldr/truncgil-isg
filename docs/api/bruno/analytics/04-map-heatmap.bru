@@ -1,0 +1,26 @@
+meta {
+  name: 04 Report heatmap
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/map/heatmap
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("returns GeoJSON", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.type).to.equal("FeatureCollection");
+  });
+}
+
+docs {
+  Report density: points snapped to a ~10 m grid with a weight; rejected reports are left out.
+}

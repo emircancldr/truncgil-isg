@@ -37,6 +37,8 @@ val tikaVersion = "4.2.0"
 val commonsImagingVersion = "1.0.0-alpha6"
 val thumbnailatorVersion = "0.4.21"
 val shedlockVersion = "7.12.0"
+val openPdfVersion = "4.0.0"
+val zxingVersion = "3.5.4"
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
@@ -56,6 +58,10 @@ dependencies {
     implementation("com.github.ben-manes.caffeine:caffeine")
     implementation("org.apache.poi:poi-ooxml:$poiVersion")
     implementation("org.apache.commons:commons-csv:$commonsCsvVersion")
+    implementation("com.github.librepdf:openpdf:$openPdfVersion")
+    // Liberation Sans, embedded in PDFs so Turkish letters (ş, ğ, ı, İ) print correctly.
+    implementation("com.github.librepdf:openpdf-fonts-extra:$openPdfVersion")
+    implementation("com.google.zxing:core:$zxingVersion")
     implementation(platform("software.amazon.awssdk:bom:$awsSdkVersion"))
     implementation("software.amazon.awssdk:s3") {
         // The default Netty and Apache HTTP clients are replaced by the JDK based one below.
@@ -68,6 +74,7 @@ dependencies {
     implementation("net.coobird:thumbnailator:$thumbnailatorVersion")
     implementation("net.javacrumbs.shedlock:shedlock-spring:$shedlockVersion")
     implementation("net.javacrumbs.shedlock:shedlock-provider-jdbc-template:$shedlockVersion")
+    runtimeOnly("io.micrometer:micrometer-registry-prometheus")
     runtimeOnly("org.postgresql:postgresql")
     runtimeOnly("org.springframework.modulith:spring-modulith-actuator")
 
@@ -97,6 +104,10 @@ springBoot {
 tasks.withType<Test> {
     useJUnitPlatform()
     finalizedBy(tasks.jacocoTestReport)
+    // OpenApiContractTest compares the served contract with this file; OPENAPI_UPDATE=true
+    // rewrites it. Both are inputs, so changing either runs the tests again.
+    inputs.files("../docs/api/openapi.yaml").withPropertyName("openApiContract")
+    inputs.property("openApiUpdate", providers.environmentVariable("OPENAPI_UPDATE").orElse(""))
 }
 
 jacoco {

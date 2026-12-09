@@ -1,5 +1,6 @@
 package com.truncgil.isg.notification.application;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.contains;
@@ -15,6 +16,7 @@ import com.truncgil.isg.notification.domain.NotificationType;
 import com.truncgil.isg.notification.domain.Platform;
 import com.truncgil.isg.notification.domain.SendResult;
 import com.truncgil.isg.user.UserDirectory;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -34,6 +36,7 @@ class DeliveryDispatcherTest {
     private final UserDirectory directory = mock(UserDirectory.class);
     private final PushSender ios = mock(PushSender.class);
     private final EmailSender email = mock(EmailSender.class);
+    private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
     private DeliveryDispatcher dispatcher;
 
     @BeforeEach
@@ -41,7 +44,7 @@ class DeliveryDispatcherTest {
         when(ios.platform()).thenReturn(Platform.IOS);
         when(ios.configured()).thenReturn(true);
         dispatcher = new DeliveryDispatcher(deliveries, devices, directory, List.of(ios), email,
-                Clock.fixed(NOW, ZoneOffset.UTC));
+                Clock.fixed(NOW, ZoneOffset.UTC), meters);
     }
 
     @Test
@@ -54,6 +57,7 @@ class DeliveryDispatcherTest {
         verify(deliveries).claimDue(NOW, NOW.plus(DeliveryDispatcher.LEASE),
                 DeliveryDispatcher.BATCH);
         verify(deliveries).markSent(d.id(), NOW);
+        assertThat(outcomes("PUSH", "sent")).isEqualTo(1);
     }
 
     @Test
@@ -80,6 +84,8 @@ class DeliveryDispatcherTest {
         dispatcher.dispatch(NOW);
         verify(deliveries).markFailed(last.id(), "APNs 503");
         verify(devices, never()).removeById(any());
+        assertThat(outcomes("PUSH", "retry")).isEqualTo(1);
+        assertThat(outcomes("PUSH", "failed")).isEqualTo(1);
     }
 
     @Test
@@ -114,6 +120,11 @@ class DeliveryDispatcherTest {
         when(directory.email(any())).thenReturn(Optional.empty());
         dispatcher.dispatch(NOW);
         verify(deliveries).markSkipped(other.id(), "The user has no e-mail address.");
+    }
+
+    private double outcomes(String channel, String outcome) {
+        return meters.counter(DeliveryDispatcher.METRIC, "channel", channel, "outcome", outcome)
+                .count();
     }
 
     private DueDelivery due(DueDelivery d) {

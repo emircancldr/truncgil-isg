@@ -97,7 +97,8 @@ erDiagram
   yoksa birim üyeliğiyle mi verildiğine bakılmaksızın bulunur; yeni bir rol tanımlamak kod
   değişikliği gerektirmez.
 - Dinleyiciler `@ApplicationModuleListener` ile işlem tamamlandıktan sonra arka planda çalışır;
-  başarısız bir dinleyici Spring Modulith olay kaydından yeniden denenir.
+  başarısız bir dinleyici Spring Modulith olay kaydından 5 dakikada bir, en çok 10 kez
+  yeniden denenir (`EventPublicationMaintenance`); tamamlanan kayıtlar 7 gün sonra silinir.
 
 ## Kanallar
 
