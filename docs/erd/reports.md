@@ -85,3 +85,23 @@ erDiagram
   sunucuda çalışır; kayıt yalnızca hâlâ bağlı değilse silinir, ardından dosyası silinir.
 - **Erişim:** dosyalara yalnızca 5 dakika geçerli imzalı adreslerle erişilir. Bildirimi yalnızca
   bildiren ve İSG uzmanları görür; başkasının bildirimi 404 döner.
+- **Kapanış bilgisi:** bildirim `CLOSED` olunca `GET /reports/{id}` yanıtındaki `closure` alanı
+  bildirene nasıl giderildiğini gösterir: iş emri numarası, çözüm ve kapanış zamanı, çözüm notu ve
+  onarım sonrası fotoğraflar. Bilgi `workorder.WorkOrderClosures` API'sinden okunur; bildirim
+  kapanmadan `closure` boştur.
+
+## Bildirim formu (web, Gün 12)
+
+- Referans veriler `report.create` izni olan herkese açık katalog uçlarından gelir:
+  `GET /catalog/sites` (aktif tesisler, sınır ve harita merkezi), `GET /catalog/categories` (aktif
+  kategoriler, üst kategoriyle) ve `GET /catalog/equipment?q=` (kod veya adda geçen en fazla 20
+  aktif ekipman, durduğu alanla). Yönetici uçlarına (`/admin/...`) erişim gerekmez.
+- Form önce bildirimi tarayıcının IndexedDB'sine (Dexie) yazar, sonra kendi `Idempotency-Key`'iyle
+  gönderir. Bağlantı yoksa bildirim cihazda bekler; uygulama açılınca, bağlantı gelince ve sekme
+  tekrar görünür olunca gönderilir. Yüklenmiş ekler tekrar yüklenmez; gece temizliğinde silinmiş
+  bir ek (`INVALID_ATTACHMENT`) bir kez daha yüklenir.
+- Fotoğraflar tarayıcıda uzun kenarı en çok 2048 piksel olan JPEG'e çevrilir; bu sırada EXIF de
+  düşer. Dosyalar seçilir seçilmez imzalı adresle doğrudan nesne deposuna yüklenir.
+- Basılı QR etiketleri `<web adresi>/r/<kod>` adresini açar (`QR_BASE_URL=<web adresi>/r`); form
+  alanı, ekipmanı ve pini etiketten doldurur. Form içinden de kamerayla okutulabilir.
+

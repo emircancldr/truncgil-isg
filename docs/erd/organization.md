@@ -93,6 +93,9 @@ SELECT * FROM location WHERE path <@ '<bina-path>'::ltree ORDER BY path;
   `category.default_unit_id`, `equipment.location_id`, `equipment.unit_id`
 - `qr_code` alan ve ekipman oluşturulurken üretilir: `L-` (alan) veya `E-` (ekipman) ve karışmayan
   karakterlerden 10 rastgele karakter (örnek `E-7KQ2MZP9HX`). Tahmin edilemez.
+- **Katalog:** `GET /api/v1/catalog/sites`, `/catalog/categories` ve `/catalog/equipment?q=`
+  bildirim formunun ihtiyaç duyduğu aktif kayıtları `report.create` izni olan herkese döner
+  (yönetim alanları olmadan). Tesis merkezi sınırın ağırlık merkezidir; harita oradan açılır.
 - **QR etiketleri:** `GET /api/v1/admin/qr-labels.pdf?locationIds=…&equipmentIds=…`
   (`admin.organization` izni) A4 kâğıda 3 × 8 etiket basar; tek çağrıda en fazla 240 etiket.
   Etikette QR kodu, alan veya ekipman adı, kökten gelen isim yolu ve kodun kendisi yazar. QR'ın

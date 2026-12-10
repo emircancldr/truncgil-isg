@@ -11,22 +11,22 @@ import * as zod from 'zod';
 /**
  * @summary Search users by name, employee number or e-mail
  */
-export const searchUsersQueryPageablePageMin = 0;
+export const searchUsersQueryPageDefault = 0;
+export const searchUsersQueryPageMin = 0;
 
-export const searchUsersQueryPageableSizeMin = 1;
+export const searchUsersQuerySizeDefault = 50;
+export const searchUsersQuerySizeMin = 1;
 
-
+export const searchUsersQuerySortDefault = [`fullName,ASC`];
 
 export const SearchUsersQueryParams = zod.object({
   "q": zod.string().optional(),
   "status": zod.enum(['ACTIVE', 'LOCKED', 'INACTIVE']).optional(),
   "unitId": zod.uuid().optional(),
   "roleCode": zod.string().optional(),
-  "pageable": zod.object({
-  "page": zod.int().min(searchUsersQueryPageablePageMin).optional(),
-  "size": zod.int().min(searchUsersQueryPageableSizeMin).optional(),
-  "sort": zod.array(zod.string()).optional()
-})
+  "page": zod.int().min(searchUsersQueryPageMin).default(searchUsersQueryPageDefault).describe('Zero-based page index (0..N)'),
+  "size": zod.int().min(searchUsersQuerySizeMin).default(searchUsersQuerySizeDefault).describe('The size of the page to be returned'),
+  "sort": zod.array(zod.string()).default(searchUsersQuerySortDefault).describe('Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.')
 })
 
 export const SearchUsersResponse = zod.object({

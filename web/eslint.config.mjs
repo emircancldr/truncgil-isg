@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Vendored Liquid Glass UI kit (MIT): copied verbatim from its registry, updated by
     // re-running the shadcn add command, never edited here.
     "src/components/liquid-glass/**",
+    // Copied from node_modules (scripts/copy-maplibre-worker.mjs).
+    "public/maplibre/**",
   ]),
 ]);
 

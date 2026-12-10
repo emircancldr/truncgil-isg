@@ -90,26 +90,16 @@ export type searchReportsResponseSuccess = (searchReportsResponse200) & {
 
 export type searchReportsResponse = (searchReportsResponseSuccess)
 
-export const getSearchReportsUrl = (params: SearchReportsParams,) => {
+export const getSearchReportsUrl = (params?: SearchReportsParams,) => {
   const normalizedParams = new URLSearchParams();
-  const formObjectParameters = new Map<string, string>([["pageable","flatten"]]);
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    if (typeof value === 'object' && value !== null && !Array.isArray(value) && !(value instanceof Date) && formObjectParameters.has(key)) {
-      const commaParts: string[] = [];
-      Object.entries(value).forEach(([subKey, subValue]) => {
-        const items = (Array.isArray(subValue) ? subValue : [subValue])
-          .filter((v) => v !== undefined)
-          .map((v: unknown) => v === null ? 'null' : v instanceof Date ? v.toISOString() : typeof v === 'object' ? JSON.stringify(v) : String(v));
-        if (formObjectParameters.get(key) === 'flatten') {
-          items.forEach((item) => normalizedParams.append(subKey, item));
-        } else if (items.length > 0) {
-          commaParts.push(subKey, ...items);
-        }
+    const explodeParameters = ["sort"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
       });
-      if (commaParts.length > 0) {
-        normalizedParams.append(key, commaParts.join(','));
-      }
       return;
     }
 
@@ -127,7 +117,7 @@ export const getSearchReportsUrl = (params: SearchReportsParams,) => {
  * q searches the description with Turkish word stems; locationId includes every location below it.
  * @summary All reports for the OHS specialists, newest first
  */
-export const searchReports = async (params: SearchReportsParams, options?: Parameters<typeof apiFetch>[1]): Promise<searchReportsResponse> => {
+export const searchReports = async (params?: SearchReportsParams, options?: Parameters<typeof apiFetch>[1]): Promise<searchReportsResponse> => {
 
   return apiFetch<searchReportsResponse>(getSearchReportsUrl(params),
   {
@@ -149,7 +139,7 @@ export const getSearchReportsQueryKey = (params?: SearchReportsParams,) => {
     }
 
 
-export const getSearchReportsQueryOptions = <TData = Awaited<ReturnType<typeof searchReports>>, TError = ErrorType<unknown>>(params: SearchReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchReports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getSearchReportsQueryOptions = <TData = Awaited<ReturnType<typeof searchReports>>, TError = ErrorType<unknown>>(params?: SearchReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchReports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -176,7 +166,7 @@ export type SearchReportsQueryError = ErrorType<unknown>
  * @summary All reports for the OHS specialists, newest first
  */
 export function useSearchReports<TData = Awaited<ReturnType<typeof searchReports>>, TError = ErrorType<unknown>>(
- params: SearchReportsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchReports>>, TError, TData>> & Pick<
+ params: undefined |  SearchReportsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchReports>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchReports>>,
           TError,
@@ -190,7 +180,7 @@ export function useSearchReports<TData = Awaited<ReturnType<typeof searchReports
  * @summary All reports for the OHS specialists, newest first
  */
 export function useSearchReports<TData = Awaited<ReturnType<typeof searchReports>>, TError = ErrorType<unknown>>(
- params: SearchReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchReports>>, TError, TData>> & Pick<
+ params?: SearchReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchReports>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchReports>>,
           TError,
@@ -204,7 +194,7 @@ export function useSearchReports<TData = Awaited<ReturnType<typeof searchReports
  * @summary All reports for the OHS specialists, newest first
  */
 export function useSearchReports<TData = Awaited<ReturnType<typeof searchReports>>, TError = ErrorType<unknown>>(
- params: SearchReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchReports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: SearchReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchReports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -212,7 +202,7 @@ export function useSearchReports<TData = Awaited<ReturnType<typeof searchReports
  * @summary All reports for the OHS specialists, newest first
  */
 export function useSearchReports<TData = Awaited<ReturnType<typeof searchReports>>, TError = ErrorType<unknown>>(
- params: SearchReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchReports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: SearchReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchReports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 

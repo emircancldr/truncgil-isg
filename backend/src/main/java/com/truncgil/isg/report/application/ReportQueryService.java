@@ -1,16 +1,22 @@
 package com.truncgil.isg.report.application;
 
+import com.truncgil.isg.media.AttachmentInfo;
 import com.truncgil.isg.media.Attachments;
+import com.truncgil.isg.media.MediaKind;
 import com.truncgil.isg.report.ReportContacts;
 import com.truncgil.isg.report.ReportVisibility;
+import com.truncgil.isg.report.application.ReportViews.ReportClosure;
 import com.truncgil.isg.report.application.ReportViews.ReportDetail;
 import com.truncgil.isg.report.application.ReportViews.ReportSummary;
 import com.truncgil.isg.report.domain.HazardReport;
 import com.truncgil.isg.report.domain.HazardReportRepository;
+import com.truncgil.isg.report.domain.ReportStatus;
 import com.truncgil.isg.shared.application.AuditTrail;
 import com.truncgil.isg.shared.application.CurrentUser;
 import com.truncgil.isg.shared.application.CurrentUserProvider;
 import com.truncgil.isg.shared.domain.NotFoundException;
+import com.truncgil.isg.workorder.WorkOrderClosures;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -35,14 +41,17 @@ public class ReportQueryService implements ReportVisibility, ReportContacts {
     private final Attachments attachments;
     private final CurrentUserProvider currentUser;
     private final AuditTrail audit;
+    private final WorkOrderClosures closures;
 
     ReportQueryService(HazardReportRepository reports, ReportQueries queries,
-            Attachments attachments, CurrentUserProvider currentUser, AuditTrail audit) {
+            Attachments attachments, CurrentUserProvider currentUser, AuditTrail audit,
+            WorkOrderClosures closures) {
         this.reports = reports;
         this.queries = queries;
         this.attachments = attachments;
         this.currentUser = currentUser;
         this.audit = audit;
+        this.closures = closures;
     }
 
     /** All reports; the endpoint is limited to users with {@code report.review}. */
@@ -54,8 +63,24 @@ public class ReportQueryService implements ReportVisibility, ReportContacts {
         return queries.search(ReportFilter.ofReporter(currentUser.require().id()), pageable);
     }
 
+    /** One report; a closed one also says how it was resolved, with the repair photos. */
     public ReportDetail get(UUID id) {
-        return ReportDetail.of(loadVisible(id, currentUser.require()), attachments.forReport(id));
+        HazardReport report = loadVisible(id, currentUser.require());
+        return ReportDetail.of(report, attachments.forReport(id), closure(report));
+    }
+
+    private ReportClosure closure(HazardReport report) {
+        if (report.getStatus() != ReportStatus.CLOSED) {
+            return null;
+        }
+        return closures.forReport(report.getId())
+                .map(c -> new ReportClosure(c.woNo(), c.resolvedAt(), c.closedAt(),
+                        c.resolutionNote(), photos(attachments.forWorkOrder(c.workOrderId()))))
+                .orElse(null);
+    }
+
+    private static List<AttachmentInfo> photos(List<AttachmentInfo> all) {
+        return all.stream().filter(a -> a.kind() == MediaKind.PHOTO).toList();
     }
 
     @Override

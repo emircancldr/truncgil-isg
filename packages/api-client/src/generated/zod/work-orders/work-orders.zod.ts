@@ -13,11 +13,13 @@ import * as zod from 'zod';
  * @summary Work orders in the caller's scope, most urgent first
  */
 export const searchWorkOrdersQueryOverdueDefault = false;
-export const searchWorkOrdersQueryPageablePageMin = 0;
+export const searchWorkOrdersQueryPageDefault = 0;
+export const searchWorkOrdersQueryPageMin = 0;
 
-export const searchWorkOrdersQueryPageableSizeMin = 1;
+export const searchWorkOrdersQuerySizeDefault = 50;
+export const searchWorkOrdersQuerySizeMin = 1;
 
-
+export const searchWorkOrdersQuerySortDefault = [`resolutionDueAt,ASC`];
 
 export const SearchWorkOrdersQueryParams = zod.object({
   "status": zod.enum(['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD', 'RESOLVED', 'CLOSED', 'RETURNED', 'CANCELLED']).optional(),
@@ -25,11 +27,9 @@ export const SearchWorkOrdersQueryParams = zod.object({
   "priority": zod.enum(['P1', 'P2', 'P3', 'P4']).optional(),
   "assigneeId": zod.uuid().optional(),
   "overdue": zod.boolean().default(searchWorkOrdersQueryOverdueDefault),
-  "pageable": zod.object({
-  "page": zod.int().min(searchWorkOrdersQueryPageablePageMin).optional(),
-  "size": zod.int().min(searchWorkOrdersQueryPageableSizeMin).optional(),
-  "sort": zod.array(zod.string()).optional()
-})
+  "page": zod.int().min(searchWorkOrdersQueryPageMin).default(searchWorkOrdersQueryPageDefault).describe('Zero-based page index (0..N)'),
+  "size": zod.int().min(searchWorkOrdersQuerySizeMin).default(searchWorkOrdersQuerySizeDefault).describe('The size of the page to be returned'),
+  "sort": zod.array(zod.string()).default(searchWorkOrdersQuerySortDefault).describe('Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.')
 })
 
 export const SearchWorkOrdersResponse = zod.object({

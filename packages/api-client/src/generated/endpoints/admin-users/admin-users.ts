@@ -96,26 +96,16 @@ export type searchUsersResponseSuccess = (searchUsersResponse200) & {
 
 export type searchUsersResponse = (searchUsersResponseSuccess)
 
-export const getSearchUsersUrl = (params: SearchUsersParams,) => {
+export const getSearchUsersUrl = (params?: SearchUsersParams,) => {
   const normalizedParams = new URLSearchParams();
-  const formObjectParameters = new Map<string, string>([["pageable","flatten"]]);
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    if (typeof value === 'object' && value !== null && !Array.isArray(value) && !(value instanceof Date) && formObjectParameters.has(key)) {
-      const commaParts: string[] = [];
-      Object.entries(value).forEach(([subKey, subValue]) => {
-        const items = (Array.isArray(subValue) ? subValue : [subValue])
-          .filter((v) => v !== undefined)
-          .map((v: unknown) => v === null ? 'null' : v instanceof Date ? v.toISOString() : typeof v === 'object' ? JSON.stringify(v) : String(v));
-        if (formObjectParameters.get(key) === 'flatten') {
-          items.forEach((item) => normalizedParams.append(subKey, item));
-        } else if (items.length > 0) {
-          commaParts.push(subKey, ...items);
-        }
+    const explodeParameters = ["sort"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
       });
-      if (commaParts.length > 0) {
-        normalizedParams.append(key, commaParts.join(','));
-      }
       return;
     }
 
@@ -132,7 +122,7 @@ export const getSearchUsersUrl = (params: SearchUsersParams,) => {
 /**
  * @summary Search users by name, employee number or e-mail
  */
-export const searchUsers = async (params: SearchUsersParams, options?: Parameters<typeof apiFetch>[1]): Promise<searchUsersResponse> => {
+export const searchUsers = async (params?: SearchUsersParams, options?: Parameters<typeof apiFetch>[1]): Promise<searchUsersResponse> => {
 
   return apiFetch<searchUsersResponse>(getSearchUsersUrl(params),
   {
@@ -154,7 +144,7 @@ export const getSearchUsersQueryKey = (params?: SearchUsersParams,) => {
     }
 
 
-export const getSearchUsersQueryOptions = <TData = Awaited<ReturnType<typeof searchUsers>>, TError = ErrorType<unknown>>(params: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getSearchUsersQueryOptions = <TData = Awaited<ReturnType<typeof searchUsers>>, TError = ErrorType<unknown>>(params?: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -178,7 +168,7 @@ export type SearchUsersQueryError = ErrorType<unknown>
 
 /** @summary Search users by name, employee number or e-mail */
 export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = ErrorType<unknown>>(
- params: SearchUsersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>> & Pick<
+ params: undefined |  SearchUsersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchUsers>>,
           TError,
@@ -189,7 +179,7 @@ export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, 
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Search users by name, employee number or e-mail */
 export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = ErrorType<unknown>>(
- params: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>> & Pick<
+ params?: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchUsers>>,
           TError,
@@ -200,12 +190,12 @@ export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, 
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Search users by name, employee number or e-mail */
 export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = ErrorType<unknown>>(
- params: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Search users by name, employee number or e-mail */
 export function useSearchUsers<TData = Awaited<ReturnType<typeof searchUsers>>, TError = ErrorType<unknown>>(
- params: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: SearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsers>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 

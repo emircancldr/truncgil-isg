@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { ComingSoon } from "@/components/coming-soon";
+import { NewReport } from "@/features/report/components/new-report";
 
 export const metadata: Metadata = { title: "Yeni bildirim" };
 
-export default function Page() {
-  return <ComingSoon href="/bildirimler/yeni" />;
+export default function NewReportPage() {
+  return (
+    <Suspense>
+      <NewReport />
+    </Suspense>
+  );
 }

@@ -1,0 +1,103 @@
+package com.truncgil.isg.organization.api;
+
+import static org.hamcrest.Matchers.closeTo;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.truncgil.isg.organization.domain.Category;
+import com.truncgil.isg.organization.domain.CategoryRepository;
+import com.truncgil.isg.organization.domain.Equipment;
+import com.truncgil.isg.organization.domain.EquipmentRepository;
+import com.truncgil.isg.organization.domain.Location;
+import com.truncgil.isg.organization.domain.LocationRepository;
+import com.truncgil.isg.organization.domain.LocationType;
+import com.truncgil.isg.organization.domain.Site;
+import com.truncgil.isg.organization.domain.SiteRepository;
+import com.truncgil.isg.shared.domain.GeoJson;
+import com.truncgil.isg.testsupport.ApiTestSupport;
+import com.truncgil.isg.testsupport.IntegrationTest;
+import com.truncgil.isg.user.domain.AppUser;
+import java.util.List;
+import java.util.Locale;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+@IntegrationTest
+class CatalogIntegrationTest extends ApiTestSupport {
+
+    @Autowired private SiteRepository sites;
+    @Autowired private CategoryRepository categories;
+    @Autowired private LocationRepository locations;
+    @Autowired private EquipmentRepository equipment;
+
+    private AppUser employee;
+    private Site site;
+    private String token;
+
+    @BeforeEach
+    void setUp() {
+        employee = createUser("EMPLOYEE");
+        token = unique("x").toLowerCase(Locale.ROOT);
+        site = new Site(unique("S"), "Katalog Tesisi");
+        site.defineBoundary(new GeoJson.MultiPolygonShape("MultiPolygon", List.of(List.of(List.of(
+                List.of(30.0, 40.0), List.of(30.004, 40.0), List.of(30.004, 40.002),
+                List.of(30.0, 40.002), List.of(30.0, 40.0))))).toJts());
+        sites.save(site);
+        Site closed = new Site(unique("S"), "Kapalı Tesis");
+        closed.deactivate();
+        sites.save(closed);
+
+        Category electric = categories.save(new Category(unique("C"), "Elektrik " + token));
+        Category retired = new Category(unique("C"), "Eski " + token);
+        retired.deactivate();
+        categories.save(retired);
+        categories.save(electric.subCategory(unique("C"), "Açık kablo " + token));
+
+        Location hall = locations.save(Location.root(site, unique("L"), "Pres Holü",
+                LocationType.BUILDING));
+        equipment.save(new Equipment(hall, unique("EQ"), "Pres " + token));
+        Equipment scrapped = new Equipment(hall, unique("EQ"), "Hurda pres " + token);
+        scrapped.deactivate();
+        equipment.save(scrapped);
+    }
+
+    @Test
+    void sitesComeWithBoundaryAndCentreAndOnlyWhenActive() throws Exception {
+        String own = "$[?(@.id == '%s')]".formatted(site.getId());
+        mvc.perform(get("/api/v1/catalog/sites").with(as(employee)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(own + ".boundary.type").value(hasItem("MultiPolygon")))
+                .andExpect(jsonPath(own + ".center.coordinates[0]")
+                        .value(hasItem(closeTo(30.002, 1e-9))))
+                .andExpect(jsonPath("$[*].name").value(not(hasItem("Kapalı Tesis"))));
+    }
+
+    @Test
+    void categoriesKeepTheTreeAndSkipRetiredOnes() throws Exception {
+        mvc.perform(get("/api/v1/catalog/categories").with(as(employee)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name").value(hasItem("Elektrik " + token)))
+                .andExpect(jsonPath("$[*].name").value(hasItem("Açık kablo " + token)))
+                .andExpect(jsonPath("$[*].name").value(not(hasItem("Eski " + token))));
+    }
+
+    @Test
+    void equipmentSearchFindsActiveEquipmentWithItsLocation() throws Exception {
+        mvc.perform(get("/api/v1/catalog/equipment").param("q", token.toUpperCase(Locale.ROOT)).with(as(employee)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].name").value("Pres " + token))
+                .andExpect(jsonPath("$[0].locationName").value("Pres Holü"));
+    }
+
+    @Test
+    void onlyReportersMayReadTheCatalog() throws Exception {
+        mvc.perform(get("/api/v1/catalog/sites")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/catalog/sites").with(as(createUser())))
+                .andExpect(status().isForbidden());
+    }
+}

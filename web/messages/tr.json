@@ -139,5 +139,156 @@
     "title": "Sayfa bulunamadı",
     "body": "Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir.",
     "back": "Ana sayfaya dön"
+  },
+  "report": {
+    "title": "Yeni bildirim",
+    "steps": {
+      "what": "Ne gördünüz?",
+      "where": "Nerede?",
+      "details": "Ayrıntılar"
+    },
+    "stepOf": "Adım {current} / {total}",
+    "next": "Devam",
+    "back": "Geri",
+    "submit": "Bildirimi gönder",
+    "submitting": "Gönderiliyor…",
+    "types": {
+      "UNSAFE_CONDITION": {
+        "label": "Güvensiz durum",
+        "hint": "Açık kablo, kaygan zemin, eksik koruyucu"
+      },
+      "UNSAFE_ACT": {
+        "label": "Güvensiz davranış",
+        "hint": "KKD kullanmama, kurala aykırı çalışma"
+      },
+      "NEAR_MISS": {
+        "label": "Ramak kala",
+        "hint": "Az kalsın kaza oluyordu"
+      },
+      "FAULT": {
+        "label": "Arıza",
+        "hint": "Bozuk makine, ekipman veya tesisat"
+      }
+    },
+    "media": {
+      "title": "Fotoğraf ve video",
+      "required": "Bu bildirim türü için en az bir fotoğraf gerekli.",
+      "optional": "İsteğe bağlı; en fazla 5 fotoğraf ve 30 saniyelik 1 video.",
+      "camera": "Fotoğraf çek",
+      "video": "Video çek",
+      "gallery": "Galeriden seç",
+      "remove": "Kaldır",
+      "retry": "Tekrar dene",
+      "uploading": "Yükleniyor %{percent}",
+      "uploaded": "Yüklendi",
+      "offline": "Bağlantı gelince yüklenecek",
+      "processing": "Hazırlanıyor…",
+      "errors": {
+        "UNSUPPORTED": "Bu dosya türü desteklenmiyor. JPEG, PNG, MP4 veya MOV seçin.",
+        "TOO_MANY_PHOTOS": "En fazla 5 fotoğraf ekleyebilirsiniz.",
+        "TOO_MANY_VIDEOS": "En fazla 1 video ekleyebilirsiniz.",
+        "VIDEO_TOO_BIG": "Video 50 MB'tan büyük olamaz.",
+        "VIDEO_TOO_LONG": "Video en fazla 30 saniye olabilir.",
+        "DECODE": "Fotoğraf açılamadı. Başka bir fotoğraf deneyin.",
+        "UPLOAD": "Yükleme başarısız oldu."
+      }
+    },
+    "where": {
+      "title": "Konum",
+      "hint": "Pini tehlikenin olduğu yere sürükleyin veya haritaya dokunun.",
+      "locate": "Konumumu bul",
+      "locating": "Konum alınıyor…",
+      "gpsDenied": "Konum izni verilmedi; pini haritada kendiniz yerleştirin.",
+      "gpsFailed": "Konum alınamadı; pini haritada kendiniz yerleştirin.",
+      "accuracy": "GPS doğruluğu ±{meters} m",
+      "scan": "QR okut",
+      "qrFound": "QR etiketinden dolduruldu",
+      "qrClear": "Temizle",
+      "note": "Konum notu",
+      "notePlaceholder": "Örn. B kapısının yanı, 2. kat merdiven",
+      "mapOffline": "Harita yüklenemedi. Konum GPS'ten alınır; isterseniz konum notu ekleyin.",
+      "outside": "Pin tesis sınırının dışında görünüyor; tesis haritası üzerine taşıyın.",
+      "noSite": "Tanımlı tesis yok; konum yalnızca GPS ile alınacak."
+    },
+    "qr": {
+      "title": "QR etiketini okutun",
+      "hint": "Alan veya ekipman etiketini çerçevenin içine getirin.",
+      "close": "Kapat",
+      "denied": "Kamera izni verilmedi. Tarayıcı ayarlarından izin verin.",
+      "unknown": "Bu QR kodu tanınmadı.",
+      "notFound": "Bu etiket sistemde kayıtlı değil veya pasif.",
+      "resolving": "Etiket okunuyor…"
+    },
+    "details": {
+      "description": "Açıklama",
+      "descriptionPlaceholder": "Ne gördünüz? Kimler risk altında? Önerinizi de yazabilirsiniz.",
+      "dictate": "Sesle yaz",
+      "stopDictation": "Durdur",
+      "listening": "Dinleniyor…",
+      "dictationUnsupported": "Bu tarayıcı sesle yazmayı desteklemiyor.",
+      "category": "Kategori (isteğe bağlı)",
+      "noCategory": "Bilmiyorum / seçme",
+      "equipment": "Ekipman (isteğe bağlı)",
+      "equipmentPlaceholder": "Ekipman adı veya kodu",
+      "noEquipment": "Eşleşen ekipman yok",
+      "summary": "Özet",
+      "photos": "{count, plural, =0 {Fotoğraf yok} other {# fotoğraf}}",
+      "videos": "{count, plural, =0 {} other {, # video}}"
+    },
+    "done": {
+      "sentTitle": "Bildiriminiz alındı",
+      "sentBody": "{reportNo} numarasıyla kaydedildi. İSG uzmanı değerlendirdiğinde size bildirim gelecek.",
+      "queuedTitle": "Bildiriminiz kaydedildi",
+      "queuedBody": "Şu an bağlantı yok. Bildiriminiz bu cihazda saklandı ve bağlantı gelince otomatik gönderilecek.",
+      "another": "Yeni bildirim",
+      "mine": "Bildirimlerim"
+    },
+    "errors": {
+      "OUTSIDE_SITE": "Pin tesis sınırının dışında. Haritada tesis üzerine taşıyın.",
+      "PHOTO_REQUIRED": "Bu bildirim türü için en az bir fotoğraf gerekli.",
+      "TOO_MANY_ATTACHMENTS": "En fazla 5 fotoğraf ve 1 video ekleyebilirsiniz.",
+      "INVALID_ATTACHMENT": "Eklerden biri kullanılamıyor. Fotoğrafı kaldırıp yeniden ekleyin.",
+      "INVALID_CATEGORY": "Seçilen kategori artık kullanılmıyor.",
+      "INVALID_EQUIPMENT": "Seçilen ekipman artık kullanılmıyor.",
+      "INVALID_LOCATION": "QR etiketindeki alan artık kullanılmıyor.",
+      "generic": "Bildirim gönderilemedi. Lütfen tekrar deneyin."
+    }
+  },
+  "myReports": {
+    "title": "Bildirimlerim",
+    "empty": "Henüz bildiriminiz yok.",
+    "emptyCta": "İlk bildirimi yap",
+    "pendingTitle": "Bu cihazda bekleyenler",
+    "pending": "Gönderilmeyi bekliyor",
+    "sending": "Gönderiliyor…",
+    "failed": "Gönderilemedi",
+    "sendNow": "Şimdi gönder",
+    "discard": "Sil",
+    "discardConfirm": "Bu bildirim gönderilmeden silinecek. Emin misiniz?",
+    "attachments": "{count, plural, =0 {Ek yok} other {# ek}}",
+    "loadMore": "Daha fazla",
+    "loadError": "Bildirimler yüklenemedi.",
+    "status": {
+      "SUBMITTED": "Gönderildi",
+      "UNDER_REVIEW": "İnceleniyor",
+      "CONVERTED": "İş emrine dönüştü",
+      "DUPLICATE": "Mevcut işe bağlandı",
+      "REJECTED": "Reddedildi",
+      "CLOSED": "Giderildi"
+    },
+    "detail": {
+      "back": "Bildirimlerim",
+      "reported": "Bildirim zamanı",
+      "location": "Konum",
+      "locationNote": "Konum notu",
+      "media": "Fotoğraf ve video",
+      "rejected": "Ret gerekçesi",
+      "closure": "Nasıl giderildi?",
+      "closedAt": "Kapanış",
+      "workOrder": "İş emri",
+      "noPhotos": "Kapanış fotoğrafı eklenmemiş.",
+      "notFound": "Bildirim bulunamadı."
+    },
+    "offline": "Çevrimdışısınız. Gönderilmiş bildirimleriniz bağlantı gelince görünecek."
   }
 }

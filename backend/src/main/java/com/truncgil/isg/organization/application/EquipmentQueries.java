@@ -13,4 +13,7 @@ public interface EquipmentQueries {
      * @param pattern lower case {@code LIKE} pattern matched against code and name
      */
     Page<Equipment> search(UUID locationId, String pattern, Pageable pageable);
+
+    /** Active equipment only, for the report form. Same pattern rules as {@link #search}. */
+    Page<Equipment> searchActive(String pattern, Pageable pageable);
 }

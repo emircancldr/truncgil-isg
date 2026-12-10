@@ -91,26 +91,16 @@ export type searchWorkOrdersResponseSuccess = (searchWorkOrdersResponse200) & {
 
 export type searchWorkOrdersResponse = (searchWorkOrdersResponseSuccess)
 
-export const getSearchWorkOrdersUrl = (params: SearchWorkOrdersParams,) => {
+export const getSearchWorkOrdersUrl = (params?: SearchWorkOrdersParams,) => {
   const normalizedParams = new URLSearchParams();
-  const formObjectParameters = new Map<string, string>([["pageable","flatten"]]);
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    if (typeof value === 'object' && value !== null && !Array.isArray(value) && !(value instanceof Date) && formObjectParameters.has(key)) {
-      const commaParts: string[] = [];
-      Object.entries(value).forEach(([subKey, subValue]) => {
-        const items = (Array.isArray(subValue) ? subValue : [subValue])
-          .filter((v) => v !== undefined)
-          .map((v: unknown) => v === null ? 'null' : v instanceof Date ? v.toISOString() : typeof v === 'object' ? JSON.stringify(v) : String(v));
-        if (formObjectParameters.get(key) === 'flatten') {
-          items.forEach((item) => normalizedParams.append(subKey, item));
-        } else if (items.length > 0) {
-          commaParts.push(subKey, ...items);
-        }
+    const explodeParameters = ["sort"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
       });
-      if (commaParts.length > 0) {
-        normalizedParams.append(key, commaParts.join(','));
-      }
       return;
     }
 
@@ -128,7 +118,7 @@ export const getSearchWorkOrdersUrl = (params: SearchWorkOrdersParams,) => {
  * overdue=true lists only work that is late.
  * @summary Work orders in the caller's scope, most urgent first
  */
-export const searchWorkOrders = async (params: SearchWorkOrdersParams, options?: Parameters<typeof apiFetch>[1]): Promise<searchWorkOrdersResponse> => {
+export const searchWorkOrders = async (params?: SearchWorkOrdersParams, options?: Parameters<typeof apiFetch>[1]): Promise<searchWorkOrdersResponse> => {
 
   return apiFetch<searchWorkOrdersResponse>(getSearchWorkOrdersUrl(params),
   {
@@ -150,7 +140,7 @@ export const getSearchWorkOrdersQueryKey = (params?: SearchWorkOrdersParams,) =>
     }
 
 
-export const getSearchWorkOrdersQueryOptions = <TData = Awaited<ReturnType<typeof searchWorkOrders>>, TError = ErrorType<unknown>>(params: SearchWorkOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWorkOrders>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getSearchWorkOrdersQueryOptions = <TData = Awaited<ReturnType<typeof searchWorkOrders>>, TError = ErrorType<unknown>>(params?: SearchWorkOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWorkOrders>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -177,7 +167,7 @@ export type SearchWorkOrdersQueryError = ErrorType<unknown>
  * @summary Work orders in the caller's scope, most urgent first
  */
 export function useSearchWorkOrders<TData = Awaited<ReturnType<typeof searchWorkOrders>>, TError = ErrorType<unknown>>(
- params: SearchWorkOrdersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWorkOrders>>, TError, TData>> & Pick<
+ params: undefined |  SearchWorkOrdersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWorkOrders>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchWorkOrders>>,
           TError,
@@ -191,7 +181,7 @@ export function useSearchWorkOrders<TData = Awaited<ReturnType<typeof searchWork
  * @summary Work orders in the caller's scope, most urgent first
  */
 export function useSearchWorkOrders<TData = Awaited<ReturnType<typeof searchWorkOrders>>, TError = ErrorType<unknown>>(
- params: SearchWorkOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWorkOrders>>, TError, TData>> & Pick<
+ params?: SearchWorkOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWorkOrders>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchWorkOrders>>,
           TError,
@@ -205,7 +195,7 @@ export function useSearchWorkOrders<TData = Awaited<ReturnType<typeof searchWork
  * @summary Work orders in the caller's scope, most urgent first
  */
 export function useSearchWorkOrders<TData = Awaited<ReturnType<typeof searchWorkOrders>>, TError = ErrorType<unknown>>(
- params: SearchWorkOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWorkOrders>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: SearchWorkOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWorkOrders>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -213,7 +203,7 @@ export function useSearchWorkOrders<TData = Awaited<ReturnType<typeof searchWork
  * @summary Work orders in the caller's scope, most urgent first
  */
 export function useSearchWorkOrders<TData = Awaited<ReturnType<typeof searchWorkOrders>>, TError = ErrorType<unknown>>(
- params: SearchWorkOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWorkOrders>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: SearchWorkOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWorkOrders>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 

@@ -20,6 +20,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.UUID;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -63,7 +64,7 @@ class WorkOrderController {
             @RequestParam(required = false) UUID assigneeId,
             @RequestParam(defaultValue = "false") boolean overdue,
             @PageableDefault(size = 50, sort = "resolutionDueAt", direction = Sort.Direction.ASC)
-            Pageable pageable) {
+            @ParameterObject Pageable pageable) {
         return PageResponse.from(queries.search(
                 new WorkOrderFilter(status, unitId, priority, assigneeId, overdue),
                 Pages.checked(pageable, "resolutionDueAt", "responseDueAt", "createdAt",

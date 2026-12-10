@@ -72,6 +72,6 @@ function validClaims(token: string | undefined): AccessClaims | null {
 export const config = {
   matcher: [
     // Pages only: not the API routes, Next's own files or static assets.
-    "/((?!api/|_next/static|_next/image|favicon.ico|icon|apple-icon|manifest|brand/|.*\\.(?:svg|png|jpg|jpeg|webp|ico|txt|xml)$).*)",
+    "/((?!api/|_next/static|_next/image|favicon.ico|icon|icons/|maplibre/|apple-icon|manifest|sw.js|brand/|.*\\.(?:svg|png|jpg|jpeg|webp|ico|txt|xml)$).*)",
   ],
 };

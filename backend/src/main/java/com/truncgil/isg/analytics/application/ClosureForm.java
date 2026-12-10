@@ -1,7 +1,9 @@
 package com.truncgil.isg.analytics.application;
 
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -30,8 +32,24 @@ public record ClosureForm(Header header, List<Photo> before, List<Photo> after,
         }
     }
 
-    /** A JPEG thumbnail, at most 400 pixels wide or high. */
+    /** A JPEG thumbnail, at most 400 pixels wide or high. Compared by the image's bytes. */
     public record Photo(byte[] jpeg, Instant takenAt) {
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Photo(byte[] otherJpeg, Instant otherTakenAt)
+                    && Arrays.equals(jpeg, otherJpeg) && Objects.equals(takenAt, otherTakenAt);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * Arrays.hashCode(jpeg) + Objects.hashCode(takenAt);
+        }
+
+        @Override
+        public String toString() {
+            return "Photo[jpeg=" + jpeg.length + " bytes, takenAt=" + takenAt + "]";
+        }
     }
 
     /** A timeline entry in Turkish: what happened, who did it and the reason or note given. */

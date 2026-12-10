@@ -21,4 +21,12 @@ interface EquipmentJpaRepository
                    or lower(e.name) like :pattern escape '\\')""")
     Page<Equipment> search(@Param("locationId") UUID locationId,
             @Param("pattern") String pattern, Pageable pageable);
+
+    @Override
+    @Query("""
+            select e from Equipment e
+            where e.active = true
+              and (lower(e.code) like :pattern escape '\\'
+                   or lower(e.name) like :pattern escape '\\')""")
+    Page<Equipment> searchActive(@Param("pattern") String pattern, Pageable pageable);
 }

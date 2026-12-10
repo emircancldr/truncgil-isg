@@ -1,0 +1,26 @@
+meta {
+  name: 03 Catalog equipment
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/catalog/equipment?q=pres
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("lists active records", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array");
+  });
+}
+
+docs {
+  At most 20 active pieces of equipment whose code or name contains q, with their location. Open to everyone with report.create (the report form).
+}

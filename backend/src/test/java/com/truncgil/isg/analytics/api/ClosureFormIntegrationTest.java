@@ -74,6 +74,15 @@ class ClosureFormIntegrationTest extends WorkflowTestSupport {
             thumbnailReady(staff, afterPhoto);
         });
 
+        // The reporter sees how the report was resolved, with the photo taken after the repair.
+        mvc.perform(get("/api/v1/reports/" + reportId).with(as(reporter)))
+                .andExpect(jsonPath("$.closure.woNo").value(woNo))
+                .andExpect(jsonPath("$.closure.resolutionNote")
+                        .value("Kapak değiştirildi, kilit takıldı"))
+                .andExpect(jsonPath("$.closure.photos.length()").value(1))
+                .andExpect(jsonPath("$.closure.photos[0].id").value(afterPhoto.toString()))
+                .andExpect(jsonPath("$.closure.photos[0].thumbnailUrl").isNotEmpty());
+
         byte[] pdf = mvc.perform(get("/api/v1/work-orders/" + wo + "/closure-form.pdf")
                         .with(as(specialist)))
                 .andExpect(status().isOk())
@@ -97,6 +106,8 @@ class ClosureFormIntegrationTest extends WorkflowTestSupport {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsByteArray();
         assertThat(PdfText.text(pdf)).contains("kapanmadan üretildi", "Fotoğraf yok.");
+        mvc.perform(get("/api/v1/reports/" + reportId).with(as(reporter)))
+                .andExpect(jsonPath("$.closure").doesNotExist());
 
         AppUser otherManager = member(createUnit(), MemberRole.MANAGER);
         mvc.perform(get("/api/v1/work-orders/" + wo + "/closure-form.pdf").with(as(otherManager)))

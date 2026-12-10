@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.UUID;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpHeaders;
@@ -47,7 +48,7 @@ class EquipmentAdminController {
             summary = "Search equipment by code or name, optionally within a location")
     PageResponse<EquipmentView> search(@RequestParam(required = false) UUID locationId,
             @RequestParam(required = false) String q,
-            @PageableDefault(size = 50, sort = "code") Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 50, sort = "code") Pageable pageable) {
         Pageable page = Pages.checked(pageable, "code", "name", "criticality");
         return PageResponse.from(service.search(locationId, q, page));
     }

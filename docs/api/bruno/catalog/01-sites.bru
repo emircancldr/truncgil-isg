@@ -1,0 +1,26 @@
+meta {
+  name: 01 Catalog sites
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/catalog/sites
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("lists active records", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array");
+  });
+}
+
+docs {
+  Active sites with boundary and map centre. Open to everyone with report.create (the report form).
+}

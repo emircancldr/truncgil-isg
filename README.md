@@ -72,6 +72,26 @@ Tarayıcı API'ye doğrudan gitmez: giriş, çıkış ve tüm çağrılar web uy
 JWT'deki izinlere göre belirlenir (`web/src/features/navigation/menu.ts`). Görsel dil: Liquid Glass
 UI ve Trunçgil karanfil logosu. Ayrıntılar: [web/README.md](web/README.md)
 
+**Bildirim formu (PWA):** `/bildirimler/yeni` üç adımdır: tür ve fotoğraf/video, harita üzerinde
+konum (GPS, sürüklenebilir pin, QR okutma), açıklama (sesle yazdırma, kategori, ekipman). Bağlantı
+yoksa bildirim cihazda saklanır ve bağlantı gelince aynı `Idempotency-Key` ile gönderilir;
+"Bildirimlerim" listesinde "Gönderilmeyi bekliyor" olarak görünür. Telefonda "Ana ekrana ekle" ile
+uygulama gibi açılır. Basılı QR etiketleri için API'de `QR_BASE_URL=<web adresi>/r` ayarla.
+
+**Telefonda denemek (HTTPS):** kamera, konum ve PWA güvenli bağlantı ister. Aynı ağdaki telefonda:
+
+```bash
+# .env:            LAN_HOST=192.168.1.20   S3_PUBLIC_ENDPOINT=https://192.168.1.20:8443
+# web/.env.local:  DEV_ORIGINS=192.168.1.20
+docker compose --env-file .env -f infra/docker-compose.yml --profile https up -d
+cd backend && ./gradlew bootRun        # ayrı terminalde
+pnpm dev                               # kök dizinde, ayrı terminalde
+```
+
+Telefonda `https://192.168.1.20:8443` aç ve Caddy'nin yerel sertifikası için çıkan uyarıyı bir kez
+onayla (ya da `docker compose ... exec caddy cat /data/caddy/pki/authorities/local/root.crt` ile kök
+sertifikayı telefona yükle). Web uygulaması ve imzalı yüklemeler aynı adresten geçer.
+
 API sözleşmesi (`docs/api/openapi.yaml`) değiştiğinde ortak istemciyi yeniden üret ve commit'e ekle:
 
 ```bash

@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { Providers } from "@/components/providers";
+import { ServiceWorker } from "@/components/service-worker";
 
 import "./globals.css";
 
@@ -13,6 +14,8 @@ export const metadata: Metadata = {
   title: { default: "Trunçgil İSG", template: "%s · Trunçgil İSG" },
   description: "Sahadaki tehlikeleri bildirin, iş emirlerini terminine kadar izleyin.",
   applicationName: "Trunçgil İSG",
+  appleWebApp: { capable: true, title: "Trunçgil İSG", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -32,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full">
         <NextIntlClientProvider>
           <Providers>{children}</Providers>
+          <ServiceWorker />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -1,0 +1,21 @@
+# HTTPS for trying the web app on a phone in the same network (camera, GPS and the PWA need a
+# secure origin). One address serves both the web app and signed uploads to object storage, so
+# the phone sees no mixed content and accepts one certificate. Caddy's own local CA signs it.
+#   LAN_HOST          the computer's address in the network, e.g. 192.168.1.20
+#   S3_BUCKET         path-style uploads arrive as /<bucket>/<key>
+# Start: docker compose --env-file .env -f infra/docker-compose.yml --profile https up -d
+{
+	local_certs
+}
+
+https://{$LAN_HOST}:8443 {
+	tls internal
+
+	# Signed upload and download URLs (S3_PUBLIC_ENDPOINT=https://<LAN_HOST>:8443). The Host
+	# header passes through unchanged, so the signature still matches.
+	@storage path /{$S3_BUCKET}/*
+	reverse_proxy @storage seaweedfs:8333
+
+	# Everything else goes to `pnpm dev` (or `pnpm start`) running on this computer.
+	reverse_proxy host.docker.internal:3000
+}

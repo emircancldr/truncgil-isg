@@ -40,18 +40,18 @@ export const GiveKvkkConsentResponse = zod.void()
 /**
  * @summary Reports sent by the current user, newest first
  */
-export const listMyReportsQueryPageablePageMin = 0;
+export const listMyReportsQueryPageDefault = 0;
+export const listMyReportsQueryPageMin = 0;
 
-export const listMyReportsQueryPageableSizeMin = 1;
+export const listMyReportsQuerySizeDefault = 20;
+export const listMyReportsQuerySizeMin = 1;
 
 
 
 export const ListMyReportsQueryParams = zod.object({
-  "pageable": zod.object({
-  "page": zod.int().min(listMyReportsQueryPageablePageMin).optional(),
-  "size": zod.int().min(listMyReportsQueryPageableSizeMin).optional(),
-  "sort": zod.array(zod.string()).optional()
-})
+  "page": zod.int().min(listMyReportsQueryPageMin).default(listMyReportsQueryPageDefault).describe('Zero-based page index (0..N)'),
+  "size": zod.int().min(listMyReportsQuerySizeMin).default(listMyReportsQuerySizeDefault).describe('The size of the page to be returned'),
+  "sort": zod.array(zod.string()).optional().describe('Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.')
 })
 
 export const ListMyReportsResponse = zod.object({

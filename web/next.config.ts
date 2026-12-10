@@ -17,8 +17,24 @@ const nextConfig: NextConfig = {
   // The shared API client is TypeScript source in the workspace.
   transpilePackages: ["@isg/api-client"],
   poweredByHeader: false,
+  // `pnpm dev` behind the local HTTPS proxy (infra/caddy) is reached by the computer's network
+  // address; list it in DEV_ORIGINS (comma separated hostnames, e.g. 192.168.1.20).
+  allowedDevOrigins: (process.env.DEV_ORIGINS ?? "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean),
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        // The browser must always fetch the newest worker; it decides what else is cached.
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
+    ];
   },
   turbopack: {
     rules: {

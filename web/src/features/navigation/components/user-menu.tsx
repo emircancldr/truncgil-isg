@@ -22,6 +22,7 @@ export function initials(fullName: string): string {
 
 async function signOut() {
   await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+  navigator.serviceWorker?.controller?.postMessage("clear-pages");
   // A full load, not a client navigation: it drops every cached query of the signed-out user.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign("/giris");

@@ -19,6 +19,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.Instant;
 import java.util.UUID;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
@@ -77,7 +78,7 @@ class ReportController {
             @RequestParam(required = false) Instant from,
             @RequestParam(required = false) Instant to,
             @RequestParam(required = false) String q,
-            @PageableDefault(size = 50) Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 50) Pageable pageable) {
         ReportFilter filter = new ReportFilter(status, type, siteId, locationId, categoryId,
                 from, to, q, null);
         return PageResponse.from(queries.search(filter, Pages.checked(pageable)));

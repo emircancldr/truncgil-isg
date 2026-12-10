@@ -20,6 +20,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.UUID;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpHeaders;
@@ -63,7 +64,7 @@ class UserAdminController {
             @RequestParam(required = false) UserStatus status,
             @RequestParam(required = false) UUID unitId,
             @RequestParam(required = false) String roleCode,
-            @PageableDefault(size = 50, sort = "fullName") Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 50, sort = "fullName") Pageable pageable) {
         return PageResponse.from(users.search(new UserFilter(q, status, unitId, roleCode),
                 Pages.checked(pageable, "fullName", "employeeNo", "lastLoginAt", "status")));
     }

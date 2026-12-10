@@ -11,6 +11,8 @@ security:
 tags:
 - description: The signed-in user
   name: Me
+- description: "Active sites, categories and equipment for the report form"
+  name: Catalog
 - description: Notification center and live stream
   name: "Me: notifications"
 - description: "Login, token refresh, logout and password change"
@@ -217,11 +219,33 @@ paths:
         required: false
         schema:
           type: string
-      - in: query
-        name: pageable
-        required: true
+      - description: Zero-based page index (0..N)
+        in: query
+        name: page
+        required: false
         schema:
-          $ref: "#/components/schemas/Pageable"
+          type: integer
+          default: 0
+          minimum: 0
+      - description: The size of the page to be returned
+        in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          default: 50
+          minimum: 1
+      - description: "Sorting criteria in the format: property,(asc|desc). Default\
+          \ sort order is ascending. Multiple sort criteria are supported."
+        in: query
+        name: sort
+        required: false
+        schema:
+          type: array
+          default:
+          - "code,ASC"
+          items:
+            type: string
       responses:
         "200":
           content:
@@ -866,11 +890,33 @@ paths:
         required: false
         schema:
           type: string
-      - in: query
-        name: pageable
-        required: true
+      - description: Zero-based page index (0..N)
+        in: query
+        name: page
+        required: false
         schema:
-          $ref: "#/components/schemas/Pageable"
+          type: integer
+          default: 0
+          minimum: 0
+      - description: The size of the page to be returned
+        in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          default: 50
+          minimum: 1
+      - description: "Sorting criteria in the format: property,(asc|desc). Default\
+          \ sort order is ascending. Multiple sort criteria are supported."
+        in: query
+        name: sort
+        required: false
+        schema:
+          type: array
+          default:
+          - "fullName,ASC"
+          items:
+            type: string
       responses:
         "200":
           content:
@@ -1350,6 +1396,58 @@ paths:
       summary: Exchange a refresh token for a new token pair
       tags:
       - Auth
+  /api/v1/catalog/categories:
+    get:
+      operationId: listCatalogCategories
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CatalogCategory"
+          description: OK
+      summary: Active hazard categories
+      tags:
+      - Catalog
+  /api/v1/catalog/equipment:
+    get:
+      operationId: searchCatalogEquipment
+      parameters:
+      - in: query
+        name: q
+        required: false
+        schema:
+          type: string
+          default: ""
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CatalogEquipment"
+          description: OK
+      summary: Up to 20 active pieces of equipment whose code or name contains q
+      tags:
+      - Catalog
+  /api/v1/catalog/sites:
+    get:
+      operationId: listCatalogSites
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CatalogSite"
+          description: OK
+      summary: Active sites with their boundary and map centre
+      tags:
+      - Catalog
   /api/v1/dashboard/summary:
     get:
       operationId: getDashboardSummary
@@ -1708,11 +1806,31 @@ paths:
     get:
       operationId: listMyReports
       parameters:
-      - in: query
-        name: pageable
-        required: true
+      - description: Zero-based page index (0..N)
+        in: query
+        name: page
+        required: false
         schema:
-          $ref: "#/components/schemas/Pageable"
+          type: integer
+          default: 0
+          minimum: 0
+      - description: The size of the page to be returned
+        in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+      - description: "Sorting criteria in the format: property,(asc|desc). Default\
+          \ sort order is ascending. Multiple sort criteria are supported."
+        in: query
+        name: sort
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
       responses:
         "200":
           content:
@@ -1805,11 +1923,31 @@ paths:
         required: false
         schema:
           type: string
-      - in: query
-        name: pageable
-        required: true
+      - description: Zero-based page index (0..N)
+        in: query
+        name: page
+        required: false
         schema:
-          $ref: "#/components/schemas/Pageable"
+          type: integer
+          default: 0
+          minimum: 0
+      - description: The size of the page to be returned
+        in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          default: 50
+          minimum: 1
+      - description: "Sorting criteria in the format: property,(asc|desc). Default\
+          \ sort order is ascending. Multiple sort criteria are supported."
+        in: query
+        name: sort
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
       responses:
         "200":
           content:
@@ -2124,11 +2262,33 @@ paths:
         schema:
           type: boolean
           default: false
-      - in: query
-        name: pageable
-        required: true
+      - description: Zero-based page index (0..N)
+        in: query
+        name: page
+        required: false
         schema:
-          $ref: "#/components/schemas/Pageable"
+          type: integer
+          default: 0
+          minimum: 0
+      - description: The size of the page to be returned
+        in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          default: 50
+          minimum: 1
+      - description: "Sorting criteria in the format: property,(asc|desc). Default\
+          \ sort order is ascending. Multiple sort criteria are supported."
+        in: query
+        name: sort
+        required: false
+        schema:
+          type: array
+          default:
+          - "resolutionDueAt,ASC"
+          items:
+            type: string
       responses:
         "200":
           content:
@@ -2737,6 +2897,48 @@ components:
             format: uuid
           maxItems: 5000
           minItems: 0
+    CatalogCategory:
+      type: object
+      properties:
+        code:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+    CatalogEquipment:
+      type: object
+      properties:
+        code:
+          type: string
+        id:
+          type: string
+          format: uuid
+        locationId:
+          type: string
+          format: uuid
+        locationName:
+          type: string
+        name:
+          type: string
+    CatalogSite:
+      type: object
+      properties:
+        boundary:
+          $ref: "#/components/schemas/MultiPolygonShape"
+        center:
+          $ref: "#/components/schemas/Point"
+        code:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
     CategoryView:
       type: object
       properties:
@@ -3530,21 +3732,6 @@ components:
         totalPages:
           type: integer
           format: int32
-    Pageable:
-      type: object
-      properties:
-        page:
-          type: integer
-          format: int32
-          minimum: 0
-        size:
-          type: integer
-          format: int32
-          minimum: 1
-        sort:
-          type: array
-          items:
-            type: string
     PermissionView:
       type: object
       properties:
@@ -3647,6 +3834,23 @@ components:
           minLength: 0
       required:
       - name
+    ReportClosure:
+      type: object
+      properties:
+        closedAt:
+          type: string
+          format: date-time
+        photos:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttachmentInfo"
+        resolutionNote:
+          type: string
+        resolvedAt:
+          type: string
+          format: date-time
+        woNo:
+          type: string
     ReportDetail:
       type: object
       properties:
@@ -3657,6 +3861,8 @@ components:
         categoryId:
           type: string
           format: uuid
+        closure:
+          $ref: "#/components/schemas/ReportClosure"
         createdAt:
           type: string
           format: date-time

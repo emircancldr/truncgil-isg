@@ -12,9 +12,11 @@ import * as zod from 'zod';
  * q searches the description with Turkish word stems; locationId includes every location below it.
  * @summary All reports for the OHS specialists, newest first
  */
-export const searchReportsQueryPageablePageMin = 0;
+export const searchReportsQueryPageDefault = 0;
+export const searchReportsQueryPageMin = 0;
 
-export const searchReportsQueryPageableSizeMin = 1;
+export const searchReportsQuerySizeDefault = 50;
+export const searchReportsQuerySizeMin = 1;
 
 
 
@@ -27,11 +29,9 @@ export const SearchReportsQueryParams = zod.object({
   "from": zod.iso.datetime({"offset":true}).optional(),
   "to": zod.iso.datetime({"offset":true}).optional(),
   "q": zod.string().optional(),
-  "pageable": zod.object({
-  "page": zod.int().min(searchReportsQueryPageablePageMin).optional(),
-  "size": zod.int().min(searchReportsQueryPageableSizeMin).optional(),
-  "sort": zod.array(zod.string()).optional()
-})
+  "page": zod.int().min(searchReportsQueryPageMin).default(searchReportsQueryPageDefault).describe('Zero-based page index (0..N)'),
+  "size": zod.int().min(searchReportsQuerySizeMin).default(searchReportsQuerySizeDefault).describe('The size of the page to be returned'),
+  "sort": zod.array(zod.string()).optional().describe('Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.')
 })
 
 export const SearchReportsResponse = zod.object({
@@ -105,6 +105,23 @@ export const SubmitReportResponse = zod.object({
   "url": zod.url().optional()
 })).optional(),
   "categoryId": zod.uuid().optional(),
+  "closure": zod.object({
+  "closedAt": zod.iso.datetime({"offset":true}).optional(),
+  "photos": zod.array(zod.object({
+  "createdAt": zod.iso.datetime({"offset":true}).optional(),
+  "durationSec": zod.int().optional(),
+  "id": zod.uuid().optional(),
+  "kind": zod.enum(['PHOTO', 'VIDEO']).optional(),
+  "mimeType": zod.string().optional(),
+  "sha256": zod.string().optional(),
+  "sizeBytes": zod.int().optional(),
+  "thumbnailUrl": zod.url().optional(),
+  "url": zod.url().optional()
+})).optional(),
+  "resolutionNote": zod.string().optional(),
+  "resolvedAt": zod.iso.datetime({"offset":true}).optional(),
+  "woNo": zod.string().optional()
+}).optional(),
   "createdAt": zod.iso.datetime({"offset":true}).optional(),
   "description": zod.string().optional(),
   "equipmentId": zod.uuid().optional(),
@@ -146,6 +163,23 @@ export const GetReportResponse = zod.object({
   "url": zod.url().optional()
 })).optional(),
   "categoryId": zod.uuid().optional(),
+  "closure": zod.object({
+  "closedAt": zod.iso.datetime({"offset":true}).optional(),
+  "photos": zod.array(zod.object({
+  "createdAt": zod.iso.datetime({"offset":true}).optional(),
+  "durationSec": zod.int().optional(),
+  "id": zod.uuid().optional(),
+  "kind": zod.enum(['PHOTO', 'VIDEO']).optional(),
+  "mimeType": zod.string().optional(),
+  "sha256": zod.string().optional(),
+  "sizeBytes": zod.int().optional(),
+  "thumbnailUrl": zod.url().optional(),
+  "url": zod.url().optional()
+})).optional(),
+  "resolutionNote": zod.string().optional(),
+  "resolvedAt": zod.iso.datetime({"offset":true}).optional(),
+  "woNo": zod.string().optional()
+}).optional(),
   "createdAt": zod.iso.datetime({"offset":true}).optional(),
   "description": zod.string().optional(),
   "equipmentId": zod.uuid().optional(),
@@ -215,6 +249,23 @@ export const ConvertReportResponse = zod.object({
   "url": zod.url().optional()
 })).optional(),
   "categoryId": zod.uuid().optional(),
+  "closure": zod.object({
+  "closedAt": zod.iso.datetime({"offset":true}).optional(),
+  "photos": zod.array(zod.object({
+  "createdAt": zod.iso.datetime({"offset":true}).optional(),
+  "durationSec": zod.int().optional(),
+  "id": zod.uuid().optional(),
+  "kind": zod.enum(['PHOTO', 'VIDEO']).optional(),
+  "mimeType": zod.string().optional(),
+  "sha256": zod.string().optional(),
+  "sizeBytes": zod.int().optional(),
+  "thumbnailUrl": zod.url().optional(),
+  "url": zod.url().optional()
+})).optional(),
+  "resolutionNote": zod.string().optional(),
+  "resolvedAt": zod.iso.datetime({"offset":true}).optional(),
+  "woNo": zod.string().optional()
+}).optional(),
   "createdAt": zod.iso.datetime({"offset":true}).optional(),
   "description": zod.string().optional(),
   "equipmentId": zod.uuid().optional(),
@@ -271,6 +322,23 @@ export const LinkReportResponse = zod.object({
   "url": zod.url().optional()
 })).optional(),
   "categoryId": zod.uuid().optional(),
+  "closure": zod.object({
+  "closedAt": zod.iso.datetime({"offset":true}).optional(),
+  "photos": zod.array(zod.object({
+  "createdAt": zod.iso.datetime({"offset":true}).optional(),
+  "durationSec": zod.int().optional(),
+  "id": zod.uuid().optional(),
+  "kind": zod.enum(['PHOTO', 'VIDEO']).optional(),
+  "mimeType": zod.string().optional(),
+  "sha256": zod.string().optional(),
+  "sizeBytes": zod.int().optional(),
+  "thumbnailUrl": zod.url().optional(),
+  "url": zod.url().optional()
+})).optional(),
+  "resolutionNote": zod.string().optional(),
+  "resolvedAt": zod.iso.datetime({"offset":true}).optional(),
+  "woNo": zod.string().optional()
+}).optional(),
   "createdAt": zod.iso.datetime({"offset":true}).optional(),
   "description": zod.string().optional(),
   "equipmentId": zod.uuid().optional(),
@@ -332,6 +400,23 @@ export const RejectReportResponse = zod.object({
   "url": zod.url().optional()
 })).optional(),
   "categoryId": zod.uuid().optional(),
+  "closure": zod.object({
+  "closedAt": zod.iso.datetime({"offset":true}).optional(),
+  "photos": zod.array(zod.object({
+  "createdAt": zod.iso.datetime({"offset":true}).optional(),
+  "durationSec": zod.int().optional(),
+  "id": zod.uuid().optional(),
+  "kind": zod.enum(['PHOTO', 'VIDEO']).optional(),
+  "mimeType": zod.string().optional(),
+  "sha256": zod.string().optional(),
+  "sizeBytes": zod.int().optional(),
+  "thumbnailUrl": zod.url().optional(),
+  "url": zod.url().optional()
+})).optional(),
+  "resolutionNote": zod.string().optional(),
+  "resolvedAt": zod.iso.datetime({"offset":true}).optional(),
+  "woNo": zod.string().optional()
+}).optional(),
   "createdAt": zod.iso.datetime({"offset":true}).optional(),
   "description": zod.string().optional(),
   "equipmentId": zod.uuid().optional(),
@@ -384,6 +469,23 @@ export const ReviewReportResponse = zod.object({
   "url": zod.url().optional()
 })).optional(),
   "categoryId": zod.uuid().optional(),
+  "closure": zod.object({
+  "closedAt": zod.iso.datetime({"offset":true}).optional(),
+  "photos": zod.array(zod.object({
+  "createdAt": zod.iso.datetime({"offset":true}).optional(),
+  "durationSec": zod.int().optional(),
+  "id": zod.uuid().optional(),
+  "kind": zod.enum(['PHOTO', 'VIDEO']).optional(),
+  "mimeType": zod.string().optional(),
+  "sha256": zod.string().optional(),
+  "sizeBytes": zod.int().optional(),
+  "thumbnailUrl": zod.url().optional(),
+  "url": zod.url().optional()
+})).optional(),
+  "resolutionNote": zod.string().optional(),
+  "resolvedAt": zod.iso.datetime({"offset":true}).optional(),
+  "woNo": zod.string().optional()
+}).optional(),
   "createdAt": zod.iso.datetime({"offset":true}).optional(),
   "description": zod.string().optional(),
   "equipmentId": zod.uuid().optional(),

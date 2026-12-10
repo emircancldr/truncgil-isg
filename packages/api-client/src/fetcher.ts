@@ -65,11 +65,11 @@ async function readBody(response: Response): Promise<unknown> {
 
 /** Orval mutator: returns `{ data, status, headers }` as the generated fetch client expects. */
 export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(resolveUrl(url), {
-    ...init,
-    credentials: "same-origin",
-    headers: { Accept: "application/json, application/problem+json", ...init.headers },
-  });
+  const headers = new Headers(init.headers);
+  if (!headers.has("Accept")) {
+    headers.set("Accept", "application/json, application/problem+json");
+  }
+  const response = await fetch(resolveUrl(url), { ...init, credentials: "same-origin", headers });
   const data = await readBody(response);
   if (!response.ok) {
     const problem = (typeof data === "object" && data !== null ? data : {}) as Problem;

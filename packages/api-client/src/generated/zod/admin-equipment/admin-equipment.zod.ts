@@ -11,20 +11,20 @@ import * as zod from 'zod';
 /**
  * @summary Search equipment by code or name, optionally within a location
  */
-export const searchEquipmentQueryPageablePageMin = 0;
+export const searchEquipmentQueryPageDefault = 0;
+export const searchEquipmentQueryPageMin = 0;
 
-export const searchEquipmentQueryPageableSizeMin = 1;
+export const searchEquipmentQuerySizeDefault = 50;
+export const searchEquipmentQuerySizeMin = 1;
 
-
+export const searchEquipmentQuerySortDefault = [`code,ASC`];
 
 export const SearchEquipmentQueryParams = zod.object({
   "locationId": zod.uuid().optional(),
   "q": zod.string().optional(),
-  "pageable": zod.object({
-  "page": zod.int().min(searchEquipmentQueryPageablePageMin).optional(),
-  "size": zod.int().min(searchEquipmentQueryPageableSizeMin).optional(),
-  "sort": zod.array(zod.string()).optional()
-})
+  "page": zod.int().min(searchEquipmentQueryPageMin).default(searchEquipmentQueryPageDefault).describe('Zero-based page index (0..N)'),
+  "size": zod.int().min(searchEquipmentQuerySizeMin).default(searchEquipmentQuerySizeDefault).describe('The size of the page to be returned'),
+  "sort": zod.array(zod.string()).default(searchEquipmentQuerySortDefault).describe('Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.')
 })
 
 export const SearchEquipmentResponse = zod.object({

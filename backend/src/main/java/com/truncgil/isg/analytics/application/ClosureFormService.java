@@ -9,6 +9,7 @@ import com.truncgil.isg.media.Attachments;
 import com.truncgil.isg.shared.domain.NotFoundException;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -61,6 +62,22 @@ public class ClosureFormService {
 
     /** @param woNo used for the file name */
     public record PrintedForm(String woNo, byte[] pdf) {
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof PrintedForm(String otherWoNo, byte[] otherPdf)
+                    && Objects.equals(woNo, otherWoNo) && Arrays.equals(pdf, otherPdf);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * Objects.hashCode(woNo) + Arrays.hashCode(pdf);
+        }
+
+        @Override
+        public String toString() {
+            return "PrintedForm[woNo=" + woNo + ", pdf=" + pdf.length + " bytes]";
+        }
     }
 
     private List<Photo> photos(List<PhotoRef> photos, boolean evidence) {

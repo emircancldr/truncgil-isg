@@ -10,3 +10,4 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - next-intl@4.17.2
   - use-intl@4.16.2
+  - maplibre-gl@6.22.0

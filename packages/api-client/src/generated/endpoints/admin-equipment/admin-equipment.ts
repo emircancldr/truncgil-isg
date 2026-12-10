@@ -87,26 +87,16 @@ export type searchEquipmentResponseSuccess = (searchEquipmentResponse200) & {
 
 export type searchEquipmentResponse = (searchEquipmentResponseSuccess)
 
-export const getSearchEquipmentUrl = (params: SearchEquipmentParams,) => {
+export const getSearchEquipmentUrl = (params?: SearchEquipmentParams,) => {
   const normalizedParams = new URLSearchParams();
-  const formObjectParameters = new Map<string, string>([["pageable","flatten"]]);
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    if (typeof value === 'object' && value !== null && !Array.isArray(value) && !(value instanceof Date) && formObjectParameters.has(key)) {
-      const commaParts: string[] = [];
-      Object.entries(value).forEach(([subKey, subValue]) => {
-        const items = (Array.isArray(subValue) ? subValue : [subValue])
-          .filter((v) => v !== undefined)
-          .map((v: unknown) => v === null ? 'null' : v instanceof Date ? v.toISOString() : typeof v === 'object' ? JSON.stringify(v) : String(v));
-        if (formObjectParameters.get(key) === 'flatten') {
-          items.forEach((item) => normalizedParams.append(subKey, item));
-        } else if (items.length > 0) {
-          commaParts.push(subKey, ...items);
-        }
+    const explodeParameters = ["sort"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
       });
-      if (commaParts.length > 0) {
-        normalizedParams.append(key, commaParts.join(','));
-      }
       return;
     }
 
@@ -123,7 +113,7 @@ export const getSearchEquipmentUrl = (params: SearchEquipmentParams,) => {
 /**
  * @summary Search equipment by code or name, optionally within a location
  */
-export const searchEquipment = async (params: SearchEquipmentParams, options?: Parameters<typeof apiFetch>[1]): Promise<searchEquipmentResponse> => {
+export const searchEquipment = async (params?: SearchEquipmentParams, options?: Parameters<typeof apiFetch>[1]): Promise<searchEquipmentResponse> => {
 
   return apiFetch<searchEquipmentResponse>(getSearchEquipmentUrl(params),
   {
@@ -145,7 +135,7 @@ export const getSearchEquipmentQueryKey = (params?: SearchEquipmentParams,) => {
     }
 
 
-export const getSearchEquipmentQueryOptions = <TData = Awaited<ReturnType<typeof searchEquipment>>, TError = ErrorType<unknown>>(params: SearchEquipmentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchEquipment>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getSearchEquipmentQueryOptions = <TData = Awaited<ReturnType<typeof searchEquipment>>, TError = ErrorType<unknown>>(params?: SearchEquipmentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchEquipment>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -169,7 +159,7 @@ export type SearchEquipmentQueryError = ErrorType<unknown>
 
 /** @summary Search equipment by code or name, optionally within a location */
 export function useSearchEquipment<TData = Awaited<ReturnType<typeof searchEquipment>>, TError = ErrorType<unknown>>(
- params: SearchEquipmentParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchEquipment>>, TError, TData>> & Pick<
+ params: undefined |  SearchEquipmentParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchEquipment>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchEquipment>>,
           TError,
@@ -180,7 +170,7 @@ export function useSearchEquipment<TData = Awaited<ReturnType<typeof searchEquip
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Search equipment by code or name, optionally within a location */
 export function useSearchEquipment<TData = Awaited<ReturnType<typeof searchEquipment>>, TError = ErrorType<unknown>>(
- params: SearchEquipmentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchEquipment>>, TError, TData>> & Pick<
+ params?: SearchEquipmentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchEquipment>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchEquipment>>,
           TError,
@@ -191,12 +181,12 @@ export function useSearchEquipment<TData = Awaited<ReturnType<typeof searchEquip
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Search equipment by code or name, optionally within a location */
 export function useSearchEquipment<TData = Awaited<ReturnType<typeof searchEquipment>>, TError = ErrorType<unknown>>(
- params: SearchEquipmentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchEquipment>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: SearchEquipmentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchEquipment>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Search equipment by code or name, optionally within a location */
 export function useSearchEquipment<TData = Awaited<ReturnType<typeof searchEquipment>>, TError = ErrorType<unknown>>(
- params: SearchEquipmentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchEquipment>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: SearchEquipmentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchEquipment>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 

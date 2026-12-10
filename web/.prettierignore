@@ -4,3 +4,4 @@ next-env.d.ts
 src/components/liquid-glass
 src/components/ui
 pnpm-lock.yaml
+public/maplibre

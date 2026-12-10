@@ -33,6 +33,14 @@ pnpm dev                        # http://localhost:3000
 | `src/components/liquid-glass`     | Liquid Glass UI kit (MIT), vendored: do not edit, re-add with shadcn                   |
 | `messages/tr.json`                | Turkish texts                                                                          |
 
+## Offline reports
+
+Every report is written to IndexedDB first (`features/report/queue`) and then sent with its own
+`Idempotency-Key`; without a connection it stays there and goes out when the app opens, the
+browser comes back online or the tab becomes visible. Uploaded files keep their attachment id, so
+they are not uploaded twice. The service worker keeps the report form and the list for offline
+use; sign-out clears those pages.
+
 ## Session (BFF)
 
 The browser never sees a token. `/api/auth/login` signs in at the API and stores the access and

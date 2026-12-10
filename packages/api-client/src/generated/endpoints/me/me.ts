@@ -264,26 +264,16 @@ export type listMyReportsResponseSuccess = (listMyReportsResponse200) & {
 
 export type listMyReportsResponse = (listMyReportsResponseSuccess)
 
-export const getListMyReportsUrl = (params: ListMyReportsParams,) => {
+export const getListMyReportsUrl = (params?: ListMyReportsParams,) => {
   const normalizedParams = new URLSearchParams();
-  const formObjectParameters = new Map<string, string>([["pageable","flatten"]]);
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    if (typeof value === 'object' && value !== null && !Array.isArray(value) && !(value instanceof Date) && formObjectParameters.has(key)) {
-      const commaParts: string[] = [];
-      Object.entries(value).forEach(([subKey, subValue]) => {
-        const items = (Array.isArray(subValue) ? subValue : [subValue])
-          .filter((v) => v !== undefined)
-          .map((v: unknown) => v === null ? 'null' : v instanceof Date ? v.toISOString() : typeof v === 'object' ? JSON.stringify(v) : String(v));
-        if (formObjectParameters.get(key) === 'flatten') {
-          items.forEach((item) => normalizedParams.append(subKey, item));
-        } else if (items.length > 0) {
-          commaParts.push(subKey, ...items);
-        }
+    const explodeParameters = ["sort"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
       });
-      if (commaParts.length > 0) {
-        normalizedParams.append(key, commaParts.join(','));
-      }
       return;
     }
 
@@ -300,7 +290,7 @@ export const getListMyReportsUrl = (params: ListMyReportsParams,) => {
 /**
  * @summary Reports sent by the current user, newest first
  */
-export const listMyReports = async (params: ListMyReportsParams, options?: Parameters<typeof apiFetch>[1]): Promise<listMyReportsResponse> => {
+export const listMyReports = async (params?: ListMyReportsParams, options?: Parameters<typeof apiFetch>[1]): Promise<listMyReportsResponse> => {
 
   return apiFetch<listMyReportsResponse>(getListMyReportsUrl(params),
   {
@@ -322,7 +312,7 @@ export const getListMyReportsQueryKey = (params?: ListMyReportsParams,) => {
     }
 
 
-export const getListMyReportsQueryOptions = <TData = Awaited<ReturnType<typeof listMyReports>>, TError = ErrorType<unknown>>(params: ListMyReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyReports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getListMyReportsQueryOptions = <TData = Awaited<ReturnType<typeof listMyReports>>, TError = ErrorType<unknown>>(params?: ListMyReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyReports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -346,7 +336,7 @@ export type ListMyReportsQueryError = ErrorType<unknown>
 
 /** @summary Reports sent by the current user, newest first */
 export function useListMyReports<TData = Awaited<ReturnType<typeof listMyReports>>, TError = ErrorType<unknown>>(
- params: ListMyReportsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyReports>>, TError, TData>> & Pick<
+ params: undefined |  ListMyReportsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyReports>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listMyReports>>,
           TError,
@@ -357,7 +347,7 @@ export function useListMyReports<TData = Awaited<ReturnType<typeof listMyReports
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Reports sent by the current user, newest first */
 export function useListMyReports<TData = Awaited<ReturnType<typeof listMyReports>>, TError = ErrorType<unknown>>(
- params: ListMyReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyReports>>, TError, TData>> & Pick<
+ params?: ListMyReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyReports>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listMyReports>>,
           TError,
@@ -368,12 +358,12 @@ export function useListMyReports<TData = Awaited<ReturnType<typeof listMyReports
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Reports sent by the current user, newest first */
 export function useListMyReports<TData = Awaited<ReturnType<typeof listMyReports>>, TError = ErrorType<unknown>>(
- params: ListMyReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyReports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: ListMyReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyReports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Reports sent by the current user, newest first */
 export function useListMyReports<TData = Awaited<ReturnType<typeof listMyReports>>, TError = ErrorType<unknown>>(
- params: ListMyReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyReports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: ListMyReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyReports>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 

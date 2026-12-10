@@ -5,7 +5,6 @@
  * Hazard reporting, work order and tracking platform
  * OpenAPI spec version: v1
  */
-import type { Pageable } from './pageable';
 import type { SearchReportsStatus } from './searchReportsStatus';
 import type { SearchReportsType } from './searchReportsType';
 
@@ -18,5 +17,16 @@ export type SearchReportsParams = {
   from?: string;
   to?: string;
   q?: string;
-  pageable: Pageable;
+  /**
+   * Zero-based page index (0..N)
+   * @minimum 0
+   */
+  page?: number;
+  /**
+   * The size of the page to be returned
+   * @minimum 1
+   */
+  size?: number;
+  /** Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+  sort?: string[];
 };

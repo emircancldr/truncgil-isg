@@ -28,15 +28,28 @@ public final class ReportViews {
             String description, UUID siteId, UUID locationId, UUID equipmentId,
             UUID categoryId, GeoJson.Point position, String locationNote, UUID reporterId,
             ReportSource source, Instant createdAt, Instant reviewedAt, String rejectionReason,
-            List<AttachmentInfo> attachments, Integer version) {
+            List<AttachmentInfo> attachments, ReportClosure closure, Integer version) {
 
         static ReportDetail of(HazardReport r, List<AttachmentInfo> attachments) {
+            return of(r, attachments, null);
+        }
+
+        static ReportDetail of(HazardReport r, List<AttachmentInfo> attachments,
+                ReportClosure closure) {
             return new ReportDetail(r.getId(), r.getReportNo(), r.getType(), r.getStatus(),
                     r.getDescription(), r.getSiteId(), r.getLocationId(), r.getEquipmentId(),
                     r.getCategoryId(), GeoJson.Point.of(r.getPosition()), r.getLocationNote(),
                     r.getReporterId(), r.getSource(), r.getCreatedAt(), r.getReviewedAt(),
-                    r.getRejectionReason(), attachments, r.getVersion());
+                    r.getRejectionReason(), attachments, closure, r.getVersion());
         }
+    }
+
+    /**
+     * How a closed report was resolved: the work order, the repair note and the photos taken
+     * after the repair. Null until the report is closed.
+     */
+    public record ReportClosure(String woNo, Instant resolvedAt, Instant closedAt,
+            String resolutionNote, List<AttachmentInfo> photos) {
     }
 
     /** @param replayed true when the Idempotency-Key was seen before and nothing new was saved */

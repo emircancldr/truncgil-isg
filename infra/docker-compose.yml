@@ -3,6 +3,8 @@
 #   docker compose --env-file .env -f infra/docker-compose.yml up -d
 # Prometheus and Grafana (scraping the API on the host) start with the monitoring profile:
 #   docker compose --env-file .env -f infra/docker-compose.yml --profile monitoring up -d
+# HTTPS for trying the web app on a phone (see infra/caddy/Caddyfile.local):
+#   docker compose --env-file .env -f infra/docker-compose.yml --profile https up -d
 name: truncgil-isg
 
 services:
@@ -74,8 +76,7 @@ services:
     ports:
       - "127.0.0.1:9090:9090"
     volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./prometheus:/etc/prometheus:ro
       - prometheus-data:/prometheus
 
   grafana:
@@ -97,7 +98,25 @@ services:
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
 
+  caddy:
+    image: caddy:2.11.9-alpine
+    profiles: [https]
+    restart: unless-stopped
+    environment:
+      LAN_HOST: ${LAN_HOST:-localhost}
+      S3_BUCKET: ${S3_BUCKET:-isg-media}
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile.local", "--adapter", "caddyfile"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8443:8443"
+    volumes:
+      # Folders, not single files: Docker Desktop cannot mount single files from external disks.
+      - ./caddy:/etc/caddy:ro
+      - caddy-data:/data
+
 volumes:
+  caddy-data:
   postgres-data:
   seaweedfs-data:
   prometheus-data:
