@@ -31,7 +31,8 @@ class AuditLogController {
     }
 
     @GetMapping
-    @Operation(summary = "Search the audit log by actor, action, record and time")
+    @Operation(operationId = "searchAuditLogs",
+            summary = "Search the audit log by actor, action, record and time")
     CursorPage<AuditLogView> search(@RequestParam(required = false) UUID actorId,
             @RequestParam(required = false) String action,
             @RequestParam(required = false) String entityType,

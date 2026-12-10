@@ -32,7 +32,7 @@ class AuthController {
 
     @PostMapping("/login")
     @SecurityRequirements
-    @Operation(summary = "Sign in with employee number or e-mail",
+    @Operation(operationId = "login", summary = "Sign in with employee number or e-mail",
             description = "5 wrong passwords lock the account for 15 minutes; at most 10 "
                     + "requests per minute from one address.")
     TokenResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
@@ -42,7 +42,8 @@ class AuthController {
 
     @PostMapping("/refresh")
     @SecurityRequirements
-    @Operation(summary = "Exchange a refresh token for a new token pair",
+    @Operation(operationId = "refreshTokens",
+            summary = "Exchange a refresh token for a new token pair",
             description = "Each refresh token works once. Presenting a used token ends the "
                     + "whole session.")
     TokenResponse refresh(@Valid @RequestBody RefreshTokenRequest request) {
@@ -52,13 +53,13 @@ class AuthController {
     @PostMapping("/logout")
     @SecurityRequirements
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "End the session the refresh token belongs to")
+    @Operation(operationId = "logout", summary = "End the session the refresh token belongs to")
     void logout(@Valid @RequestBody RefreshTokenRequest request) {
         sessionService.logout(request.refreshToken());
     }
 
     @PostMapping("/password")
-    @Operation(summary = "Change the password",
+    @Operation(operationId = "changePassword", summary = "Change the password",
             description = "Ends every session of the user and returns a new token pair.")
     TokenResponse changePassword(@AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody ChangePasswordRequest request) {

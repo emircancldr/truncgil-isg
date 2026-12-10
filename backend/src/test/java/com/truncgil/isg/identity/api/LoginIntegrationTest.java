@@ -3,6 +3,7 @@ package com.truncgil.isg.identity.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItems;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -51,6 +52,27 @@ class LoginIntegrationTest extends AuthApiTestSupport {
                 .andExpect(jsonPath("$.employeeNo").value(user.getEmployeeNo()))
                 .andExpect(jsonPath("$.roles").value(hasItems("EMPLOYEE")))
                 .andExpect(jsonPath("$.permissions").value(hasItems("report.create")));
+    }
+
+    @Test
+    void privacyNoticeIsAcceptedOnceAndTheFirstTimeIsKept() throws Exception {
+        AppUser user = createUser("EMPLOYEE");
+        String token = read(loginOk(user), "$.accessToken");
+        me(token).andExpect(jsonPath("$.kvkkConsentRequired").value(true));
+
+        mvc.perform(post("/api/v1/me/kvkk-consent")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isNoContent());
+        Instant first = users.findById(user.getId()).orElseThrow().getKvkkConsentAt();
+        mvc.perform(post("/api/v1/me/kvkk-consent")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isNoContent());
+
+        me(token).andExpect(jsonPath("$.kvkkConsentRequired").value(false));
+        assertThat(first).isNotNull();
+        assertThat(users.findById(user.getId()).orElseThrow().getKvkkConsentAt())
+                .isEqualTo(first);
+        mvc.perform(post("/api/v1/me/kvkk-consent")).andExpect(status().isUnauthorized());
     }
 
     @Test

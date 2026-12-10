@@ -29,8 +29,9 @@ import org.springframework.web.multipart.MultipartFile;
 @Tag(name = "Admin: users")
 class UserImportController {
 
-    private static final MediaType XLSX = MediaType.parseMediaType(
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    private static final String XLSX_VALUE =
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    private static final MediaType XLSX = MediaType.parseMediaType(XLSX_VALUE);
     private static final MediaType CSV = new MediaType("text", "csv", StandardCharsets.UTF_8);
 
     private final UserImportService imports;
@@ -40,7 +41,8 @@ class UserImportController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Import employees", description = "Columns: Sicil No and Ad Soyad "
+    @Operation(operationId = "importEmployees",
+            summary = "Import employees", description = "Columns: Sicil No and Ad Soyad "
             + "(required), E-posta, Telefon, Unvan, Birim Kodu, Birim Rolü. New users get "
             + "initialPassword and must change it at first login.")
     ImportResult importEmployees(@RequestPart("file") MultipartFile file,
@@ -51,19 +53,22 @@ class UserImportController {
         return imports.importEmployees(file.getBytes(), fileName, initialPassword);
     }
 
-    @GetMapping("/template.xlsx")
-    @Operation(summary = "Empty import file with the expected columns and an example row")
+    @GetMapping(value = "/template.xlsx", produces = XLSX_VALUE)
+    @Operation(operationId = "getImportTemplate",
+            summary = "Empty import file with the expected columns and an example row")
     ResponseEntity<byte[]> template() {
         return download(imports.template(), XLSX, "personel-sablonu.xlsx");
     }
 
     @GetMapping("/{jobId}")
+    @Operation(operationId = "getImportJob")
     ImportJobView job(@PathVariable UUID jobId) {
         return imports.job(jobId);
     }
 
-    @GetMapping("/{jobId}/errors.csv")
-    @Operation(summary = "Rows that were skipped and why; 404 when every row was imported")
+    @GetMapping(value = "/{jobId}/errors.csv", produces = "text/csv")
+    @Operation(operationId = "getImportErrors",
+            summary = "Rows that were skipped and why; 404 when every row was imported")
     ResponseEntity<byte[]> errorReport(@PathVariable UUID jobId) {
         return imports.errorReport(jobId)
                 .map(csv -> download(csv.getBytes(StandardCharsets.UTF_8), CSV,

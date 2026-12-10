@@ -73,8 +73,11 @@ public class AppUser extends BaseEntity {
         this.mustChangePassword = true;
     }
 
+    /** Records when the privacy notice was accepted; the first acceptance is kept. */
     public void giveKvkkConsent(Instant at) {
-        this.kvkkConsentAt = at;
+        if (this.kvkkConsentAt == null) {
+            this.kvkkConsentAt = at;
+        }
     }
 
     /** True while a temporary lock from failed logins is in effect. */

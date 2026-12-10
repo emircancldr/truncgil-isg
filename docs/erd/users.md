@@ -73,6 +73,9 @@ erDiagram
 - Kullanıcılar silinmez; `status = 'INACTIVE'` ile pasife alınır.
 - `locked_until`: beş hatalı girişten sonra 15 dakika ileriye ayarlanır; süre dolunca hesap kendiliğinden
   açılır. `status = 'LOCKED'` ise yöneticinin kalıcı kilididir.
+- `kvkk_consent_at`: ilk girişte gösterilen aydınlatma metninin onay zamanı (Uygulama Planı 13.4).
+  `GET /me` boşken `kvkkConsentRequired: true` döner; `POST /me/kvkk-consent` onayı kaydeder,
+  tekrarı ilk zamanı değiştirmez.
 
 ## Roller ve izinler
 

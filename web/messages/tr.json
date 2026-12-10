@@ -1,0 +1,143 @@
+{
+  "app": {
+    "name": "Trunçgil İSG",
+    "tagline": "İş Sağlığı ve Güvenliği",
+    "description": "Sahadaki tehlikeleri bildirin, iş emirlerini terminine kadar izleyin."
+  },
+  "auth": {
+    "login": {
+      "title": "Hoş geldiniz",
+      "subtitle": "Sicil numaranız veya e-posta adresinizle giriş yapın.",
+      "login": "Sicil no veya e-posta",
+      "loginPlaceholder": "Örn. 10234",
+      "password": "Şifre",
+      "showPassword": "Şifreyi göster",
+      "hidePassword": "Şifreyi gizle",
+      "submit": "Giriş yap",
+      "submitting": "Giriş yapılıyor…",
+      "help": "Şifrenizi unuttuysanız sistem yöneticinize başvurun.",
+      "highlights": {
+        "report": "Tehlikeyi fotoğrafla, konumla ve QR ile saniyeler içinde bildir.",
+        "track": "Her iş emrini termin ve sorumlusuyla izle; gecikmeler otomatik yükselir.",
+        "measure": "Dashboard ve haritada açık işleri, gecikmeleri ve yoğun alanları gör."
+      }
+    },
+    "password": {
+      "title": "Yeni şifre belirleyin",
+      "subtitle": "Güvenliğiniz için ilk girişte size verilen şifreyi değiştirmeniz gerekiyor.",
+      "voluntarySubtitle": "Yeni şifre belirlediğinizde diğer cihazlardaki oturumlarınız kapanır.",
+      "current": "Mevcut şifre",
+      "new": "Yeni şifre",
+      "repeat": "Yeni şifre (tekrar)",
+      "rules": "En az 10 karakter; harf, rakam ve sembol karıştırmanız önerilir.",
+      "mismatch": "Yeni şifreler birbirini tutmuyor.",
+      "tooShort": "Yeni şifre en az 10 karakter olmalı.",
+      "submit": "Şifreyi değiştir",
+      "submitting": "Kaydediliyor…",
+      "strength": {
+        "label": "Şifre gücü",
+        "weak": "Zayıf",
+        "fair": "Orta",
+        "good": "İyi",
+        "strong": "Güçlü"
+      },
+      "back": "Ana sayfaya dön"
+    },
+    "kvkk": {
+      "title": "Kişisel verilerin korunması",
+      "subtitle": "Devam etmeden önce aydınlatma metnini okuyup onaylayın.",
+      "accept": "Okudum, anladım",
+      "accepting": "Kaydediliyor…",
+      "scrollHint": "Onaylamak için metni sonuna kadar okuyun."
+    },
+    "signOut": "Çıkış yap",
+    "errors": {
+      "INVALID_CREDENTIALS": "Sicil no, e-posta veya şifre hatalı.",
+      "ACCOUNT_LOCKED": "Çok sayıda hatalı deneme yapıldı. Hesabınız 15 dakika kilitlendi.",
+      "ACCOUNT_DISABLED": "Hesabınız pasif. Sistem yöneticinize başvurun.",
+      "RATE_LIMITED": "Çok fazla deneme yapıldı. Lütfen bir dakika sonra tekrar deneyin.",
+      "INVALID_CURRENT_PASSWORD": "Mevcut şifreniz hatalı.",
+      "PASSWORD_UNCHANGED": "Yeni şifre eskisiyle aynı olamaz.",
+      "CROSS_SITE_REQUEST": "İstek reddedildi. Sayfayı yenileyip tekrar deneyin.",
+      "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.",
+      "generic": "Bir sorun oluştu. Lütfen tekrar deneyin."
+    }
+  },
+  "nav": {
+    "label": "Ana menü",
+    "open": "Menüyü aç",
+    "close": "Menüyü kapat",
+    "sections": {
+      "general": "Genel",
+      "ohs": "İSG",
+      "unit": "Birim",
+      "analytics": "Analiz",
+      "admin": "Yönetim"
+    },
+    "items": {
+      "home": "Ana sayfa",
+      "newReport": "Yeni bildirim",
+      "myReports": "Bildirimlerim",
+      "inbox": "Bildirim merkezi",
+      "review": "Değerlendirme",
+      "verify": "Doğrulama",
+      "unitWork": "Birim işleri",
+      "myTasks": "Görevlerim",
+      "dashboard": "Dashboard",
+      "map": "Harita",
+      "users": "Kullanıcılar",
+      "roles": "Roller ve izinler",
+      "organization": "Birim ve kategoriler",
+      "site": "Tesis haritası",
+      "qrLabels": "QR etiketleri",
+      "settings": "Sistem ayarları",
+      "audit": "Denetim kaydı"
+    }
+  },
+  "user": {
+    "menu": "Kullanıcı menüsü",
+    "changePassword": "Şifre değiştir",
+    "theme": "Tema",
+    "light": "Açık",
+    "dark": "Koyu",
+    "system": "Sistem",
+    "unread": "{count, plural, =0 {Okunmamış bildirim yok} other {# okunmamış bildirim}}"
+  },
+  "roles": {
+    "EMPLOYEE": "Çalışan",
+    "UNIT_STAFF": "Birim personeli",
+    "UNIT_MANAGER": "Birim sorumlusu",
+    "OHS_SPECIALIST": "İSG uzmanı",
+    "EXECUTIVE": "Üst yönetim",
+    "SYSTEM_ADMIN": "Sistem yöneticisi"
+  },
+  "home": {
+    "greeting": {
+      "morning": "Günaydın",
+      "afternoon": "İyi günler",
+      "evening": "İyi akşamlar"
+    },
+    "intro": "Bugün neyle başlamak istersiniz?",
+    "shortcuts": "Kısayollar",
+    "units": "Birimleriniz",
+    "noUnits": "Herhangi bir birime üye değilsiniz.",
+    "reportCta": "Tehlike bildir",
+    "reportCtaHint": "Fotoğraf, konum ve kısa bir açıklama yeterli.",
+    "plannedDay": "{day}. günde geliyor"
+  },
+  "placeholder": {
+    "title": "Bu ekran hazırlanıyor",
+    "body": "Bu ekran {day}. günde tamamlanacak. Menü ve yetki kontrolü şimdiden çalışıyor.",
+    "back": "Ana sayfaya dön"
+  },
+  "forbidden": {
+    "title": "Bu ekrana erişiminiz yok",
+    "body": "Rolünüz bu ekranı açmaya yetmiyor. Erişim gerekiyorsa sistem yöneticinize başvurun.",
+    "back": "Ana sayfaya dön"
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "body": "Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir.",
+    "back": "Ana sayfaya dön"
+  }
+}

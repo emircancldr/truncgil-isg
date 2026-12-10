@@ -29,7 +29,7 @@ class JwksController {
 
     @GetMapping(value = "/.well-known/jwks.json", produces = MediaType.APPLICATION_JSON_VALUE)
     @SecurityRequirements
-    @Operation(summary = "Public keys that verify access tokens")
+    @Operation(operationId = "getJwks", summary = "Public keys that verify access tokens")
     ResponseEntity<Map<String, Object>> jwks() {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic())

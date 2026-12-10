@@ -3,8 +3,8 @@ package com.truncgil.isg.report.api;
 import com.truncgil.isg.report.application.TriageCommands.Convert;
 import com.truncgil.isg.report.application.TriageCommands.Link;
 import com.truncgil.isg.report.application.TriageCommands.Reject;
-import com.truncgil.isg.report.application.TriageService;
 import com.truncgil.isg.report.application.TriageService.TriageResult;
+import com.truncgil.isg.report.application.TriageService;
 import com.truncgil.isg.shared.api.ETags;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -39,14 +39,15 @@ class TriageController {
     }
 
     @PostMapping("/review")
-    @Operation(summary = "Open a new report for review")
+    @Operation(operationId = "reviewReport", summary = "Open a new report for review")
     ResponseEntity<TriageResult> review(@PathVariable UUID id,
             @RequestHeader(value = IF_MATCH, required = false) String ifMatch) {
         return ok(triage.review(id, ETags.version(ifMatch)));
     }
 
     @PostMapping("/reject")
-    @Operation(summary = "Reject a report under review with a reason for the reporter")
+    @Operation(operationId = "rejectReport",
+            summary = "Reject a report under review with a reason for the reporter")
     ResponseEntity<TriageResult> reject(@PathVariable UUID id,
             @RequestHeader(value = IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody Reject command) {
@@ -54,7 +55,8 @@ class TriageController {
     }
 
     @PostMapping("/link")
-    @Operation(summary = "Link a report under review to an open work order as a duplicate")
+    @Operation(operationId = "linkReport",
+            summary = "Link a report under review to an open work order as a duplicate")
     ResponseEntity<TriageResult> link(@PathVariable UUID id,
             @RequestHeader(value = IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody Link command) {
@@ -62,7 +64,8 @@ class TriageController {
     }
 
     @PostMapping("/convert")
-    @Operation(summary = "Open a work order from a report under review",
+    @Operation(operationId = "convertReport",
+            summary = "Open a work order from a report under review",
             description = "Due dates follow the SLA policy of the priority; P1 needs an "
                     + "interim measure.")
     ResponseEntity<TriageResult> convert(@PathVariable UUID id,

@@ -40,9 +40,16 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+  # Behind Caddy and the web app's BFF the socket address is the proxy's. Tomcat then takes the
+  # client address from X-Forwarded-For, but only from proxies on private networks (its
+  # internal-proxies default), so login rate limits and audit entries see the real client.
+  forward-headers-strategy: native
 
 # Stable key order, so docs/api/openapi.yaml only changes when the API does (OpenApiContractTest).
 springdoc:
+  # Responses are JSON unless a mapping says otherwise (PDF, Excel, CSV, SSE), so generated
+  # clients get typed response schemas instead of "*/*".
+  default-produces-media-type: application/json
   writer-with-order-by-keys: true
   writer-with-default-pretty-printer: true
 

@@ -37,31 +37,35 @@ class RoleAdminController {
     }
 
     @GetMapping("/roles")
+    @Operation(operationId = "listRoles")
     List<RoleView> list() {
         return roles.list();
     }
 
     @GetMapping("/roles/{id}")
+    @Operation(operationId = "getRole")
     ResponseEntity<RoleView> get(@PathVariable UUID id) {
         RoleView role = roles.get(id);
         return ETags.ok(role, role.version());
     }
 
     @GetMapping("/permissions")
-    @Operation(summary = "Every permission that can be put into a role")
+    @Operation(operationId = "listPermissions",
+            summary = "Every permission that can be put into a role")
     List<PermissionView> permissions() {
         return roles.permissions();
     }
 
     @PostMapping("/roles")
-    @Operation(summary = "Create a custom role")
+    @Operation(operationId = "createRole", summary = "Create a custom role")
     ResponseEntity<RoleView> create(@Valid @RequestBody CreateRole command) {
         RoleView role = roles.create(command);
         return ETags.created(role.id(), role, role.version());
     }
 
     @PutMapping("/roles/{id}")
-    @Operation(summary = "Rename a custom role and replace its permissions")
+    @Operation(operationId = "updateRole",
+            summary = "Rename a custom role and replace its permissions")
     ResponseEntity<RoleView> update(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody UpdateRole command) {

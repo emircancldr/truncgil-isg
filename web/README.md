@@ -1,0 +1,43 @@
+# Trunçgil İSG · Web
+
+Next.js 16 (App Router, Cache Components) web panel and PWA. Liquid Glass UI on shadcn/ui
+(UI SDK base), Tailwind CSS v4, next-intl (Turkish), TanStack Query with the shared
+`@isg/api-client`.
+
+```bash
+cp .env.example .env.local     # API_ORIGIN: where the Spring API runs
+pnpm install                    # from the repository root
+pnpm dev                        # http://localhost:3000
+```
+
+| Command                           | What it does                                |
+| --------------------------------- | ------------------------------------------- |
+| `pnpm dev`                        | Development server                          |
+| `pnpm build` / `pnpm start`       | Production build and server                 |
+| `pnpm lint` · `pnpm format:check` | ESLint and Prettier                         |
+| `pnpm typecheck`                  | Route types (`next typegen`) and TypeScript |
+| `pnpm test`                       | Vitest unit tests                           |
+
+## Structure
+
+| Path                              | Content                                                                                |
+| --------------------------------- | -------------------------------------------------------------------------------------- |
+| `src/proxy.ts`                    | Runs before every page: token refresh, login and password redirects, route permissions |
+| `src/app/(auth)`                  | Login, first-login password change, KVKK notice                                        |
+| `src/app/(app)`                   | Signed-in shell; `(isg)`, `(unit)`, `(analytics)`, `(admin)` group screens by role     |
+| `src/app/api/auth/*`              | BFF login, logout and password change: tokens go into httpOnly cookies                 |
+| `src/app/api/bff/[...path]`       | BFF proxy to `/api/v1/*` with the access token from the cookie                         |
+| `src/features/<feature>`          | Components, hooks and logic of one feature                                             |
+| `src/features/navigation/menu.ts` | Every screen and the permissions that open it (sidebar and proxy)                      |
+| `src/components/brand`            | Animated carnation logo and the moving brand backdrop                                  |
+| `src/components/liquid-glass`     | Liquid Glass UI kit (MIT), vendored: do not edit, re-add with shadcn                   |
+| `messages/tr.json`                | Turkish texts                                                                          |
+
+## Session (BFF)
+
+The browser never sees a token. `/api/auth/login` signs in at the API and stores the access and
+refresh tokens in httpOnly, SameSite=Lax cookies (Secure in production). Pages and
+`/api/bff/*` calls refresh an expired access token through one shared refresh per token
+(`features/auth/server/refresh.ts`), because the API ends the session when a refresh token is
+used twice. State-changing requests from other sites are refused (`Sec-Fetch-Site` / `Origin`).
+With several web servers, use sticky sessions so a user's parallel requests share that refresh.

@@ -1,9 +1,9 @@
 package com.truncgil.isg.organization.api;
 
 import com.truncgil.isg.organization.application.CategoryAdminService;
-import com.truncgil.isg.organization.application.CategoryView;
 import com.truncgil.isg.organization.application.CategoryCommands.CreateCategory;
 import com.truncgil.isg.organization.application.CategoryCommands.UpdateCategory;
+import com.truncgil.isg.organization.application.CategoryView;
 import com.truncgil.isg.shared.api.ETags;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -39,24 +39,27 @@ class CategoryAdminController {
     }
 
     @GetMapping
+    @Operation(operationId = "listCategories")
     List<CategoryView> list() {
         return service.list();
     }
 
     @GetMapping("/{id}")
+    @Operation(operationId = "getCategory")
     ResponseEntity<CategoryView> get(@PathVariable UUID id) {
         CategoryView view = service.get(id);
         return ETags.ok(view, view.version());
     }
 
     @PostMapping
-    @Operation(summary = "Create a category or a sub category")
+    @Operation(operationId = "createCategory", summary = "Create a category or a sub category")
     ResponseEntity<CategoryView> create(@Valid @RequestBody CreateCategory command) {
         CategoryView view = service.create(command);
         return ETags.created(view.id(), view, view.version());
     }
 
     @PutMapping("/{id}")
+    @Operation(operationId = "updateCategory")
     ResponseEntity<CategoryView> update(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody UpdateCategory command) {
@@ -65,7 +68,7 @@ class CategoryAdminController {
     }
 
     @PostMapping("/{id}/deactivate")
-    @Operation(summary = "Deactivate a category")
+    @Operation(operationId = "deactivateCategory", summary = "Deactivate a category")
     ResponseEntity<CategoryView> deactivate(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
         CategoryView view = service.deactivate(id, ETags.version(ifMatch));

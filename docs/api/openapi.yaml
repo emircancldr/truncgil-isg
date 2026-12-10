@@ -24,7 +24,7 @@ tags:
 paths:
   /.well-known/jwks.json:
     get:
-      operationId: jwks
+      operationId: getJwks
       responses:
         "200":
           content:
@@ -39,7 +39,7 @@ paths:
       - Auth
   /api/v1/admin/audit-logs:
     get:
-      operationId: search_4
+      operationId: searchAuditLogs
       parameters:
       - in: query
         name: actorId
@@ -90,7 +90,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/CursorPageAuditLogView"
           description: OK
@@ -99,11 +99,11 @@ paths:
       - "Admin: audit log"
   /api/v1/admin/categories:
     get:
-      operationId: list_3
+      operationId: listCategories
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 type: array
                 items:
@@ -112,7 +112,7 @@ paths:
       tags:
       - "Admin: categories"
     post:
-      operationId: create_6
+      operationId: createCategory
       requestBody:
         content:
           application/json:
@@ -122,7 +122,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/CategoryView"
           description: OK
@@ -131,7 +131,7 @@ paths:
       - "Admin: categories"
   /api/v1/admin/categories/{id}:
     get:
-      operationId: get_7
+      operationId: getCategory
       parameters:
       - in: path
         name: id
@@ -142,14 +142,14 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/CategoryView"
           description: OK
       tags:
       - "Admin: categories"
     put:
-      operationId: update_7
+      operationId: updateCategory
       parameters:
       - in: path
         name: id
@@ -171,7 +171,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/CategoryView"
           description: OK
@@ -179,7 +179,7 @@ paths:
       - "Admin: categories"
   /api/v1/admin/categories/{id}/deactivate:
     post:
-      operationId: deactivate_5
+      operationId: deactivateCategory
       parameters:
       - in: path
         name: id
@@ -195,7 +195,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/CategoryView"
           description: OK
@@ -204,7 +204,7 @@ paths:
       - "Admin: categories"
   /api/v1/admin/equipment:
     get:
-      operationId: search_2
+      operationId: searchEquipment
       parameters:
       - in: query
         name: locationId
@@ -225,7 +225,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/PageResponseEquipmentView"
           description: OK
@@ -233,7 +233,7 @@ paths:
       tags:
       - "Admin: equipment"
     post:
-      operationId: create_5
+      operationId: createEquipment
       requestBody:
         content:
           application/json:
@@ -243,7 +243,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/EquipmentView"
           description: OK
@@ -252,7 +252,7 @@ paths:
       - "Admin: equipment"
   /api/v1/admin/equipment/{id}:
     get:
-      operationId: get_6
+      operationId: getEquipment
       parameters:
       - in: path
         name: id
@@ -263,14 +263,14 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/EquipmentView"
           description: OK
       tags:
       - "Admin: equipment"
     put:
-      operationId: update_6
+      operationId: updateEquipment
       parameters:
       - in: path
         name: id
@@ -292,7 +292,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/EquipmentView"
           description: OK
@@ -300,7 +300,7 @@ paths:
       - "Admin: equipment"
   /api/v1/admin/equipment/{id}/deactivate:
     post:
-      operationId: deactivate_4
+      operationId: deactivateEquipment
       parameters:
       - in: path
         name: id
@@ -316,7 +316,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/EquipmentView"
           description: OK
@@ -325,7 +325,7 @@ paths:
       - "Admin: equipment"
   /api/v1/admin/locations:
     get:
-      operationId: tree
+      operationId: getLocationTree
       parameters:
       - in: query
         name: siteId
@@ -336,7 +336,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 type: array
                 items:
@@ -346,7 +346,7 @@ paths:
       tags:
       - "Admin: locations"
     post:
-      operationId: create_4
+      operationId: createLocation
       requestBody:
         content:
           application/json:
@@ -356,7 +356,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/LocationView"
           description: OK
@@ -365,7 +365,7 @@ paths:
       - "Admin: locations"
   /api/v1/admin/locations/{id}:
     get:
-      operationId: get_5
+      operationId: getLocation
       parameters:
       - in: path
         name: id
@@ -376,14 +376,14 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/LocationView"
           description: OK
       tags:
       - "Admin: locations"
     put:
-      operationId: update_5
+      operationId: updateLocation
       parameters:
       - in: path
         name: id
@@ -405,7 +405,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/LocationView"
           description: OK
@@ -413,7 +413,7 @@ paths:
       - "Admin: locations"
   /api/v1/admin/locations/{id}/deactivate:
     post:
-      operationId: deactivate_3
+      operationId: deactivateLocation
       parameters:
       - in: path
         name: id
@@ -429,7 +429,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/LocationView"
           description: OK
@@ -438,11 +438,11 @@ paths:
       - "Admin: locations"
   /api/v1/admin/permissions:
     get:
-      operationId: permissions
+      operationId: listPermissions
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 type: array
                 items:
@@ -454,7 +454,7 @@ paths:
   /api/v1/admin/qr-labels.pdf:
     get:
       description: Pass ids as repeated or comma separated parameters; at most 240.
-      operationId: print
+      operationId: printQrLabels
       parameters:
       - in: query
         name: locationIds
@@ -487,11 +487,11 @@ paths:
       - "Admin: QR labels"
   /api/v1/admin/roles:
     get:
-      operationId: list_2
+      operationId: listRoles
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 type: array
                 items:
@@ -500,7 +500,7 @@ paths:
       tags:
       - "Admin: roles"
     post:
-      operationId: create_3
+      operationId: createRole
       requestBody:
         content:
           application/json:
@@ -510,7 +510,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/RoleView"
           description: OK
@@ -519,7 +519,7 @@ paths:
       - "Admin: roles"
   /api/v1/admin/roles/{id}:
     get:
-      operationId: get_4
+      operationId: getRole
       parameters:
       - in: path
         name: id
@@ -530,14 +530,14 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/RoleView"
           description: OK
       tags:
       - "Admin: roles"
     put:
-      operationId: update_4
+      operationId: updateRole
       parameters:
       - in: path
         name: id
@@ -559,7 +559,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/RoleView"
           description: OK
@@ -568,11 +568,11 @@ paths:
       - "Admin: roles"
   /api/v1/admin/settings:
     get:
-      operationId: list_5
+      operationId: listSettings
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 type: array
                 items:
@@ -582,7 +582,7 @@ paths:
       - "Admin: settings"
   /api/v1/admin/settings/{key}:
     get:
-      operationId: get_3
+      operationId: getSetting
       parameters:
       - in: path
         name: key
@@ -592,14 +592,14 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/SettingView"
           description: OK
       tags:
       - "Admin: settings"
     put:
-      operationId: update_3
+      operationId: updateSetting
       parameters:
       - in: path
         name: key
@@ -620,7 +620,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/SettingView"
           description: OK
@@ -629,11 +629,11 @@ paths:
       - "Admin: settings"
   /api/v1/admin/sites:
     get:
-      operationId: list_1
+      operationId: listSites
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 type: array
                 items:
@@ -642,7 +642,7 @@ paths:
       tags:
       - "Admin: sites"
     post:
-      operationId: create_2
+      operationId: createSite
       requestBody:
         content:
           application/json:
@@ -652,7 +652,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/SiteView"
           description: OK
@@ -661,7 +661,7 @@ paths:
       - "Admin: sites"
   /api/v1/admin/sites/{id}:
     get:
-      operationId: get_2
+      operationId: getSite
       parameters:
       - in: path
         name: id
@@ -672,14 +672,14 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/SiteView"
           description: OK
       tags:
       - "Admin: sites"
     put:
-      operationId: update_2
+      operationId: updateSite
       parameters:
       - in: path
         name: id
@@ -701,7 +701,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/SiteView"
           description: OK
@@ -709,7 +709,7 @@ paths:
       - "Admin: sites"
   /api/v1/admin/sites/{id}/deactivate:
     post:
-      operationId: deactivate_2
+      operationId: deactivateSite
       parameters:
       - in: path
         name: id
@@ -725,7 +725,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/SiteView"
           description: OK
@@ -734,11 +734,11 @@ paths:
       - "Admin: sites"
   /api/v1/admin/units:
     get:
-      operationId: list
+      operationId: listUnits
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 type: array
                 items:
@@ -747,7 +747,7 @@ paths:
       tags:
       - "Admin: units"
     post:
-      operationId: create_1
+      operationId: createUnit
       requestBody:
         content:
           application/json:
@@ -757,7 +757,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/UnitView"
           description: OK
@@ -766,7 +766,7 @@ paths:
       - "Admin: units"
   /api/v1/admin/units/{id}:
     get:
-      operationId: get_1
+      operationId: getUnit
       parameters:
       - in: path
         name: id
@@ -777,14 +777,14 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/UnitView"
           description: OK
       tags:
       - "Admin: units"
     put:
-      operationId: update_1
+      operationId: updateUnit
       parameters:
       - in: path
         name: id
@@ -806,7 +806,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/UnitView"
           description: OK
@@ -814,7 +814,7 @@ paths:
       - "Admin: units"
   /api/v1/admin/units/{id}/deactivate:
     post:
-      operationId: deactivate_1
+      operationId: deactivateUnit
       parameters:
       - in: path
         name: id
@@ -830,7 +830,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/UnitView"
           description: OK
@@ -839,7 +839,7 @@ paths:
       - "Admin: units"
   /api/v1/admin/users:
     get:
-      operationId: search_1
+      operationId: searchUsers
       parameters:
       - in: query
         name: q
@@ -874,7 +874,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/PageResponseUserSummary"
           description: OK
@@ -884,7 +884,7 @@ paths:
     post:
       description: Returns a temporary password once; the user must change it at first
         login.
-      operationId: create
+      operationId: createUser
       requestBody:
         content:
           application/json:
@@ -894,7 +894,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/TemporaryPassword"
           description: OK
@@ -903,7 +903,7 @@ paths:
       - "Admin: users"
   /api/v1/admin/users/bulk-assign:
     post:
-      operationId: bulkAssign
+      operationId: bulkAssignUsers
       requestBody:
         content:
           application/json:
@@ -913,7 +913,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/Result"
           description: OK
@@ -946,7 +946,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/ImportResult"
           description: OK
@@ -955,11 +955,11 @@ paths:
       - "Admin: users"
   /api/v1/admin/users/import/template.xlsx:
     get:
-      operationId: template
+      operationId: getImportTemplate
       responses:
         "200":
           content:
-            '*/*':
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
               schema:
                 type: string
                 format: byte
@@ -969,7 +969,7 @@ paths:
       - "Admin: users"
   /api/v1/admin/users/import/{jobId}:
     get:
-      operationId: job
+      operationId: getImportJob
       parameters:
       - in: path
         name: jobId
@@ -980,7 +980,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/ImportJobView"
           description: OK
@@ -988,7 +988,7 @@ paths:
       - "Admin: users"
   /api/v1/admin/users/import/{jobId}/errors.csv:
     get:
-      operationId: errorReport
+      operationId: getImportErrors
       parameters:
       - in: path
         name: jobId
@@ -999,7 +999,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            text/csv:
               schema:
                 type: string
                 format: byte
@@ -1009,7 +1009,7 @@ paths:
       - "Admin: users"
   /api/v1/admin/users/{id}:
     get:
-      operationId: get
+      operationId: getUser
       parameters:
       - in: path
         name: id
@@ -1020,14 +1020,14 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/UserDetail"
           description: OK
       tags:
       - "Admin: users"
     put:
-      operationId: update
+      operationId: updateUser
       parameters:
       - in: path
         name: id
@@ -1049,7 +1049,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/UserDetail"
           description: OK
@@ -1057,7 +1057,7 @@ paths:
       - "Admin: users"
   /api/v1/admin/users/{id}/activate:
     post:
-      operationId: activate
+      operationId: activateUser
       parameters:
       - in: path
         name: id
@@ -1073,7 +1073,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/UserDetail"
           description: OK
@@ -1082,7 +1082,7 @@ paths:
       - "Admin: users"
   /api/v1/admin/users/{id}/deactivate:
     post:
-      operationId: deactivate
+      operationId: deactivateUser
       parameters:
       - in: path
         name: id
@@ -1098,7 +1098,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/UserDetail"
           description: OK
@@ -1107,7 +1107,7 @@ paths:
       - "Admin: users"
   /api/v1/admin/users/{id}/reset-password:
     post:
-      operationId: resetPassword
+      operationId: resetUserPassword
       parameters:
       - in: path
         name: id
@@ -1118,7 +1118,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/TemporaryPassword"
           description: OK
@@ -1127,7 +1127,7 @@ paths:
       - "Admin: users"
   /api/v1/admin/users/{id}/roles:
     put:
-      operationId: setRoles
+      operationId: setUserRoles
       parameters:
       - in: path
         name: id
@@ -1144,7 +1144,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/UserDetail"
           description: OK
@@ -1153,7 +1153,7 @@ paths:
       - "Admin: users"
   /api/v1/admin/users/{id}/units/{unitId}:
     delete:
-      operationId: removeMembership
+      operationId: removeUserMembership
       parameters:
       - in: path
         name: id
@@ -1170,14 +1170,14 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/UserDetail"
           description: OK
       tags:
       - "Admin: users"
     put:
-      operationId: putMembership
+      operationId: putUserMembership
       parameters:
       - in: path
         name: id
@@ -1200,7 +1200,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/UserDetail"
           description: OK
@@ -1221,7 +1221,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/UploadTicket"
           description: OK
@@ -1230,7 +1230,7 @@ paths:
       - Attachments
   /api/v1/attachments/{id}:
     get:
-      operationId: get_10
+      operationId: getAttachment
       parameters:
       - in: path
         name: id
@@ -1241,7 +1241,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/AttachmentView"
           description: OK
@@ -1252,7 +1252,7 @@ paths:
     post:
       description: "Verifies the real file type, removes location metadata from photos\
         \ and records the SHA-256 hash. The thumbnail follows in the background."
-      operationId: complete
+      operationId: completeUpload
       parameters:
       - in: path
         name: id
@@ -1263,7 +1263,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/AttachmentView"
           description: OK
@@ -1284,7 +1284,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/TokenResponse"
           description: OK
@@ -1321,7 +1321,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/TokenResponse"
           description: OK
@@ -1332,7 +1332,7 @@ paths:
     post:
       description: Each refresh token works once. Presenting a used token ends the
         whole session.
-      operationId: refresh
+      operationId: refreshTokens
       requestBody:
         content:
           application/json:
@@ -1342,7 +1342,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/TokenResponse"
           description: OK
@@ -1352,7 +1352,7 @@ paths:
       - Auth
   /api/v1/dashboard/summary:
     get:
-      operationId: summary
+      operationId: getDashboardSummary
       parameters:
       - in: query
         name: from
@@ -1375,7 +1375,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/Summary"
           description: OK
@@ -1386,7 +1386,7 @@ paths:
   /api/v1/dashboard/trends:
     get:
       description: Points start at midnight in the plant's time zone (Europe/Istanbul).
-      operationId: trends
+      operationId: getDashboardTrends
       parameters:
       - in: query
         name: from
@@ -1419,7 +1419,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/Trends"
           description: OK
@@ -1430,7 +1430,7 @@ paths:
     get:
       description: Same filters as the work order list; from and to limit the opening
         time. Above 10000 rows the request is refused with EXPORT_TOO_LARGE.
-      operationId: workOrders_1
+      operationId: exportWorkOrders
       parameters:
       - in: query
         name: status
@@ -1485,7 +1485,7 @@ paths:
   /api/v1/map/heatmap:
     get:
       description: Rejected reports are left out. At most 5000 points.
-      operationId: heatmap
+      operationId: getReportHeatmap
       parameters:
       - in: query
         name: from
@@ -1508,7 +1508,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/FeatureCollectionHeatPoint"
           description: OK
@@ -1518,7 +1518,7 @@ paths:
   /api/v1/map/work-orders:
     get:
       description: At most 2000 points; truncated=true means more matched.
-      operationId: workOrders
+      operationId: getWorkOrderMap
       parameters:
       - in: query
         name: status
@@ -1544,7 +1544,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/FeatureCollectionWorkOrderPin"
           description: OK
@@ -1553,11 +1553,11 @@ paths:
       - Map
   /api/v1/me:
     get:
-      operationId: me
+      operationId: getMe
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/UserProfile"
           description: OK
@@ -1566,7 +1566,7 @@ paths:
       - Me
   /api/v1/me/devices:
     post:
-      operationId: register
+      operationId: registerDevice
       requestBody:
         content:
           application/json:
@@ -1576,7 +1576,7 @@ paths:
       responses:
         "201":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/DeviceView"
           description: Created
@@ -1585,7 +1585,7 @@ paths:
       - "Me: devices"
   /api/v1/me/devices/{id}:
     delete:
-      operationId: remove
+      operationId: removeDevice
       parameters:
       - in: path
         name: id
@@ -1599,9 +1599,20 @@ paths:
       summary: "Stop push notifications to this device, for example on logout"
       tags:
       - "Me: devices"
+  /api/v1/me/kvkk-consent:
+    post:
+      description: Records the time of the first acceptance; repeating it changes
+        nothing.
+      operationId: giveKvkkConsent
+      responses:
+        "204":
+          description: No Content
+      summary: Accept the privacy notice (KVKK) shown at first login
+      tags:
+      - Me
   /api/v1/me/notifications:
     get:
-      operationId: list_4
+      operationId: listNotifications
       parameters:
       - in: query
         name: before
@@ -1625,7 +1636,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/CursorPageNotificationView"
           description: OK
@@ -1634,11 +1645,11 @@ paths:
       - "Me: notifications"
   /api/v1/me/notifications/read-all:
     post:
-      operationId: markAllRead
+      operationId: markAllNotificationsRead
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/Updated"
           description: OK
@@ -1647,7 +1658,7 @@ paths:
       - "Me: notifications"
   /api/v1/me/notifications/stream:
     get:
-      operationId: stream
+      operationId: streamNotifications
       parameters:
       - in: header
         name: Last-Event-ID
@@ -1667,11 +1678,11 @@ paths:
       - "Me: notifications"
   /api/v1/me/notifications/unread-count:
     get:
-      operationId: unreadCount
+      operationId: getUnreadNotificationCount
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/UnreadCount"
           description: OK
@@ -1679,7 +1690,7 @@ paths:
       - "Me: notifications"
   /api/v1/me/notifications/{id}/read:
     post:
-      operationId: markRead
+      operationId: markNotificationRead
       parameters:
       - in: path
         name: id
@@ -1695,7 +1706,7 @@ paths:
       - "Me: notifications"
   /api/v1/me/reports:
     get:
-      operationId: mine
+      operationId: listMyReports
       parameters:
       - in: query
         name: pageable
@@ -1705,7 +1716,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/PageResponseReportSummary"
           description: OK
@@ -1714,7 +1725,7 @@ paths:
       - Me
   /api/v1/qr/{code}:
     get:
-      operationId: resolve_1
+      operationId: resolveQrCode
       parameters:
       - in: path
         name: code
@@ -1724,7 +1735,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/QrResolution"
           description: OK
@@ -1735,7 +1746,7 @@ paths:
     get:
       description: q searches the description with Turkish word stems; locationId
         includes every location below it.
-      operationId: search
+      operationId: searchReports
       parameters:
       - in: query
         name: status
@@ -1802,7 +1813,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/PageResponseReportSummary"
           description: OK
@@ -1813,7 +1824,7 @@ paths:
       description: Generate one Idempotency-Key (UUID) per report and resend with
         the same key; a resend returns the first report with the Idempotent-Replayed
         header instead of creating a second one.
-      operationId: submit
+      operationId: submitReport
       parameters:
       - in: header
         name: Idempotency-Key
@@ -1830,7 +1841,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/ReportDetail"
           description: OK
@@ -1839,7 +1850,7 @@ paths:
       - Reports
   /api/v1/reports/{id}:
     get:
-      operationId: get_9
+      operationId: getReport
       parameters:
       - in: path
         name: id
@@ -1850,7 +1861,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/ReportDetail"
           description: OK
@@ -1859,7 +1870,7 @@ paths:
       - Reports
   /api/v1/reports/{id}/comments:
     get:
-      operationId: reportComments
+      operationId: listReportComments
       parameters:
       - in: path
         name: id
@@ -1883,7 +1894,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/CursorPageCommentView"
           description: OK
@@ -1907,7 +1918,7 @@ paths:
       responses:
         "201":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/CommentView"
           description: Created
@@ -1918,7 +1929,7 @@ paths:
     post:
       description: Due dates follow the SLA policy of the priority; P1 needs an interim
         measure.
-      operationId: convert
+      operationId: convertReport
       parameters:
       - in: path
         name: id
@@ -1940,7 +1951,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/TriageResult"
           description: OK
@@ -1949,7 +1960,7 @@ paths:
       - Reports
   /api/v1/reports/{id}/link:
     post:
-      operationId: link
+      operationId: linkReport
       parameters:
       - in: path
         name: id
@@ -1971,7 +1982,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/TriageResult"
           description: OK
@@ -1980,7 +1991,7 @@ paths:
       - Reports
   /api/v1/reports/{id}/reject:
     post:
-      operationId: reject
+      operationId: rejectReport
       parameters:
       - in: path
         name: id
@@ -2002,7 +2013,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/TriageResult"
           description: OK
@@ -2011,7 +2022,7 @@ paths:
       - Reports
   /api/v1/reports/{id}/review:
     post:
-      operationId: review
+      operationId: reviewReport
       parameters:
       - in: path
         name: id
@@ -2027,7 +2038,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/TriageResult"
           description: OK
@@ -2036,7 +2047,7 @@ paths:
       - Reports
   /api/v1/reports/{id}/timeline:
     get:
-      operationId: reportTimeline
+      operationId: getReportTimeline
       parameters:
       - in: path
         name: id
@@ -2059,7 +2070,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/CursorPageTimelineEntry"
           description: OK
@@ -2069,7 +2080,7 @@ paths:
   /api/v1/work-orders:
     get:
       description: overdue=true lists only work that is late.
-      operationId: search_3
+      operationId: searchWorkOrders
       parameters:
       - in: query
         name: status
@@ -2121,7 +2132,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/PageResponseWorkOrderSummary"
           description: OK
@@ -2130,7 +2141,7 @@ paths:
       - Work orders
   /api/v1/work-orders/{id}:
     get:
-      operationId: get_8
+      operationId: getWorkOrder
       parameters:
       - in: path
         name: id
@@ -2141,7 +2152,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/WorkOrderDetail"
           description: OK
@@ -2149,7 +2160,7 @@ paths:
       - Work orders
   /api/v1/work-orders/{id}/assign:
     post:
-      operationId: assign
+      operationId: assignWorkOrder
       parameters:
       - in: path
         name: id
@@ -2171,7 +2182,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/WorkOrderDetail"
           description: OK
@@ -2180,7 +2191,7 @@ paths:
       - Work orders
   /api/v1/work-orders/{id}/cancel:
     post:
-      operationId: cancel
+      operationId: cancelWorkOrder
       parameters:
       - in: path
         name: id
@@ -2202,7 +2213,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/WorkOrderDetail"
           description: OK
@@ -2212,7 +2223,7 @@ paths:
   /api/v1/work-orders/{id}/closure-form.pdf:
     get:
       description: A work order that is not closed yet is printed as a draft.
-      operationId: closureForm
+      operationId: printClosureForm
       parameters:
       - in: path
         name: id
@@ -2233,7 +2244,7 @@ paths:
       - Exports
   /api/v1/work-orders/{id}/comments:
     get:
-      operationId: workOrderComments
+      operationId: listWorkOrderComments
       parameters:
       - in: path
         name: id
@@ -2257,7 +2268,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/CursorPageCommentView"
           description: OK
@@ -2281,7 +2292,7 @@ paths:
       responses:
         "201":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/CommentView"
           description: Created
@@ -2312,7 +2323,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/WorkOrderDetail"
           description: OK
@@ -2321,7 +2332,7 @@ paths:
       - Work orders
   /api/v1/work-orders/{id}/hold:
     post:
-      operationId: hold
+      operationId: holdWorkOrder
       parameters:
       - in: path
         name: id
@@ -2343,7 +2354,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/WorkOrderDetail"
           description: OK
@@ -2352,7 +2363,7 @@ paths:
       - Work orders
   /api/v1/work-orders/{id}/reopen:
     post:
-      operationId: reopen
+      operationId: reopenWorkOrder
       parameters:
       - in: path
         name: id
@@ -2374,7 +2385,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/WorkOrderDetail"
           description: OK
@@ -2383,7 +2394,7 @@ paths:
       - Work orders
   /api/v1/work-orders/{id}/reroute:
     post:
-      operationId: reroute
+      operationId: rerouteWorkOrder
       parameters:
       - in: path
         name: id
@@ -2405,7 +2416,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/WorkOrderDetail"
           description: OK
@@ -2416,7 +2427,7 @@ paths:
     post:
       description: Needs a resolution note and at least one "after" photo uploaded
         with purpose EVIDENCE.
-      operationId: resolve
+      operationId: resolveWorkOrder
       parameters:
       - in: path
         name: id
@@ -2438,7 +2449,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/WorkOrderDetail"
           description: OK
@@ -2447,7 +2458,7 @@ paths:
       - Work orders
   /api/v1/work-orders/{id}/resume:
     post:
-      operationId: resume
+      operationId: resumeWorkOrder
       parameters:
       - in: path
         name: id
@@ -2463,7 +2474,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/WorkOrderDetail"
           description: OK
@@ -2471,7 +2482,7 @@ paths:
       - Work orders
   /api/v1/work-orders/{id}/return:
     post:
-      operationId: returnToOhs
+      operationId: returnWorkOrder
       parameters:
       - in: path
         name: id
@@ -2493,7 +2504,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/WorkOrderDetail"
           description: OK
@@ -2502,7 +2513,7 @@ paths:
       - Work orders
   /api/v1/work-orders/{id}/start:
     post:
-      operationId: start
+      operationId: startWorkOrder
       parameters:
       - in: path
         name: id
@@ -2518,7 +2529,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/WorkOrderDetail"
           description: OK
@@ -2527,7 +2538,7 @@ paths:
       - Work orders
   /api/v1/work-orders/{id}/timeline:
     get:
-      operationId: workOrderTimeline
+      operationId: getWorkOrderTimeline
       parameters:
       - in: path
         name: id
@@ -2550,7 +2561,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/CursorPageTimelineEntry"
           description: OK
@@ -2559,7 +2570,7 @@ paths:
       - Activity
   /api/v1/work-orders/{id}/verify:
     post:
-      operationId: verify
+      operationId: verifyWorkOrder
       parameters:
       - in: path
         name: id
@@ -2575,7 +2586,7 @@ paths:
       responses:
         "200":
           content:
-            '*/*':
+            application/json:
               schema:
                 $ref: "#/components/schemas/WorkOrderDetail"
           description: OK

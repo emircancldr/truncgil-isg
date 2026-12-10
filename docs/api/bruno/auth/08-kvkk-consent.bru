@@ -1,0 +1,26 @@
+meta {
+  name: 08 KVKK consent
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/v1/me/kvkk-consent
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("the privacy notice is accepted", function () {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  Accepts the privacy notice shown at first login (GET /me returns kvkkConsentRequired).
+  Repeating it keeps the time of the first acceptance.
+}

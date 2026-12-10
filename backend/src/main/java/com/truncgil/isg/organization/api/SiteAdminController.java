@@ -1,9 +1,9 @@
 package com.truncgil.isg.organization.api;
 
 import com.truncgil.isg.organization.application.SiteAdminService;
-import com.truncgil.isg.organization.application.SiteView;
 import com.truncgil.isg.organization.application.SiteCommands.CreateSite;
 import com.truncgil.isg.organization.application.SiteCommands.UpdateSite;
+import com.truncgil.isg.organization.application.SiteView;
 import com.truncgil.isg.shared.api.ETags;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,24 +36,28 @@ class SiteAdminController {
     }
 
     @GetMapping
+    @Operation(operationId = "listSites")
     List<SiteView> list() {
         return service.list();
     }
 
     @GetMapping("/{id}")
+    @Operation(operationId = "getSite")
     ResponseEntity<SiteView> get(@PathVariable UUID id) {
         SiteView view = service.get(id);
         return ETags.ok(view, view.version());
     }
 
     @PostMapping
-    @Operation(summary = "Create a site; the boundary is a GeoJSON MultiPolygon")
+    @Operation(operationId = "createSite",
+            summary = "Create a site; the boundary is a GeoJSON MultiPolygon")
     ResponseEntity<SiteView> create(@Valid @RequestBody CreateSite command) {
         SiteView view = service.create(command);
         return ETags.created(view.id(), view, view.version());
     }
 
     @PutMapping("/{id}")
+    @Operation(operationId = "updateSite")
     ResponseEntity<SiteView> update(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody UpdateSite command) {
@@ -62,7 +66,7 @@ class SiteAdminController {
     }
 
     @PostMapping("/{id}/deactivate")
-    @Operation(summary = "Deactivate a site")
+    @Operation(operationId = "deactivateSite", summary = "Deactivate a site")
     ResponseEntity<SiteView> deactivate(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
         SiteView view = service.deactivate(id, ETags.version(ifMatch));

@@ -1,0 +1,16 @@
+{
+  "name": "truncgil-isg",
+  "private": true,
+  "packageManager": "pnpm@11.29.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "generate": "pnpm --filter @isg/api-client generate",
+    "dev": "pnpm --filter @isg/web dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  }
+}

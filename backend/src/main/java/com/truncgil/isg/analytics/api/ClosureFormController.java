@@ -1,7 +1,7 @@
 package com.truncgil.isg.analytics.api;
 
-import com.truncgil.isg.analytics.application.ClosureFormService;
 import com.truncgil.isg.analytics.application.ClosureFormService.PrintedForm;
+import com.truncgil.isg.analytics.application.ClosureFormService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.UUID;
@@ -26,7 +26,8 @@ class ClosureFormController {
 
     @GetMapping(value = "/api/v1/work-orders/{id}/closure-form.pdf",
             produces = MediaType.APPLICATION_PDF_VALUE)
-    @Operation(summary = "Closure form with photos before and after, timeline and sign-off",
+    @Operation(operationId = "printClosureForm",
+            summary = "Closure form with photos before and after, timeline and sign-off",
             description = "A work order that is not closed yet is printed as a draft.")
     ResponseEntity<byte[]> closureForm(@PathVariable UUID id) {
         PrintedForm form = service.print(id);

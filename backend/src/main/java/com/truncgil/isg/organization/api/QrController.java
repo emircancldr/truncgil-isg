@@ -22,7 +22,8 @@ class QrController {
     }
 
     @GetMapping("/{code}")
-    @Operation(summary = "Location or equipment behind a QR label, with the map centre")
+    @Operation(operationId = "resolveQrCode",
+            summary = "Location or equipment behind a QR label, with the map centre")
     QrResolution resolve(@PathVariable String code) {
         return service.resolve(code);
     }

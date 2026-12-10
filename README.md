@@ -21,7 +21,7 @@ toplayan sistem. Ayrıntılar: [implementation_plan.md](implementation_plan.md)
 
 - JDK 25
 - Docker Desktop (Compose v2, en az 6 GB bellek)
-- Node.js 22 LTS ve pnpm
+- Node.js 24 LTS (`.nvmrc`; `nvm use`) ve pnpm 11 (`corepack enable pnpm`; sürüm `package.json`'da)
 
 ## Yerel çalıştırma
 
@@ -58,6 +58,25 @@ toplayan sistem. Ayrıntılar: [implementation_plan.md](implementation_plan.md)
    | <http://localhost:8080/v3/api-docs> | OpenAPI sözleşmesi |
    | <http://localhost:8080/swagger-ui.html> | API arayüzü |
 | <http://localhost:8080/.well-known/jwks.json> | Token imza anahtarı (yalnızca açık anahtar) |
+
+### Web paneli
+
+```bash
+pnpm install                          # kök dizinde; web ve packages/api-client kurulur
+cp web/.env.example web/.env.local    # API_ORIGIN: API'nin adresi (varsayılan http://localhost:8080)
+pnpm dev                              # http://localhost:3000
+```
+
+Tarayıcı API'ye doğrudan gitmez: giriş, çıkış ve tüm çağrılar web uygulamasının BFF katmanından
+(`/api/auth/*`, `/api/bff/*`) geçer; token'lar httpOnly cookie'de tutulur. Menü ve ekran erişimi
+JWT'deki izinlere göre belirlenir (`web/src/features/navigation/menu.ts`). Görsel dil: Liquid Glass
+UI ve Trunçgil karanfil logosu. Ayrıntılar: [web/README.md](web/README.md)
+
+API sözleşmesi (`docs/api/openapi.yaml`) değiştiğinde ortak istemciyi yeniden üret ve commit'e ekle:
+
+```bash
+pnpm generate   # packages/api-client: fonksiyonlar, TanStack Query hook'ları, Zod şemaları
+```
 
 ### Giriş ve oturum
 
@@ -205,6 +224,7 @@ OPENAPI_UPDATE=true ./gradlew test --tests '*OpenApiContractTest'
 ## Mimari kararlar
 
 - [ADR-0001: Modüler monolit](docs/adr/0001-modular-monolith.md)
+- [ADR-0002: Web oturumu BFF ile, arayüz Liquid Glass ile](docs/adr/0002-web-bff-and-liquid-glass.md)
 
 ## Veri modeli
 

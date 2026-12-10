@@ -1,9 +1,9 @@
 package com.truncgil.isg.organization.api;
 
 import com.truncgil.isg.organization.application.LocationAdminService;
-import com.truncgil.isg.organization.application.LocationView;
 import com.truncgil.isg.organization.application.LocationCommands.CreateLocation;
 import com.truncgil.isg.organization.application.LocationCommands.UpdateLocation;
+import com.truncgil.isg.organization.application.LocationView;
 import com.truncgil.isg.shared.api.ETags;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,25 +40,29 @@ class LocationAdminController {
     }
 
     @GetMapping
-    @Operation(summary = "Location tree of a site, parents before children")
+    @Operation(operationId = "getLocationTree",
+            summary = "Location tree of a site, parents before children")
     List<LocationView> tree(@RequestParam UUID siteId) {
         return service.tree(siteId);
     }
 
     @GetMapping("/{id}")
+    @Operation(operationId = "getLocation")
     ResponseEntity<LocationView> get(@PathVariable UUID id) {
         LocationView view = service.get(id);
         return ETags.ok(view, view.version());
     }
 
     @PostMapping
-    @Operation(summary = "Create a location; the area is a GeoJSON Polygon")
+    @Operation(operationId = "createLocation",
+            summary = "Create a location; the area is a GeoJSON Polygon")
     ResponseEntity<LocationView> create(@Valid @RequestBody CreateLocation command) {
         LocationView view = service.create(command);
         return ETags.created(view.id(), view, view.version());
     }
 
     @PutMapping("/{id}")
+    @Operation(operationId = "updateLocation")
     ResponseEntity<LocationView> update(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody UpdateLocation command) {
@@ -67,7 +71,8 @@ class LocationAdminController {
     }
 
     @PostMapping("/{id}/deactivate")
-    @Operation(summary = "Deactivate a location without active sub locations and equipment")
+    @Operation(operationId = "deactivateLocation",
+            summary = "Deactivate a location without active sub locations and equipment")
     ResponseEntity<LocationView> deactivate(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
         LocationView view = service.deactivate(id, ETags.version(ifMatch));

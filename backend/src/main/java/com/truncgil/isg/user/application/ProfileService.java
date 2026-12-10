@@ -6,12 +6,13 @@ import com.truncgil.isg.user.UserAuthorities;
 import com.truncgil.isg.user.domain.AppUser;
 import com.truncgil.isg.user.domain.AppUserRepository;
 import com.truncgil.isg.user.domain.UnitMemberRepository;
+import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Reads the profile shown on the {@code /me} endpoint. */
+/** The profile shown on the {@code /me} endpoint and the privacy notice consent. */
 @Service
 @Transactional(readOnly = true)
 public class ProfileService {
@@ -19,17 +20,18 @@ public class ProfileService {
     private final AppUserRepository users;
     private final UnitMemberRepository unitMembers;
     private final UserAccounts accounts;
+    private final Clock clock;
 
     ProfileService(AppUserRepository users, UnitMemberRepository unitMembers,
-            UserAccounts accounts) {
+            UserAccounts accounts, Clock clock) {
         this.users = users;
         this.unitMembers = unitMembers;
         this.accounts = accounts;
+        this.clock = clock;
     }
 
     public UserProfile profile(UUID userId) {
-        AppUser user = users.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User", userId));
+        AppUser user = find(userId);
         UserAuthorities authorities = accounts.authorities(userId);
         List<UserProfile.Membership> units = unitMembers.findByIdUserId(userId).stream()
                 .map(m -> new UserProfile.Membership(m.getId().unitId(),
@@ -39,5 +41,18 @@ public class ProfileService {
                 user.getEmail(), user.getPhone(), user.getJobTitle(), authorities.roles(),
                 authorities.permissions(), units, user.isMustChangePassword(),
                 user.getKvkkConsentAt() == null);
+    }
+
+    /**
+     * Accepts the privacy notice (KVKK, implementation plan section 13.4) shown at first login.
+     * Accepting again keeps the first time.
+     */
+    @Transactional
+    public void giveKvkkConsent(UUID userId) {
+        find(userId).giveKvkkConsent(clock.instant());
+    }
+
+    private AppUser find(UUID userId) {
+        return users.findById(userId).orElseThrow(() -> new NotFoundException("User", userId));
     }
 }

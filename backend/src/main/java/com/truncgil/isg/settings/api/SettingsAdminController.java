@@ -37,18 +37,21 @@ class SettingsAdminController {
     }
 
     @GetMapping
+    @Operation(operationId = "listSettings")
     List<SettingView> list() {
         return service.list();
     }
 
     @GetMapping("/{key}")
+    @Operation(operationId = "getSetting")
     ResponseEntity<SettingView> get(@PathVariable String key) {
         SettingView view = service.get(key);
         return ETags.ok(view, view.version());
     }
 
     @PutMapping("/{key}")
-    @Operation(summary = "Change a setting; the change is written to the audit log")
+    @Operation(operationId = "updateSetting",
+            summary = "Change a setting; the change is written to the audit log")
     ResponseEntity<SettingView> update(@PathVariable String key,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody UpdateSetting body) {

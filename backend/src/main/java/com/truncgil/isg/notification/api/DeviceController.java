@@ -43,14 +43,16 @@ class DeviceController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Register or refresh this device's push token")
+    @Operation(operationId = "registerDevice",
+            summary = "Register or refresh this device's push token")
     DeviceView register(@Valid @RequestBody RegisterDevice body) {
         return devices.register(body.platform(), body.pushToken(), body.appVersion());
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Stop push notifications to this device, for example on logout")
+    @Operation(operationId = "removeDevice",
+            summary = "Stop push notifications to this device, for example on logout")
     void remove(@PathVariable UUID id) {
         devices.remove(id);
     }

@@ -28,7 +28,8 @@ class AttachmentController {
     }
 
     @PostMapping("/upload-url")
-    @Operation(summary = "Get a signed address for one upload, valid for 5 minutes",
+    @Operation(operationId = "requestUpload",
+            summary = "Get a signed address for one upload, valid for 5 minutes",
             description = "Photos: JPEG or PNG up to 10 MB. Videos: MP4 or MOV up to 50 MB "
                     + "and 30 seconds.")
     UploadTicket requestUpload(@Valid @RequestBody RequestUpload command) {
@@ -36,7 +37,7 @@ class AttachmentController {
     }
 
     @PostMapping("/{id}/complete")
-    @Operation(summary = "Check the uploaded file",
+    @Operation(operationId = "completeUpload", summary = "Check the uploaded file",
             description = "Verifies the real file type, removes location metadata from photos "
                     + "and records the SHA-256 hash. The thumbnail follows in the background.")
     AttachmentView complete(@PathVariable UUID id) {
@@ -44,7 +45,8 @@ class AttachmentController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "An own upload with signed download addresses")
+    @Operation(operationId = "getAttachment",
+            summary = "An own upload with signed download addresses")
     AttachmentView get(@PathVariable UUID id) {
         return uploads.get(id);
     }

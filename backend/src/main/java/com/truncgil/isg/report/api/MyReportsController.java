@@ -22,7 +22,8 @@ class MyReportsController {
     }
 
     @GetMapping("/api/v1/me/reports")
-    @Operation(summary = "Reports sent by the current user, newest first")
+    @Operation(operationId = "listMyReports",
+            summary = "Reports sent by the current user, newest first")
     PageResponse<ReportSummary> mine(@PageableDefault(size = 20) Pageable pageable) {
         return PageResponse.from(queries.mine(Pages.checked(pageable)));
     }

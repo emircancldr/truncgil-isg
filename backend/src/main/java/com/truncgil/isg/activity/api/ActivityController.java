@@ -41,7 +41,8 @@ class ActivityController {
     }
 
     @GetMapping("/work-orders/{id}/timeline")
-    @Operation(summary = "Everything that happened to a work order, in order")
+    @Operation(operationId = "getWorkOrderTimeline",
+            summary = "Everything that happened to a work order, in order")
     CursorPage<TimelineEntry> workOrderTimeline(@PathVariable UUID id,
             @RequestParam(required = false) String after,
             @RequestParam(defaultValue = "50") int limit) {
@@ -49,7 +50,8 @@ class ActivityController {
     }
 
     @GetMapping("/reports/{id}/timeline")
-    @Operation(summary = "Everything that happened to a report, in order")
+    @Operation(operationId = "getReportTimeline",
+            summary = "Everything that happened to a report, in order")
     CursorPage<TimelineEntry> reportTimeline(@PathVariable UUID id,
             @RequestParam(required = false) String after,
             @RequestParam(defaultValue = "50") int limit) {
@@ -57,6 +59,7 @@ class ActivityController {
     }
 
     @GetMapping("/work-orders/{id}/comments")
+    @Operation(operationId = "listWorkOrderComments")
     CursorPage<CommentView> workOrderComments(@PathVariable UUID id,
             @RequestParam(required = false) UUID after,
             @RequestParam(defaultValue = "50") int limit) {
@@ -64,6 +67,7 @@ class ActivityController {
     }
 
     @GetMapping("/reports/{id}/comments")
+    @Operation(operationId = "listReportComments")
     CursorPage<CommentView> reportComments(@PathVariable UUID id,
             @RequestParam(required = false) UUID after,
             @RequestParam(defaultValue = "50") int limit) {
@@ -72,14 +76,14 @@ class ActivityController {
 
     @PostMapping("/work-orders/{id}/comments")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Comment on a work order you can see")
+    @Operation(operationId = "commentOnWorkOrder", summary = "Comment on a work order you can see")
     CommentView commentOnWorkOrder(@PathVariable UUID id, @Valid @RequestBody NewComment body) {
         return activity.comment(Subject.workOrder(id), body.body());
     }
 
     @PostMapping("/reports/{id}/comments")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Comment on a report you can see")
+    @Operation(operationId = "commentOnReport", summary = "Comment on a report you can see")
     CommentView commentOnReport(@PathVariable UUID id, @Valid @RequestBody NewComment body) {
         return activity.comment(Subject.report(id), body.body());
     }

@@ -1,0 +1,74 @@
+name: web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "packages/**"
+      - "docs/api/openapi.yaml"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".nvmrc"
+      - ".github/workflows/web.yml"
+  pull_request:
+    paths:
+      - "web/**"
+      - "packages/**"
+      - "docs/api/openapi.yaml"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".nvmrc"
+      - ".github/workflows/web.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Version from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # The committed client must match the frozen contract: regenerate and look for changes.
+      - name: API client is up to date
+        run: |
+          pnpm generate
+          changes="$(git status --porcelain -- packages/api-client/src/generated)"
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            echo "::error::Run 'pnpm generate' and commit packages/api-client/src/generated."
+            exit 1
+          fi
+
+      - name: Lint
+        run: pnpm --filter @isg/web lint
+
+      - name: Format
+        run: pnpm --filter @isg/web format:check
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm --filter @isg/web test
+
+      - name: Build
+        run: pnpm --filter @isg/web build

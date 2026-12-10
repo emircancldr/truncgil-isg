@@ -30,7 +30,8 @@ class QrLabelController {
     }
 
     @GetMapping(produces = MediaType.APPLICATION_PDF_VALUE)
-    @Operation(summary = "QR labels of the chosen locations and equipment, 24 to an A4 page",
+    @Operation(operationId = "printQrLabels",
+            summary = "QR labels of the chosen locations and equipment, 24 to an A4 page",
             description = "Pass ids as repeated or comma separated parameters; at most 240.")
     ResponseEntity<byte[]> print(@RequestParam(defaultValue = "") List<UUID> locationIds,
             @RequestParam(defaultValue = "") List<UUID> equipmentIds) {

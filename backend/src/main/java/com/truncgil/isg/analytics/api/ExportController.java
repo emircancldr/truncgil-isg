@@ -38,7 +38,8 @@ class ExportController {
     }
 
     @GetMapping(value = "/work-orders.xlsx", produces = XLSX)
-    @Operation(summary = "Work orders in the caller's scope as an Excel file, newest first",
+    @Operation(operationId = "exportWorkOrders",
+            summary = "Work orders in the caller's scope as an Excel file, newest first",
             description = "Same filters as the work order list; from and to limit the opening "
                     + "time. Above 10000 rows the request is refused with EXPORT_TOO_LARGE.")
     ResponseEntity<byte[]> workOrders(@RequestParam(required = false) String status,

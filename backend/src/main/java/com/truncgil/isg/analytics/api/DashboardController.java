@@ -31,7 +31,8 @@ class DashboardController {
     }
 
     @GetMapping("/summary")
-    @Operation(summary = "Open and overdue work, average response and resolution times, "
+    @Operation(operationId = "getDashboardSummary",
+            summary = "Open and overdue work, average response and resolution times, "
             + "on-time rate and distributions by unit, location, category, priority and status")
     Summary summary(@RequestParam(required = false) Instant from,
             @RequestParam(required = false) Instant to,
@@ -40,7 +41,8 @@ class DashboardController {
     }
 
     @GetMapping("/trends")
-    @Operation(summary = "Reports, opened, resolved and closed work per day, week or month",
+    @Operation(operationId = "getDashboardTrends",
+            summary = "Reports, opened, resolved and closed work per day, week or month",
             description = "Points start at midnight in the plant's time zone (Europe/Istanbul).")
     Trends trends(@RequestParam(required = false) Instant from,
             @RequestParam(required = false) Instant to,

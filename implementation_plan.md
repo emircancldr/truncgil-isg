@@ -426,7 +426,7 @@ flowchart LR
 | Dosya ve rapor | AWS SDK (S3), Apache Tika, Apache Commons Imaging, Thumbnailator, Apache POI, OpenPDF |
 | Bildirim | Server-Sent Events, APNs (Pushy), Firebase Cloud Messaging |
 | Veri | PostgreSQL 18, PostGIS, ltree, pgvector (Faz 4), SeaweedFS |
-| Web | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query ve Table, React Hook Form, Zod, orval, MapLibre GL, Terra Draw, Recharts, next-intl, Dexie (IndexedDB), ZXing (QR okuma) |
+| Web | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui, Liquid Glass UI, TanStack Query ve Table, React Hook Form, Zod, orval, MapLibre GL, Terra Draw, Recharts, next-intl, Dexie (IndexedDB), ZXing (QR okuma) |
 | Mobil | React Native, Expo, TypeScript, Expo Router, TanStack Query, Zod, ortak API istemcisi, expo-camera (QR okuma dahil), expo-image-manipulator, expo-location, react-native-maps, expo-sqlite, NetInfo, expo-notifications, expo-secure-store, expo-speech-recognition, EAS Build |
 | Yapay zekâ | Spring AI; Ollama (yerel); Claude, GPT veya Gemini (bulut) |
 | Altyapı | Docker, Docker Compose, Caddy, GitHub Actions, GitHub Container Registry |
@@ -1049,6 +1049,15 @@ erDiagram
 
 - App Router ile rol bazlı rota grupları kullanılır. Sayfalar yalnızca ekran bileşiminden sorumludur; iş mantığı `features/<özellik>/` altında bileşenler, hook'lar, API çağrıları ve şemalar olarak tutulur. Ortak arayüz bileşenleri shadcn/ui tabanlı tasarım sisteminde toplanır.
 - Sunucu verisi TanStack Query ile yönetilir. API istemcisi, tipler ve Zod şemaları OpenAPI sözleşmesinden orval ile üretilir.
+- Görsel dil "liquid glass" (sıvı cam) temasıdır: düğme, sekme, kart, menü ve diyalog gibi öne çıkan
+  yüzeyler [Liquid Glass UI](https://liquidglass.onemorethink.dev/tr/docs) bileşenleriyle çizilir
+  (MIT; shadcn kayıt defterinden `components/liquid-glass/` altına kopyalanır, cam efekti WebGL2 ile
+  çizilir, WebGL2 yoksa düz CSS görünümü kalır). Formlar, tablolar ve diğer bileşenler shadcn/ui ile
+  aynı renk belirteçlerini kullanır.
+- Marka: Trunçgil Teknoloji karanfil amblemi ve "Trunçgil İSG" yazısı. Renkler amblemden gelir:
+  kırmızı `#E31E24` (birincil), turuncu `#E84F28` (vurgu), antrasit `#2B2A29` ve gri `#434242`
+  (metin ve koyu tema yüzeyleri). Logo yaprakları açılan kısa bir animasyonla görünür; hareket
+  azaltma tercihinde animasyon kapanır.
 - Oturum BFF deseniyle yönetilir: token'lar httpOnly ve Secure cookie'lerde tutulur, tarayıcıdaki JavaScript'e açılmaz.
 - Harita MapLibre GL ile çizilir. Alan tanımlama Terra Draw ile yapılır; yoğunluk katmanı MapLibre'nin yerleşik heatmap katmanıyla üretilir.
 - Bildirim formu PWA olarak çalışır: ana ekrana eklenebilir; kamera, konum ve mikrofon tarayıcı izinleriyle kullanılır. Çalışanın bildirim yapmak için uygulama yüklemesi gerekmez.

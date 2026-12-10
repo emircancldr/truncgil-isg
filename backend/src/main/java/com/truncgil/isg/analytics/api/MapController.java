@@ -29,7 +29,8 @@ class MapController {
     }
 
     @GetMapping("/work-orders")
-    @Operation(summary = "Work orders as points, open ones unless a status is given",
+    @Operation(operationId = "getWorkOrderMap",
+            summary = "Work orders as points, open ones unless a status is given",
             description = "At most 2000 points; truncated=true means more matched.")
     FeatureCollection<WorkOrderPin> workOrders(@RequestParam(required = false) String status,
             @RequestParam(required = false) Priority priority,
@@ -38,7 +39,8 @@ class MapController {
     }
 
     @GetMapping("/heatmap")
-    @Operation(summary = "Report density of the period: nearby reports merged with a weight",
+    @Operation(operationId = "getReportHeatmap",
+            summary = "Report density of the period: nearby reports merged with a weight",
             description = "Rejected reports are left out. At most 5000 points.")
     FeatureCollection<HeatPoint> heatmap(@RequestParam(required = false) Instant from,
             @RequestParam(required = false) Instant to,

@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
@@ -40,6 +42,22 @@ class OpenApiContractTest {
                         + "OPENAPI_UPDATE=true ./gradlew test --tests '*OpenApiContractTest' "
                         + "and commit docs/api/openapi.yaml.")
                 .isEqualTo(served);
+    }
+
+    /**
+     * Generated clients name their functions and hooks after operation ids. springdoc numbers
+     * clashing method names ({@code get_7}) in bean order, which shifts when a controller is
+     * added, so every operation names itself.
+     */
+    @Test
+    void everyOperationHasItsOwnStableId() throws Exception {
+        String served = mvc.perform(get("/v3/api-docs.yaml"))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        List<String> ids = Pattern.compile("(?m)^ +operationId: (\\S+)$").matcher(served)
+                .results().map(m -> m.group(1)).toList();
+
+        assertThat(ids).isNotEmpty().doesNotHaveDuplicates()
+                .noneMatch(id -> id.matches(".*_\\d+"));
     }
 
     private static String frozen() throws IOException {

@@ -1,9 +1,9 @@
 package com.truncgil.isg.organization.api;
 
 import com.truncgil.isg.organization.application.EquipmentAdminService;
-import com.truncgil.isg.organization.application.EquipmentView;
 import com.truncgil.isg.organization.application.EquipmentCommands.CreateEquipment;
 import com.truncgil.isg.organization.application.EquipmentCommands.UpdateEquipment;
+import com.truncgil.isg.organization.application.EquipmentView;
 import com.truncgil.isg.shared.api.ETags;
 import com.truncgil.isg.shared.api.PageResponse;
 import com.truncgil.isg.shared.api.Pages;
@@ -43,7 +43,8 @@ class EquipmentAdminController {
     }
 
     @GetMapping
-    @Operation(summary = "Search equipment by code or name, optionally within a location")
+    @Operation(operationId = "searchEquipment",
+            summary = "Search equipment by code or name, optionally within a location")
     PageResponse<EquipmentView> search(@RequestParam(required = false) UUID locationId,
             @RequestParam(required = false) String q,
             @PageableDefault(size = 50, sort = "code") Pageable pageable) {
@@ -52,19 +53,21 @@ class EquipmentAdminController {
     }
 
     @GetMapping("/{id}")
+    @Operation(operationId = "getEquipment")
     ResponseEntity<EquipmentView> get(@PathVariable UUID id) {
         EquipmentView view = service.get(id);
         return ETags.ok(view, view.version());
     }
 
     @PostMapping
-    @Operation(summary = "Create equipment")
+    @Operation(operationId = "createEquipment", summary = "Create equipment")
     ResponseEntity<EquipmentView> create(@Valid @RequestBody CreateEquipment command) {
         EquipmentView view = service.create(command);
         return ETags.created(view.id(), view, view.version());
     }
 
     @PutMapping("/{id}")
+    @Operation(operationId = "updateEquipment")
     ResponseEntity<EquipmentView> update(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody UpdateEquipment command) {
@@ -73,7 +76,7 @@ class EquipmentAdminController {
     }
 
     @PostMapping("/{id}/deactivate")
-    @Operation(summary = "Deactivate equipment")
+    @Operation(operationId = "deactivateEquipment", summary = "Deactivate equipment")
     ResponseEntity<EquipmentView> deactivate(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
         EquipmentView view = service.deactivate(id, ETags.version(ifMatch));

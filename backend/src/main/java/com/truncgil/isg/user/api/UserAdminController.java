@@ -57,7 +57,8 @@ class UserAdminController {
     }
 
     @GetMapping
-    @Operation(summary = "Search users by name, employee number or e-mail")
+    @Operation(operationId = "searchUsers",
+            summary = "Search users by name, employee number or e-mail")
     PageResponse<UserSummary> search(@RequestParam(required = false) String q,
             @RequestParam(required = false) UserStatus status,
             @RequestParam(required = false) UUID unitId,
@@ -68,13 +69,15 @@ class UserAdminController {
     }
 
     @GetMapping("/{id}")
+    @Operation(operationId = "getUser")
     ResponseEntity<UserDetail> get(@PathVariable UUID id) {
         UserDetail user = users.get(id);
         return ETags.ok(user, user.version());
     }
 
     @PostMapping
-    @Operation(summary = "Create a user", description = "Returns a temporary password once; "
+    @Operation(operationId = "createUser",
+            summary = "Create a user", description = "Returns a temporary password once; "
             + "the user must change it at first login.")
     ResponseEntity<TemporaryPassword> create(@Valid @RequestBody CreateUser command) {
         TemporaryPassword result = users.create(command);
@@ -82,6 +85,7 @@ class UserAdminController {
     }
 
     @PutMapping("/{id}")
+    @Operation(operationId = "updateUser")
     ResponseEntity<UserDetail> update(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody UpdateUser command) {
@@ -90,7 +94,8 @@ class UserAdminController {
     }
 
     @PostMapping("/{id}/deactivate")
-    @Operation(summary = "Deactivate a user and end all of their sessions")
+    @Operation(operationId = "deactivateUser",
+            summary = "Deactivate a user and end all of their sessions")
     ResponseEntity<UserDetail> deactivate(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
         UserDetail user = users.deactivate(id, ETags.version(ifMatch));
@@ -98,7 +103,8 @@ class UserAdminController {
     }
 
     @PostMapping("/{id}/activate")
-    @Operation(summary = "Activate a user again and lift a login lock")
+    @Operation(operationId = "activateUser",
+            summary = "Activate a user again and lift a login lock")
     ResponseEntity<UserDetail> activate(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
         UserDetail user = users.activate(id, ETags.version(ifMatch));
@@ -106,32 +112,37 @@ class UserAdminController {
     }
 
     @PostMapping("/{id}/reset-password")
-    @Operation(summary = "Set a temporary password and end all sessions of the user")
+    @Operation(operationId = "resetUserPassword",
+            summary = "Set a temporary password and end all sessions of the user")
     TemporaryPassword resetPassword(@PathVariable UUID id) {
         return users.resetPassword(id);
     }
 
     @PutMapping("/{id}/roles")
-    @Operation(summary = "Replace the system roles granted directly; EMPLOYEE is always kept")
+    @Operation(operationId = "setUserRoles",
+            summary = "Replace the system roles granted directly; EMPLOYEE is always kept")
     UserDetail setRoles(@PathVariable UUID id, @Valid @RequestBody SetRoles command) {
         return access.setRoles(id, command);
     }
 
     @PutMapping("/{id}/units/{unitId}")
-    @Operation(summary = "Add the user to a unit or change the unit role")
+    @Operation(operationId = "putUserMembership",
+            summary = "Add the user to a unit or change the unit role")
     UserDetail putMembership(@PathVariable UUID id, @PathVariable UUID unitId,
             @Valid @RequestBody SetMembership command) {
         return access.putMembership(id, unitId, command);
     }
 
     @DeleteMapping("/{id}/units/{unitId}")
+    @Operation(operationId = "removeUserMembership")
     UserDetail removeMembership(@PathVariable UUID id, @PathVariable UUID unitId) {
         return access.removeMembership(id, unitId);
     }
 
     @PostMapping("/bulk-assign")
     @ResponseStatus(HttpStatus.OK)
-    @Operation(summary = "Grant or revoke roles and assign a unit for many users at once")
+    @Operation(operationId = "bulkAssignUsers",
+            summary = "Grant or revoke roles and assign a unit for many users at once")
     BulkAssignCommand.Result bulkAssign(@Valid @RequestBody BulkAssignCommand command) {
         return bulk.assign(command);
     }

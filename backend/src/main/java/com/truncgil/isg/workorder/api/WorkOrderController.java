@@ -54,7 +54,8 @@ class WorkOrderController {
     }
 
     @GetMapping
-    @Operation(summary = "Work orders in the caller's scope, most urgent first",
+    @Operation(operationId = "searchWorkOrders",
+            summary = "Work orders in the caller's scope, most urgent first",
             description = "overdue=true lists only work that is late.")
     PageResponse<WorkOrderSummary> search(@RequestParam(required = false) WorkOrderStatus status,
             @RequestParam(required = false) UUID unitId,
@@ -70,12 +71,14 @@ class WorkOrderController {
     }
 
     @GetMapping("/{id}")
+    @Operation(operationId = "getWorkOrder")
     ResponseEntity<WorkOrderDetail> get(@PathVariable UUID id) {
         return ok(queries.get(id));
     }
 
     @PostMapping("/{id}/assign")
-    @Operation(summary = "Unit manager assigns or reassigns the work to a unit member")
+    @Operation(operationId = "assignWorkOrder",
+            summary = "Unit manager assigns or reassigns the work to a unit member")
     ResponseEntity<WorkOrderDetail> assign(@PathVariable UUID id,
             @RequestHeader(value = IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody Assign command) {
@@ -83,7 +86,8 @@ class WorkOrderController {
     }
 
     @PostMapping("/{id}/return")
-    @Operation(summary = "Unit manager returns the work to OHS with a reason")
+    @Operation(operationId = "returnWorkOrder",
+            summary = "Unit manager returns the work to OHS with a reason")
     ResponseEntity<WorkOrderDetail> returnToOhs(@PathVariable UUID id,
             @RequestHeader(value = IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody Reason command) {
@@ -91,7 +95,8 @@ class WorkOrderController {
     }
 
     @PostMapping("/{id}/reroute")
-    @Operation(summary = "OHS sends a returned work order to another unit")
+    @Operation(operationId = "rerouteWorkOrder",
+            summary = "OHS sends a returned work order to another unit")
     ResponseEntity<WorkOrderDetail> reroute(@PathVariable UUID id,
             @RequestHeader(value = IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody Reroute command) {
@@ -99,14 +104,15 @@ class WorkOrderController {
     }
 
     @PostMapping("/{id}/start")
-    @Operation(summary = "The assignee starts the work")
+    @Operation(operationId = "startWorkOrder", summary = "The assignee starts the work")
     ResponseEntity<WorkOrderDetail> start(@PathVariable UUID id,
             @RequestHeader(value = IF_MATCH, required = false) String ifMatch) {
         return ok(commands.start(id, ETags.version(ifMatch)));
     }
 
     @PostMapping("/{id}/hold")
-    @Operation(summary = "Pause the work with a reason; the SLA clock keeps running")
+    @Operation(operationId = "holdWorkOrder",
+            summary = "Pause the work with a reason; the SLA clock keeps running")
     ResponseEntity<WorkOrderDetail> hold(@PathVariable UUID id,
             @RequestHeader(value = IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody Hold command) {
@@ -114,13 +120,14 @@ class WorkOrderController {
     }
 
     @PostMapping("/{id}/resume")
+    @Operation(operationId = "resumeWorkOrder")
     ResponseEntity<WorkOrderDetail> resume(@PathVariable UUID id,
             @RequestHeader(value = IF_MATCH, required = false) String ifMatch) {
         return ok(commands.resume(id, ETags.version(ifMatch)));
     }
 
     @PostMapping("/{id}/resolve")
-    @Operation(summary = "The assignee finishes the repair",
+    @Operation(operationId = "resolveWorkOrder", summary = "The assignee finishes the repair",
             description = "Needs a resolution note and at least one \"after\" photo uploaded "
                     + "with purpose EVIDENCE.")
     ResponseEntity<WorkOrderDetail> resolve(@PathVariable UUID id,
@@ -130,14 +137,16 @@ class WorkOrderController {
     }
 
     @PostMapping("/{id}/verify")
-    @Operation(summary = "OHS accepts the repair and closes the work order and its reports")
+    @Operation(operationId = "verifyWorkOrder",
+            summary = "OHS accepts the repair and closes the work order and its reports")
     ResponseEntity<WorkOrderDetail> verify(@PathVariable UUID id,
             @RequestHeader(value = IF_MATCH, required = false) String ifMatch) {
         return ok(commands.verify(id, ETags.version(ifMatch)));
     }
 
     @PostMapping("/{id}/reopen")
-    @Operation(summary = "OHS sends the work back to the same person with a reason")
+    @Operation(operationId = "reopenWorkOrder",
+            summary = "OHS sends the work back to the same person with a reason")
     ResponseEntity<WorkOrderDetail> reopen(@PathVariable UUID id,
             @RequestHeader(value = IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody Reason command) {
@@ -145,7 +154,8 @@ class WorkOrderController {
     }
 
     @PostMapping("/{id}/cancel")
-    @Operation(summary = "OHS cancels the work order; its reports go back to review")
+    @Operation(operationId = "cancelWorkOrder",
+            summary = "OHS cancels the work order; its reports go back to review")
     ResponseEntity<WorkOrderDetail> cancel(@PathVariable UUID id,
             @RequestHeader(value = IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody Reason command) {
@@ -153,7 +163,7 @@ class WorkOrderController {
     }
 
     @PostMapping("/{id}/due-dates")
-    @Operation(summary = "OHS moves the due dates with a reason")
+    @Operation(operationId = "changeDueDates", summary = "OHS moves the due dates with a reason")
     ResponseEntity<WorkOrderDetail> changeDueDates(@PathVariable UUID id,
             @RequestHeader(value = IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody ChangeDueDates command) {

@@ -49,7 +49,8 @@ class ReportController {
 
     @PostMapping
     @PreAuthorize("hasAuthority('report.create')")
-    @Operation(summary = "Send a hazard report", description = "Generate one Idempotency-Key "
+    @Operation(operationId = "submitReport",
+            summary = "Send a hazard report", description = "Generate one Idempotency-Key "
             + "(UUID) per report and resend with the same key; a resend returns the first "
             + "report with the Idempotent-Replayed header instead of creating a second one.")
     ResponseEntity<ReportDetail> submit(
@@ -64,7 +65,8 @@ class ReportController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('report.review')")
-    @Operation(summary = "All reports for the OHS specialists, newest first",
+    @Operation(operationId = "searchReports",
+            summary = "All reports for the OHS specialists, newest first",
             description = "q searches the description with Turkish word stems; locationId "
                     + "includes every location below it.")
     PageResponse<ReportSummary> search(@RequestParam(required = false) ReportStatus status,
@@ -82,7 +84,8 @@ class ReportController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "One report; only its reporter and OHS specialists can see it")
+    @Operation(operationId = "getReport",
+            summary = "One report; only its reporter and OHS specialists can see it")
     ResponseEntity<ReportDetail> get(@PathVariable UUID id) {
         ReportDetail report = queries.get(id);
         return ETags.ok(report, report.version());

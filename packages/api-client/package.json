@@ -1,0 +1,29 @@
+{
+  "name": "@isg/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API client, TanStack Query hooks and Zod schemas generated from docs/api/openapi.yaml",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./zod": "./src/zod.ts"
+  },
+  "scripts": {
+    "generate": "orval --config ./orval.config.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5",
+    "react": "^19"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "5.108.7",
+    "@types/react": "^19.3.3",
+    "orval": "8.52.0",
+    "react": "19.3.1",
+    "typescript": "5.9.3"
+  }
+}

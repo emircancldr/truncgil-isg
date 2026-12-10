@@ -50,7 +50,8 @@ class MyNotificationsController {
     }
 
     @GetMapping
-    @Operation(summary = "My notifications, newest first; unread=true for unread ones only")
+    @Operation(operationId = "listNotifications",
+            summary = "My notifications, newest first; unread=true for unread ones only")
     CursorPage<NotificationView> list(@RequestParam(required = false) UUID before,
             @RequestParam(defaultValue = "false") boolean unread,
             @RequestParam(defaultValue = "50") int limit) {
@@ -58,19 +59,20 @@ class MyNotificationsController {
     }
 
     @GetMapping("/unread-count")
+    @Operation(operationId = "getUnreadNotificationCount")
     UnreadCount unreadCount() {
         return new UnreadCount(center.unreadCount());
     }
 
     @PostMapping("/{id}/read")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Mark one of my notifications read")
+    @Operation(operationId = "markNotificationRead", summary = "Mark one of my notifications read")
     void markRead(@PathVariable UUID id) {
         center.markRead(id);
     }
 
     @PostMapping("/read-all")
-    @Operation(summary = "Mark all my notifications read")
+    @Operation(operationId = "markAllNotificationsRead", summary = "Mark all my notifications read")
     Updated markAllRead() {
         return new Updated(center.markAllRead());
     }
@@ -81,7 +83,8 @@ class MyNotificationsController {
      * {@code Last-Event-ID} first receives what it missed (up to 100).
      */
     @GetMapping(path = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    @Operation(summary = "Live stream of my new notifications (SSE)")
+    @Operation(operationId = "streamNotifications",
+            summary = "Live stream of my new notifications (SSE)")
     SseEmitter stream(@RequestHeader(value = "Last-Event-ID", required = false) UUID lastId) {
         UUID me = currentUser.require().id();
         List<NotificationView> missed = lastId == null ? List.of() : center.since(me, lastId);

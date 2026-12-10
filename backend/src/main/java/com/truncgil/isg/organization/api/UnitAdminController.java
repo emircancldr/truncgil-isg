@@ -1,9 +1,9 @@
 package com.truncgil.isg.organization.api;
 
 import com.truncgil.isg.organization.application.UnitAdminService;
-import com.truncgil.isg.organization.application.UnitView;
 import com.truncgil.isg.organization.application.UnitCommands.CreateUnit;
 import com.truncgil.isg.organization.application.UnitCommands.RenameUnit;
+import com.truncgil.isg.organization.application.UnitView;
 import com.truncgil.isg.shared.api.ETags;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,24 +36,27 @@ class UnitAdminController {
     }
 
     @GetMapping
+    @Operation(operationId = "listUnits")
     List<UnitView> list() {
         return service.list();
     }
 
     @GetMapping("/{id}")
+    @Operation(operationId = "getUnit")
     ResponseEntity<UnitView> get(@PathVariable UUID id) {
         UnitView view = service.get(id);
         return ETags.ok(view, view.version());
     }
 
     @PostMapping
-    @Operation(summary = "Create a unit or a sub unit")
+    @Operation(operationId = "createUnit", summary = "Create a unit or a sub unit")
     ResponseEntity<UnitView> create(@Valid @RequestBody CreateUnit command) {
         UnitView view = service.create(command);
         return ETags.created(view.id(), view, view.version());
     }
 
     @PutMapping("/{id}")
+    @Operation(operationId = "updateUnit")
     ResponseEntity<UnitView> update(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
             @Valid @RequestBody RenameUnit command) {
@@ -62,7 +65,8 @@ class UnitAdminController {
     }
 
     @PostMapping("/{id}/deactivate")
-    @Operation(summary = "Deactivate a unit without active sub units")
+    @Operation(operationId = "deactivateUnit",
+            summary = "Deactivate a unit without active sub units")
     ResponseEntity<UnitView> deactivate(@PathVariable UUID id,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
         UnitView view = service.deactivate(id, ETags.version(ifMatch));
