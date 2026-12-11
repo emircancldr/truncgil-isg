@@ -1,19 +1,20 @@
-import { completeUpload, requestUpload } from "@isg/api-client";
+import { completeUpload, requestUpload, type RequestUploadPurpose } from "@isg/api-client";
 
 /**
  * Uploads one file the way the API wants it (implementation plan, section 9.5): a signed
  * address from the API, a PUT straight to object storage (XMLHttpRequest, for progress), then
- * "complete" so the API checks the file. Returns the attachment id to put on the report.
+ * "complete" so the API checks the file. Returns the attachment id to put on the report, or
+ * with purpose EVIDENCE on the work order its assignee resolves.
  */
 export async function uploadMedia(
   blob: Blob,
   contentType: string,
   onProgress?: (fraction: number) => void,
   signal?: AbortSignal,
+  purpose: RequestUploadPurpose = "REPORT",
 ): Promise<string> {
-  const ticket = (
-    await requestUpload({ purpose: "REPORT", contentType, sizeBytes: blob.size }, { signal })
-  ).data;
+  const ticket = (await requestUpload({ purpose, contentType, sizeBytes: blob.size }, { signal }))
+    .data;
   if (!ticket.uploadUrl || !ticket.attachmentId) {
     throw new Error("Upload ticket is incomplete");
   }

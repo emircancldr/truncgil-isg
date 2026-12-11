@@ -8,17 +8,19 @@ import { cn } from "@/lib/utils";
 
 import type { MediaItem } from "../media/use-media";
 
-const GALLERY_TYPES =
-  "image/jpeg,image/png,image/heic,image/heif,image/webp,video/mp4,video/quicktime";
+const PHOTO_TYPES = "image/jpeg,image/png,image/heic,image/heif,image/webp";
+const GALLERY_TYPES = `${PHOTO_TYPES},video/mp4,video/quicktime`;
 
 type Props = {
   items: MediaItem[];
   onAdd: (files: FileList) => void;
   onRemove: (localId: string) => void;
   onRetry: (localId: string) => void;
+  /** Camera and gallery photos only, for the "after" photos of a repair. */
+  photosOnly?: boolean;
 };
 
-export function MediaPicker({ items, onAdd, onRemove, onRetry }: Props) {
+export function MediaPicker({ items, onAdd, onRemove, onRetry, photosOnly = false }: Props) {
   const t = useTranslations("report.media");
   const photoInput = useRef<HTMLInputElement>(null);
   const videoInput = useRef<HTMLInputElement>(null);
@@ -39,20 +41,22 @@ export function MediaPicker({ items, onAdd, onRemove, onRetry }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-3 gap-2.5">
-        {sources.map(({ key, icon: Icon, input }) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => input.current?.click()}
-            className="group flex flex-col items-center gap-2 rounded-2xl border border-border/70 bg-card/60 px-2 py-4 text-sm font-medium backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
-          >
-            <span className="grid size-11 place-items-center rounded-2xl bg-accent text-accent-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-              <Icon className="size-5" aria-hidden />
-            </span>
-            {t(key)}
-          </button>
-        ))}
+      <div className={cn("grid gap-2.5", photosOnly ? "grid-cols-2" : "grid-cols-3")}>
+        {sources.map(({ key, icon: Icon, input }) =>
+          photosOnly && key === "video" ? null : (
+            <button
+              key={key}
+              type="button"
+              onClick={() => input.current?.click()}
+              className="group flex flex-col items-center gap-2 rounded-2xl border border-border/70 bg-card/60 px-2 py-4 text-sm font-medium backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+            >
+              <span className="grid size-11 place-items-center rounded-2xl bg-accent text-accent-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <Icon className="size-5" aria-hidden />
+              </span>
+              {t(key)}
+            </button>
+          ),
+        )}
       </div>
       <input
         ref={photoInput}
@@ -73,7 +77,7 @@ export function MediaPicker({ items, onAdd, onRemove, onRetry }: Props) {
       <input
         ref={galleryInput}
         type="file"
-        accept={GALLERY_TYPES}
+        accept={photosOnly ? PHOTO_TYPES : GALLERY_TYPES}
         multiple
         className="hidden"
         onChange={onChange}

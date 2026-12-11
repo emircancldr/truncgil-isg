@@ -28,6 +28,8 @@ const RULES = new Set([
   "NOTE_REQUIRED",
   "SAME_ASSIGNEE",
   "INVALID_ASSIGNEE",
+  "RESOLUTION_NOTE_REQUIRED",
+  "INVALID_ATTACHMENT",
 ]);
 
 const CONFLICTS: Record<string, string> = {

@@ -1,5 +1,6 @@
 "use client";
 
+import type { RequestUploadPurpose } from "@isg/api-client";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { uploadMedia } from "../upload";
@@ -25,9 +26,10 @@ export type MediaError = MediaProblem | "DECODE" | "UPLOAD";
 /**
  * The photos and video of the report being written. Each file is checked against the API's
  * limits, photos are turned into JPEGs of at most 2048 px, and files upload as soon as they are
- * ready while online; offline they wait and the queue uploads them later.
+ * ready while online; offline they wait and the queue uploads them later. With purpose EVIDENCE
+ * they are the "after" photos of a repair.
  */
-export function useMedia() {
+export function useMedia(purpose: RequestUploadPurpose = "REPORT") {
   const [items, setItems] = useState<MediaItem[]>([]);
   const [error, setError] = useState<MediaError | null>(null);
   const itemsRef = useRef<MediaItem[]>([]);
@@ -60,6 +62,7 @@ export function useMedia() {
         item.mimeType,
         (progress) => update(item.localId, { progress }),
         controller.signal,
+        purpose,
       )
         .then((attachmentId) =>
           update(item.localId, { status: "uploaded", attachmentId, progress: 1 }),
@@ -77,7 +80,7 @@ export function useMedia() {
         })
         .finally(() => uploads.current.delete(item.localId));
     },
-    [update],
+    [update, purpose],
   );
 
   const add = useCallback(

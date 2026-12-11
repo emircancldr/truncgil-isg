@@ -369,7 +369,9 @@
         "EVIDENCE_REQUIRED": "Onarım fotoğrafı olmadan iş kapatılamaz.",
         "NOTE_REQUIRED": "Bir not yazın.",
         "SAME_ASSIGNEE": "İş zaten bu kişiye atanmış. Başka bir personel seçin.",
-        "INVALID_ASSIGNEE": "İş yalnızca birimin aktif bir üyesine atanabilir. Listeyi yenileyip yeniden seçin."
+        "INVALID_ASSIGNEE": "İş yalnızca birimin aktif bir üyesine atanabilir. Listeyi yenileyip yeniden seçin.",
+        "RESOLUTION_NOTE_REQUIRED": "Yapılan işi yazın.",
+        "INVALID_ATTACHMENT": "Fotoğraflardan biri kullanılamıyor (süresi dolmuş ya da başka bir işe ait). Kaldırıp yeniden ekleyin."
       }
     },
     "queue": {
@@ -605,6 +607,80 @@
       "submit": "İade et",
       "sending": "Gönderiliyor…",
       "cancel": "Vazgeç"
+    }
+  },
+  "tasks": {
+    "due": {
+      "response": "Müdahale termini: {at}",
+      "resolution": "Çözüm termini: {at}",
+      "overdue": "Termin geçti: {at}"
+    },
+    "list": {
+      "title": "Görevlerim",
+      "status": "Görev durumu",
+      "tabs": {
+        "active": "Aktif",
+        "done": "Tamamlanan"
+      },
+      "count": "{count, plural, =0 {Görev yok} other {# görev}}",
+      "empty": {
+        "active": "Üzerinizde açık görev yok. Size bir iş atandığında burada görünecek.",
+        "done": "Henüz tamamladığınız bir görev yok."
+      },
+      "loadError": "Görevler yüklenemedi.",
+      "loadMore": "Daha fazla"
+    },
+    "task": {
+      "back": "Görevlerim",
+      "notFound": "Görev bulunamadı; size atanmamış ya da kaldırılmış olabilir.",
+      "loadError": "Görev yüklenemedi.",
+      "interim": "Geçici önlem",
+      "onHold": "Beklemede: {reason}",
+      "reportedText": "Bildirimde yazılan",
+      "place": "Yer",
+      "reportPhotos": "Bildirilen durum",
+      "location": "Konum",
+      "locationNote": "Konum notu",
+      "repair": "Onarım",
+      "repairPhotos": "Onarım fotoğrafları",
+      "next": "Sıradaki adım",
+      "history": "İşin geçmişi"
+    },
+    "actions": {
+      "start": "İşe başla",
+      "startBody": "Sahaya gidip işe başladığınızda işaretleyin; müdahale süresi burada durur.",
+      "notYours": "Bu iş başka bir personele atanmış. İşe başlamak ve tamamlamak atanan kişiye ait.",
+      "step": "İşlem",
+      "tabs": {
+        "resolve": "Tamamla",
+        "hold": "Beklet"
+      },
+      "holdReason": "Bekleme nedeni",
+      "holdNote": "Not",
+      "holdNoteHint": "Neyin beklendiğini ve ne zaman devam edilebileceğini yazın.",
+      "holdNoteRequired": "\"Diğer\" seçildiğinde bir not yazın.",
+      "hold": "Beklemeye al",
+      "resume": "İşe devam et",
+      "resumeBody": "Beklenen şey geldiyse işe devam edin; çözüm süresi kaldığı yerden işler.",
+      "photos": "Onarım sonrası fotoğraflar",
+      "photosHint": "En az 1, en fazla 5 fotoğraf. İSG uzmanı bunları bildirilen durumla karşılaştırır.",
+      "photosRequired": "En az bir onarım fotoğrafı ekleyin.",
+      "photosPending": "Fotoğrafların yüklenmesini bekleyin ya da yüklenemeyenleri kaldırın.",
+      "resolveNote": "Yapılan iş",
+      "resolveNoteHint": "Neyin onarıldığını ya da değiştirildiğini kısaca yazın.",
+      "noteRequired": "Yapılan işi yazın.",
+      "resolve": "İşi tamamla",
+      "sending": "Gönderiliyor…",
+      "resolved": "İş tamamlandı. İSG uzmanının doğrulaması bekleniyor.",
+      "closed": "İş doğrulandı ve kapatıldı.",
+      "nothing": "Bu iş üzerinde yapabileceğiniz bir işlem yok."
+    },
+    "holdReasons": {
+      "MATERIAL": "Malzeme bekleniyor",
+      "APPROVAL": "Onay bekleniyor",
+      "CONTRACTOR": "Yüklenici bekleniyor",
+      "PRODUCTION_STOP": "Üretimin durması bekleniyor",
+      "OTHER": "Diğer"
     }
   }
 }

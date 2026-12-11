@@ -4,6 +4,7 @@ import { useListMyTeams, useSearchWorkOrders, type WorkOrderSummary } from "@isg
 import { keepPreviousData } from "@tanstack/react-query";
 import { AlarmClock, Inbox, UserRound } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 
 import { GlassButton, GlassCard, GlassTabs } from "@/components/liquid-glass";
@@ -213,9 +214,13 @@ function WorkRow({
           <WorkOrderStatusChip status={wo.status} />
           {unit ? <span className="text-xs text-muted-foreground">{unit}</span> : null}
         </div>
-        <p id={titleId} className="line-clamp-2 font-medium">
+        <Link
+          id={titleId}
+          href={`/gorevlerim/${wo.id}`}
+          className="line-clamp-2 w-fit font-medium hover:text-primary hover:underline focus-visible:rounded-md focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+        >
           {wo.title}
-        </p>
+        </Link>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <UserRound className="size-3.5" aria-hidden />

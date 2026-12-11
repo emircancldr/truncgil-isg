@@ -58,6 +58,11 @@ by state. Work that is not started yet can be assigned, handed to another member
 OHS with a reason; the dialogs read the work order first for the version they send in `If-Match`.
 GlassDialog needs `allowDialogs()` from `features/isg/test-utils.tsx` to open under jsdom.
 
+`/gorevlerim` lists the work assigned to the signed-in person; `/gorevlerim/[id]` shows the
+reported photos and place (never the reporter) and the next step: start, hold with a reason,
+resume, or resolve with a note and 1–5 photos uploaded with purpose `EVIDENCE`. Only the
+assignee starts and resolves; the unit manager can hold and resume.
+
 ## Session (BFF)
 
 The browser never sees a token. `/api/auth/login` signs in at the API and stores the access and
