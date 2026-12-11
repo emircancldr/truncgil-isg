@@ -66,7 +66,8 @@ public class ReportQueryService implements ReportVisibility, ReportContacts {
     /** One report; a closed one also says how it was resolved, with the repair photos. */
     public ReportDetail get(UUID id) {
         HazardReport report = loadVisible(id, currentUser.require());
-        return ReportDetail.of(report, attachments.forReport(id), closure(report));
+        return ReportDetail.of(report, attachments.forReport(id), closure(report),
+                queries.context(id));
     }
 
     private ReportClosure closure(HazardReport report) {

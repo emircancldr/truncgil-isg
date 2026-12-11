@@ -122,6 +122,19 @@ export const SubmitReportResponse = zod.object({
   "resolvedAt": zod.iso.datetime({"offset":true}).optional(),
   "woNo": zod.string().optional()
 }).optional(),
+  "context": zod.object({
+  "categoryName": zod.string().optional(),
+  "equipmentName": zod.string().optional(),
+  "locationName": zod.string().optional(),
+  "reporterName": zod.string().optional(),
+  "siteName": zod.string().optional(),
+  "workOrder": zod.object({
+  "id": zod.uuid().optional(),
+  "linkType": zod.string().optional(),
+  "status": zod.string().optional(),
+  "woNo": zod.string().optional()
+}).optional()
+}).optional(),
   "createdAt": zod.iso.datetime({"offset":true}).optional(),
   "description": zod.string().optional(),
   "equipmentId": zod.uuid().optional(),
@@ -179,6 +192,19 @@ export const GetReportResponse = zod.object({
   "resolutionNote": zod.string().optional(),
   "resolvedAt": zod.iso.datetime({"offset":true}).optional(),
   "woNo": zod.string().optional()
+}).optional(),
+  "context": zod.object({
+  "categoryName": zod.string().optional(),
+  "equipmentName": zod.string().optional(),
+  "locationName": zod.string().optional(),
+  "reporterName": zod.string().optional(),
+  "siteName": zod.string().optional(),
+  "workOrder": zod.object({
+  "id": zod.uuid().optional(),
+  "linkType": zod.string().optional(),
+  "status": zod.string().optional(),
+  "woNo": zod.string().optional()
+}).optional()
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}).optional(),
   "description": zod.string().optional(),
@@ -266,6 +292,19 @@ export const ConvertReportResponse = zod.object({
   "resolvedAt": zod.iso.datetime({"offset":true}).optional(),
   "woNo": zod.string().optional()
 }).optional(),
+  "context": zod.object({
+  "categoryName": zod.string().optional(),
+  "equipmentName": zod.string().optional(),
+  "locationName": zod.string().optional(),
+  "reporterName": zod.string().optional(),
+  "siteName": zod.string().optional(),
+  "workOrder": zod.object({
+  "id": zod.uuid().optional(),
+  "linkType": zod.string().optional(),
+  "status": zod.string().optional(),
+  "woNo": zod.string().optional()
+}).optional()
+}).optional(),
   "createdAt": zod.iso.datetime({"offset":true}).optional(),
   "description": zod.string().optional(),
   "equipmentId": zod.uuid().optional(),
@@ -338,6 +377,19 @@ export const LinkReportResponse = zod.object({
   "resolutionNote": zod.string().optional(),
   "resolvedAt": zod.iso.datetime({"offset":true}).optional(),
   "woNo": zod.string().optional()
+}).optional(),
+  "context": zod.object({
+  "categoryName": zod.string().optional(),
+  "equipmentName": zod.string().optional(),
+  "locationName": zod.string().optional(),
+  "reporterName": zod.string().optional(),
+  "siteName": zod.string().optional(),
+  "workOrder": zod.object({
+  "id": zod.uuid().optional(),
+  "linkType": zod.string().optional(),
+  "status": zod.string().optional(),
+  "woNo": zod.string().optional()
+}).optional()
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}).optional(),
   "description": zod.string().optional(),
@@ -417,6 +469,19 @@ export const RejectReportResponse = zod.object({
   "resolvedAt": zod.iso.datetime({"offset":true}).optional(),
   "woNo": zod.string().optional()
 }).optional(),
+  "context": zod.object({
+  "categoryName": zod.string().optional(),
+  "equipmentName": zod.string().optional(),
+  "locationName": zod.string().optional(),
+  "reporterName": zod.string().optional(),
+  "siteName": zod.string().optional(),
+  "workOrder": zod.object({
+  "id": zod.uuid().optional(),
+  "linkType": zod.string().optional(),
+  "status": zod.string().optional(),
+  "woNo": zod.string().optional()
+}).optional()
+}).optional(),
   "createdAt": zod.iso.datetime({"offset":true}).optional(),
   "description": zod.string().optional(),
   "equipmentId": zod.uuid().optional(),
@@ -485,6 +550,19 @@ export const ReviewReportResponse = zod.object({
   "resolutionNote": zod.string().optional(),
   "resolvedAt": zod.iso.datetime({"offset":true}).optional(),
   "woNo": zod.string().optional()
+}).optional(),
+  "context": zod.object({
+  "categoryName": zod.string().optional(),
+  "equipmentName": zod.string().optional(),
+  "locationName": zod.string().optional(),
+  "reporterName": zod.string().optional(),
+  "siteName": zod.string().optional(),
+  "workOrder": zod.object({
+  "id": zod.uuid().optional(),
+  "linkType": zod.string().optional(),
+  "status": zod.string().optional(),
+  "woNo": zod.string().optional()
+}).optional()
 }).optional(),
   "createdAt": zod.iso.datetime({"offset":true}).optional(),
   "description": zod.string().optional(),

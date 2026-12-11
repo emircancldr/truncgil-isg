@@ -8,6 +8,7 @@
 import type { AttachmentInfo } from './attachmentInfo';
 import type { Point } from './point';
 import type { ReportClosure } from './reportClosure';
+import type { ReportContext } from './reportContext';
 import type { ReportDetailSource } from './reportDetailSource';
 import type { ReportDetailStatus } from './reportDetailStatus';
 import type { ReportDetailType } from './reportDetailType';
@@ -16,6 +17,7 @@ export interface ReportDetail {
   attachments?: AttachmentInfo[];
   categoryId?: string;
   closure?: ReportClosure;
+  context?: ReportContext;
   createdAt?: string;
   description?: string;
   equipmentId?: string;

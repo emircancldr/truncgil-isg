@@ -7,6 +7,7 @@ import com.truncgil.isg.organization.OrganizationLookup;
 import com.truncgil.isg.report.ReportActivity;
 import com.truncgil.isg.report.ReportSubmitted;
 import com.truncgil.isg.report.application.PlaceResolver.Place;
+import com.truncgil.isg.report.application.ReportViews.ReportContext;
 import com.truncgil.isg.report.application.ReportViews.ReportDetail;
 import com.truncgil.isg.report.application.ReportViews.SubmitResult;
 import com.truncgil.isg.report.domain.HazardReport;
@@ -98,8 +99,8 @@ public class ReportService {
                 null, report.getStatus().name(), reporterId,
                 Map.of("type", report.getType().name(), "source", report.getSource().name(),
                         "attachments", Integer.toString(linked.size())), clock.instant()));
-        return new SubmitResult(ReportDetail.of(report, attachments.forReport(report.getId())),
-                false);
+        return new SubmitResult(ReportDetail.of(report, attachments.forReport(report.getId()),
+                ReportContext.NONE), false);
     }
 
     private static void checkMedia(SubmitReport command, List<AttachmentInfo> linked) {
@@ -124,7 +125,8 @@ public class ReportService {
                                 "This Idempotency-Key was used for another report.");
                     }
                     return new SubmitResult(
-                            ReportDetail.of(report, attachments.forReport(report.getId())), true);
+                            ReportDetail.of(report, attachments.forReport(report.getId()),
+                                    ReportContext.NONE), true);
                 }));
     }
 }

@@ -2,6 +2,8 @@ package com.truncgil.isg.report.infrastructure;
 
 import com.truncgil.isg.report.application.ReportFilter;
 import com.truncgil.isg.report.application.ReportQueries;
+import com.truncgil.isg.report.application.ReportViews.LinkedWorkOrder;
+import com.truncgil.isg.report.application.ReportViews.ReportContext;
 import com.truncgil.isg.report.application.ReportViews.ReportSummary;
 import com.truncgil.isg.report.domain.ReportSource;
 import com.truncgil.isg.report.domain.ReportStatus;
@@ -71,6 +73,20 @@ class JdbcReportQueries implements ReportQueries {
             ORDER BY r.created_at ASC, r.id ASC
             LIMIT :limit OFFSET :offset""";
 
+    private static final String CONTEXT = """
+            SELECT u.full_name AS reporter_name, s.name AS site_name, l.name AS location_name,
+                   e.name AS equipment_name, c.name AS category_name,
+                   w.id AS wo_id, w.wo_no, w.status AS wo_status, wr.link_type
+            FROM hazard_report r
+            JOIN app_user u ON u.id = r.reporter_id
+            LEFT JOIN site s ON s.id = r.site_id
+            LEFT JOIN location l ON l.id = r.location_id
+            LEFT JOIN equipment e ON e.id = r.equipment_id
+            LEFT JOIN category c ON c.id = r.category_id
+            LEFT JOIN work_order_report wr ON wr.report_id = r.id AND wr.unlinked_at IS NULL
+            LEFT JOIN work_order w ON w.id = wr.work_order_id
+            WHERE r.id = :id""";
+
     private final JdbcClient jdbc;
 
     JdbcReportQueries(JdbcClient jdbc) {
@@ -87,6 +103,19 @@ class JdbcReportQueries implements ReportQueries {
                 .params(params)
                 .query(JdbcReportQueries::row).list();
         return new PageImpl<>(rows, pageable, total);
+    }
+
+    @Override
+    public ReportContext context(UUID reportId) {
+        return jdbc.sql(CONTEXT).param("id", reportId)
+                .query((rs, rowNum) -> new ReportContext(rs.getString("reporter_name"),
+                        rs.getString("site_name"), rs.getString("location_name"),
+                        rs.getString("equipment_name"), rs.getString("category_name"),
+                        rs.getObject("wo_id", UUID.class) == null ? null
+                                : new LinkedWorkOrder(rs.getObject("wo_id", UUID.class),
+                                        rs.getString("wo_no"), rs.getString("wo_status"),
+                                        rs.getString("link_type"))))
+                .optional().orElse(ReportContext.NONE);
     }
 
     private static Map<String, Object> params(ReportFilter f) {

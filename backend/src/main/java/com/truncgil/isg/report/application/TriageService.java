@@ -34,15 +34,18 @@ public class TriageService {
     private final HazardReportRepository reports;
     private final WorkOrders workOrders;
     private final Attachments attachments;
+    private final ReportQueries queries;
     private final CurrentUserProvider currentUser;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     TriageService(HazardReportRepository reports, WorkOrders workOrders, Attachments attachments,
-            CurrentUserProvider currentUser, ApplicationEventPublisher events, Clock clock) {
+            ReportQueries queries, CurrentUserProvider currentUser,
+            ApplicationEventPublisher events, Clock clock) {
         this.reports = reports;
         this.workOrders = workOrders;
         this.attachments = attachments;
+        this.queries = queries;
         this.currentUser = currentUser;
         this.events = events;
         this.clock = clock;
@@ -113,8 +116,8 @@ public class TriageService {
 
     private TriageResult result(HazardReport report, WorkOrderRef workOrder) {
         HazardReport saved = reports.saveAndFlush(report);
-        return new TriageResult(ReportDetail.of(saved, attachments.forReport(saved.getId())),
-                workOrder);
+        return new TriageResult(ReportDetail.of(saved, attachments.forReport(saved.getId()),
+                queries.context(saved.getId())), workOrder);
     }
 
     private static <T> T orDefault(T value, T fallback) {

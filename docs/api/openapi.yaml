@@ -3578,6 +3578,18 @@ components:
           format: uuid
       required:
       - workOrderId
+    LinkedWorkOrder:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        linkType:
+          type: string
+        status:
+          type: string
+        woNo:
+          type: string
     LocationRef:
       type: object
       properties:
@@ -3925,6 +3937,21 @@ components:
           format: date-time
         woNo:
           type: string
+    ReportContext:
+      type: object
+      properties:
+        categoryName:
+          type: string
+        equipmentName:
+          type: string
+        locationName:
+          type: string
+        reporterName:
+          type: string
+        siteName:
+          type: string
+        workOrder:
+          $ref: "#/components/schemas/LinkedWorkOrder"
     ReportDetail:
       type: object
       properties:
@@ -3937,6 +3964,8 @@ components:
           format: uuid
         closure:
           $ref: "#/components/schemas/ReportClosure"
+        context:
+          $ref: "#/components/schemas/ReportContext"
         createdAt:
           type: string
           format: date-time

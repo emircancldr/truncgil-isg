@@ -71,6 +71,21 @@ class TriageLookupIntegrationTest extends WorkflowTestSupport {
     }
 
     @Test
+    void reportNamesItsReporterAndTheWorkOrderItWentTo() throws Exception {
+        String report = reviewedReport();
+        mvc.perform(get("/api/v1/reports/" + report).with(as(specialist)))
+                .andExpect(jsonPath("$.context.reporterName").value("Test Kullanıcı"))
+                .andExpect(jsonPath("$.context.workOrder").doesNotExist());
+
+        String wo = workOrderFrom(report);
+
+        mvc.perform(get("/api/v1/reports/" + report).with(as(specialist)))
+                .andExpect(jsonPath("$.context.workOrder.id").value(wo))
+                .andExpect(jsonPath("$.context.workOrder.status").value("OPEN"))
+                .andExpect(jsonPath("$.context.workOrder.linkType").value("ORIGIN"));
+    }
+
+    @Test
     void specialistsReadActiveUnitsAndSlaTerms() throws Exception {
         Unit retired = new Unit(unique("U"), "Kapanan Birim", UnitType.UNIT);
         retired.deactivate();

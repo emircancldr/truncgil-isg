@@ -415,6 +415,43 @@
       "previous": "Önceki sayfa",
       "next": "Sonraki sayfa",
       "page": "Sayfa {page} / {pages}"
+    },
+    "review": {
+      "back": "Değerlendirme listesi",
+      "notFound": "Bildirim bulunamadı.",
+      "loadError": "Bildirim yüklenemedi.",
+      "media": "Fotoğraf ve video",
+      "location": "Konum",
+      "locationNote": "Konum notu",
+      "facts": {
+        "type": "Tür",
+        "category": "Kategori",
+        "place": "Yer",
+        "equipment": "Ekipman",
+        "reporter": "Bildiren",
+        "source": "Gönderildiği yer",
+        "reportedAt": "Bildirim zamanı",
+        "none": "Belirtilmemiş"
+      },
+      "source": {
+        "WEB": "Web",
+        "IOS": "iOS uygulaması",
+        "ANDROID": "Android uygulaması"
+      },
+      "panel": {
+        "newTitle": "Yeni bildirim",
+        "newBody": "Bildirim henüz kimse tarafından ele alınmadı. İncelemeye aldığınızda bildiren kişi bunu görür ve karar adımları açılır.",
+        "start": "İncelemeye al",
+        "starting": "Alınıyor…",
+        "reviewTitle": "İncelemede",
+        "reviewBody": "{at} tarihinden beri incelemede. Bildirimi reddedebilir, açık bir iş emrine bağlayabilir ya da yeni bir iş emrine dönüştürebilirsiniz.",
+        "convertedTitle": "İş emrine dönüştürüldü",
+        "convertedBody": "Onarım bu iş emri üzerinden takip ediliyor. İş tamamlandığında doğrulama listesine düşer.",
+        "linkedTitle": "Mevcut iş emrine bağlandı",
+        "linkedBody": "Aynı tehlike için açılmış iş emrine mükerrer olarak bağlandı; o iş kapanınca bu bildirim de kapanır.",
+        "rejectedTitle": "Reddedildi",
+        "closedTitle": "Giderildi"
+      }
     }
   }
 }
