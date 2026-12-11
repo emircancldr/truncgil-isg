@@ -36,6 +36,7 @@ vi.mock("@isg/api-client", async (importOriginal) => {
       }),
     useListCatalogSites: () => loaded([]),
     useGetWorkOrderTimeline: () => loaded({ items: [] }),
+    useListWorkOrderComments: () => loaded({ items: [] }),
     startWorkOrder: api.startWorkOrder,
     holdWorkOrder: api.holdWorkOrder,
     resumeWorkOrder: api.resumeWorkOrder,

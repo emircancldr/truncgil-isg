@@ -32,6 +32,8 @@ vi.mock("@isg/api-client", async (importOriginal) => {
       },
     }),
     useGetWorkOrderTimeline: () => ({ isPending: true }),
+    useListReportComments: () => ({ isPending: true }),
+    useListWorkOrderComments: () => ({ isPending: true }),
     reviewReport: api.reviewReport,
   };
 });

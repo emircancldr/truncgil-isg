@@ -11,7 +11,7 @@ import { GlassCard } from "@/components/liquid-glass";
 import { StatusChip } from "@/features/my-reports/status-chip";
 
 import { MediaGallery } from "../components/media-gallery";
-import { Timeline } from "../components/timeline";
+import { Timeline } from "@/features/activity/timeline";
 
 import { ReportFacts } from "./report-facts";
 import { ReviewPanel } from "./review-panel";
@@ -110,7 +110,7 @@ export function ReportReview({ params }: Props) {
         <aside className="flex flex-col gap-5 lg:sticky lg:top-6">
           <ReviewPanel report={loaded} />
           <Card
-            title={t("isg.timeline.title")}
+            title={t("activity.title")}
             icon={<History className="size-4 text-primary" aria-hidden />}
             delay="160ms"
           >

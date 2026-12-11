@@ -1,13 +1,14 @@
 "use client";
 
 import { ApiError, useGetReport, type AttachmentInfo } from "@isg/api-client";
-import { ArrowLeft, BadgeCheck, MapPin, Play } from "lucide-react";
+import { ArrowLeft, BadgeCheck, History, MapPin, Play } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { use } from "react";
 
 import { GlassCard } from "@/components/liquid-glass";
+import { Timeline } from "@/features/activity/timeline";
 
 import { StatusChip } from "./status-chip";
 
@@ -138,6 +139,14 @@ export function ReportDetail({ params }: { params: Promise<{ id: string }> }) {
             ) : null}
           </section>
         ) : null}
+      </GlassCard>
+
+      <GlassCard className="flex animate-rise-in flex-col gap-4 rounded-[28px] p-5 [animation-delay:120ms] sm:p-6">
+        <h2 className="flex items-center gap-1.5 text-sm font-semibold">
+          <History className="size-4 text-primary" aria-hidden />
+          {t("activity.title")}
+        </h2>
+        <Timeline subject="report" id={report.id ?? id} />
       </GlassCard>
     </div>
   );

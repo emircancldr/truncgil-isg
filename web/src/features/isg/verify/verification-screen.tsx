@@ -16,7 +16,7 @@ import { GlassCard } from "@/components/liquid-glass";
 
 import { PriorityChip, WorkOrderStatusChip } from "../components/chips";
 import { MediaGallery } from "../components/media-gallery";
-import { Timeline } from "../components/timeline";
+import { Timeline } from "@/features/activity/timeline";
 
 import { VerifyActions } from "./verify-actions";
 

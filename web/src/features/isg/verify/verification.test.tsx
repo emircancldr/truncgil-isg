@@ -33,6 +33,8 @@ vi.mock("@isg/api-client", async (importOriginal) => {
     useListCatalogUnits: () => loaded([{ id: "u1", name: "Bakım" }]),
     useGetWorkOrderTimeline: () => loaded({ items: [] }),
     useGetReportTimeline: () => ({ isPending: true }),
+    useListWorkOrderComments: () => loaded({ items: [] }),
+    useListReportComments: () => ({ isPending: true }),
     verifyWorkOrder: api.verifyWorkOrder,
     reopenWorkOrder: api.reopenWorkOrder,
     cancelWorkOrder: api.cancelWorkOrder,

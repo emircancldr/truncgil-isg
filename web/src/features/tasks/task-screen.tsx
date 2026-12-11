@@ -16,7 +16,7 @@ import { use, type ReactNode } from "react";
 import { GlassCard } from "@/components/liquid-glass";
 import { PriorityChip, WorkOrderStatusChip } from "@/features/isg/components/chips";
 import { MediaGallery } from "@/features/isg/components/media-gallery";
-import { Timeline } from "@/features/isg/components/timeline";
+import { Timeline } from "@/features/activity/timeline";
 
 import { DueLabel } from "./due-label";
 import { TaskActions } from "./task-actions";

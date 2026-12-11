@@ -63,6 +63,12 @@ reported photos and place (never the reporter) and the next step: start, hold wi
 resume, or resolve with a note and 1–5 photos uploaded with purpose `EVIDENCE`. Only the
 assignee starts and resolves; the unit manager can hold and resume.
 
+## History and comments
+
+`features/activity/timeline.tsx` shows a report's or a work order's history with its comments
+in place and a box to add one; anyone who can see the record can comment. It is on the OHS
+review and verification screens, the task screen and the reporter's own report.
+
 ## Session (BFF)
 
 The browser never sees a token. `/api/auth/login` signs in at the API and stores the access and
