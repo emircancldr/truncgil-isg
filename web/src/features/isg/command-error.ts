@@ -1,0 +1,65 @@
+import { ApiError } from "@isg/api-client";
+
+/**
+ * What went wrong with a triage or verification command, in terms the screen can act on.
+ * `conflict` means the record changed under the user: the screen reloads it and asks them to
+ * look again before repeating the command (optimistic locking, implementation plan 9.5).
+ */
+export type CommandErrorKind =
+  "conflict" | "rule" | "validation" | "denied" | "network" | "unknown";
+
+export type CommandError = {
+  kind: CommandErrorKind;
+  /** Key under `isg.errors` in messages/tr.json. */
+  key: string;
+  /** Field errors of a 400 answer, by field name. */
+  fields?: Record<string, string>;
+};
+
+/** Business rules the API refuses with 422 and the screens explain in their own words. */
+const RULES = new Set([
+  "INTERIM_MEASURE_REQUIRED",
+  "INVALID_UNIT",
+  "INVALID_CATEGORY",
+  "NO_SLA_POLICY",
+  "REASON_REQUIRED",
+  "WORK_ORDER_NOT_OPEN",
+  "EVIDENCE_REQUIRED",
+  "NOTE_REQUIRED",
+]);
+
+const CONFLICTS: Record<string, string> = {
+  VERSION_CONFLICT: "conflict",
+  INVALID_TRANSITION: "transition",
+  REPORT_ALREADY_LINKED: "alreadyLinked",
+};
+
+export function describeError(error: unknown): CommandError {
+  if (!(error instanceof ApiError)) {
+    return { kind: "network", key: "network" };
+  }
+  const code = error.code ?? "";
+  switch (error.status) {
+    case 409:
+    case 412:
+    case 428:
+      return { kind: "conflict", key: CONFLICTS[code] ?? "conflict" };
+    case 422:
+      return { kind: "rule", key: RULES.has(code) ? `rules.${code}` : "rule" };
+    case 400:
+      return { kind: "validation", key: "validation", fields: error.problem.errors };
+    case 403:
+    case 404:
+      return { kind: "denied", key: error.status === 403 ? "forbidden" : "notFound" };
+    default:
+      return { kind: "unknown", key: "unknown" };
+  }
+}
+
+/** The `If-Match` header for a record the API returned with this version. */
+export function ifMatch(version: number | undefined): HeadersInit {
+  if (version === undefined) {
+    throw new Error("The record has no version to send in If-Match.");
+  }
+  return { "If-Match": `"${version}"` };
+}

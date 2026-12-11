@@ -290,5 +290,85 @@
       "notFound": "Bildirim bulunamadı."
     },
     "offline": "Çevrimdışısınız. Gönderilmiş bildirimleriniz bağlantı gelince görünecek."
+  },
+  "isg": {
+    "priority": {
+      "P1": "Kritik",
+      "P2": "Yüksek",
+      "P3": "Orta",
+      "P4": "Düşük"
+    },
+    "workOrderStatus": {
+      "OPEN": "Açık",
+      "ASSIGNED": "Atandı",
+      "IN_PROGRESS": "Çalışılıyor",
+      "ON_HOLD": "Beklemede",
+      "RESOLVED": "Doğrulama bekliyor",
+      "RETURNED": "İSG'ye iade",
+      "CLOSED": "Kapatıldı",
+      "CANCELLED": "İptal edildi"
+    },
+    "gallery": {
+      "empty": "Fotoğraf veya video eklenmemiş.",
+      "open": "{count} medyadan {index}. medyayı aç",
+      "viewer": "Medya {index} / {count}",
+      "close": "Kapat",
+      "previous": "Önceki",
+      "next": "Sonraki"
+    },
+    "timeline": {
+      "title": "Zaman çizelgesi",
+      "empty": "Henüz kayıt yok.",
+      "loadError": "Zaman çizelgesi yüklenemedi.",
+      "system": "Sistem",
+      "events": {
+        "REPORT_SUBMIT": "Bildirim gönderildi",
+        "REPORT_REVIEW": "İncelemeye alındı",
+        "REPORT_REJECT": "Reddedildi",
+        "REPORT_LINK": "Mevcut iş emrine bağlandı",
+        "REPORT_CONVERT": "İş emrine dönüştürüldü",
+        "REPORT_CLOSE": "Giderildi ve kapatıldı",
+        "REPORT_RETURN_TO_REVIEW": "İş emri iptal edildi, yeniden incelemede",
+        "WORK_ORDER_CREATE": "İş emri açıldı",
+        "WORK_ORDER_LINK_DUPLICATE": "Mükerrer bildirim bağlandı",
+        "WORK_ORDER_ASSIGN": "Atandı",
+        "WORK_ORDER_RETURN": "Birim İSG'ye iade etti",
+        "WORK_ORDER_REROUTE": "Başka birime yönlendirildi",
+        "WORK_ORDER_START": "Çalışmaya başlandı",
+        "WORK_ORDER_HOLD": "Bekletmeye alındı",
+        "WORK_ORDER_RESUME": "Çalışmaya devam edildi",
+        "WORK_ORDER_RESOLVE": "Onarım tamamlandı",
+        "WORK_ORDER_VERIFY": "Doğrulandı ve kapatıldı",
+        "WORK_ORDER_REOPEN": "Onarım yeterli bulunmadı, geri gönderildi",
+        "WORK_ORDER_CANCEL": "İptal edildi",
+        "WORK_ORDER_CHANGE_DUE_DATES": "Terminler değiştirildi",
+        "SLA_RESPONSE_WARNING": "Müdahale süresinin %75'i doldu",
+        "SLA_RESPONSE_BREACH": "Müdahale süresi aşıldı",
+        "SLA_RESOLUTION_BREACH": "Çözüm süresi aşıldı",
+        "SLA_RESOLUTION_CRITICAL": "Çözüm süresi kritik düzeyde aşıldı",
+        "COMMENT": "Yorum eklendi"
+      }
+    },
+    "errors": {
+      "conflict": "Bu kayıt siz bakarken başka biri tarafından değiştirildi. Güncel hâli yüklendi; kontrol edip yeniden deneyin.",
+      "transition": "Kaydın durumu değişmiş, bu işlem artık yapılamıyor. Güncel hâli yüklendi.",
+      "alreadyLinked": "Bu bildirim zaten bir iş emrine bağlı. Güncel hâli yüklendi.",
+      "rule": "İşlem kurallara uymadığı için yapılamadı.",
+      "validation": "Formdaki bilgileri kontrol edin.",
+      "forbidden": "Bu işlem için yetkiniz yok.",
+      "notFound": "Kayıt bulunamadı; silinmiş ya da erişiminiz kaldırılmış olabilir.",
+      "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
+      "unknown": "Beklenmeyen bir hata oluştu. Yeniden deneyin.",
+      "rules": {
+        "INTERIM_MEASURE_REQUIRED": "Kritik (P1) iş emrinde onarıma kadar alınacak geçici önlemi yazın.",
+        "INVALID_UNIT": "Seçilen birim artık aktif değil. Başka bir birim seçin.",
+        "INVALID_CATEGORY": "Seçilen kategori artık aktif değil.",
+        "NO_SLA_POLICY": "Bu öncelik için tanımlı bir termin politikası yok. Yöneticiye bildirin.",
+        "REASON_REQUIRED": "Gerekçe yazın.",
+        "WORK_ORDER_NOT_OPEN": "Seçilen iş emri kapanmış ya da iptal edilmiş. Açık bir iş emri seçin.",
+        "EVIDENCE_REQUIRED": "Onarım fotoğrafı olmadan iş kapatılamaz.",
+        "NOTE_REQUIRED": "Bir not yazın."
+      }
+    }
   }
 }
