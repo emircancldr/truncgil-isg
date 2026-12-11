@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { ComingSoon } from "@/components/coming-soon";
+import { VerificationList } from "@/features/isg/verify/verification-list";
 
 export const metadata: Metadata = { title: "Doğrulama" };
 
-export default function Page() {
-  return <ComingSoon href="/isg/dogrulama" />;
+export default function VerificationPage() {
+  return <VerificationList />;
 }

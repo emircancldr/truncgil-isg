@@ -41,6 +41,16 @@ browser comes back online or the tab becomes visible. Uploaded files keep their 
 they are not uploaded twice. The service worker keeps the report form and the list for offline
 use; sign-out clears those pages.
 
+## OHS screens
+
+`/isg/degerlendirme` lists reports waiting for triage, longest waiting first, with filters kept
+in the URL; a report opens its review screen with the photos, map and timeline, and the triage
+forms (reject, link to an open work order, convert with suggested unit, priority and due dates).
+`/isg/dogrulama` lists finished repairs; each shows the reported and the repaired state side by
+side to close, send back or cancel the work order. Every command sends the record's ETag in
+`If-Match`; a 409 reloads the record and asks the user to look again
+(`features/isg/use-command.ts`).
+
 ## Session (BFF)
 
 The browser never sees a token. `/api/auth/login` signs in at the API and stores the access and

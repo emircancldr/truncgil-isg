@@ -3,6 +3,7 @@
 import { reviewReport, type ReportDetail } from "@isg/api-client";
 import { BadgeCheck, ClipboardCheck, Link2, Wrench, XCircle } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { GlassButton, GlassCard } from "@/components/liquid-glass";
@@ -20,6 +21,7 @@ type Props = { report: ReportDetail & { id: string } };
 /** The side panel: what can be done with the report now, or what was decided. */
 export function ReviewPanel({ report }: Props) {
   const t = useTranslations("isg.review");
+  const tv = useTranslations("isg.verify");
   const format = useFormatter();
   const review = useCommand({
     send: () => reviewReport(report.id, { headers: ifMatch(report.version) }),
@@ -71,6 +73,14 @@ export function ReviewPanel({ report }: Props) {
               <span className="font-mono text-sm font-semibold">{linked.woNo}</span>
               <WorkOrderStatusChip status={linked.status} />
             </div>
+          ) : null}
+          {linked?.status === "RESOLVED" ? (
+            <Link
+              href={`/isg/dogrulama/${linked.id}`}
+              className="text-sm font-semibold text-primary hover:underline"
+            >
+              {tv("open")}
+            </Link>
           ) : null}
           <p className="text-sm text-muted-foreground">
             {t(report.status === "CONVERTED" ? "panel.convertedBody" : "panel.linkedBody")}

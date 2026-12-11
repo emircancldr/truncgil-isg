@@ -500,6 +500,46 @@
         "days": "{count} gün",
         "submit": "İş emri aç"
       }
+    },
+    "verify": {
+      "title": "Doğrulama",
+      "count": "{count, plural, =0 {Doğrulama bekleyen iş yok} other {# iş doğrulama bekliyor}}",
+      "empty": "Doğrulama bekleyen iş yok. Birimler bir onarımı tamamladığında burada görünecek.",
+      "loadError": "İşler yüklenemedi.",
+      "loadMore": "Daha fazla",
+      "due": "Termin: {at}",
+      "overdue": "Termin geçti: {at}",
+      "back": "Doğrulama listesi",
+      "notFound": "İş emri bulunamadı.",
+      "resolvedAt": "Tamamlandı: {at}",
+      "reopened": "{count} kez geri gönderildi",
+      "compare": "Önce ve sonra",
+      "before": "Önce: bildirilen durum",
+      "after": "Sonra: onarım sonrası",
+      "history": "İşin geçmişi",
+      "interim": "Geçici önlem",
+      "decide": "Kararınız",
+      "notResolved": "Bu iş henüz tamamlanmadı; birim onarımı bitirince doğrulayabilirsiniz.",
+      "finished": "Bu iş sonuçlandı ({at}).",
+      "open": "Doğrulama ekranını aç",
+      "actions": {
+        "decision": "Doğrulama kararı",
+        "tabs": {
+          "verify": "Kapat",
+          "reopen": "Geri gönder",
+          "cancel": "İptal"
+        },
+        "verifyBody": "Onarım sonrası fotoğrafları kontrol ettiyseniz işi kapatın. İş emri ve bağlı tüm bildirimler kapanır, bildiren kişiler sonucu görür.",
+        "verify": "Doğrula ve kapat",
+        "reopenReason": "Geri gönderme gerekçesi",
+        "reopenHint": "İş aynı kişiye geri döner ve çalışılıyor durumuna geçer; neyin eksik olduğunu yazın.",
+        "reopen": "İşi geri gönder",
+        "cancelReason": "İptal gerekçesi",
+        "cancelHint": "İş emri iptal edilir, bağlı bildirimler yeniden değerlendirme listesine düşer.",
+        "cancel": "İş emrini iptal et",
+        "reasonRequired": "Gerekçe yazın.",
+        "sending": "Gönderiliyor…"
+      }
     }
   }
 }
