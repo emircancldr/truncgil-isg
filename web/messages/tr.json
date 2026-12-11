@@ -369,6 +369,52 @@
         "EVIDENCE_REQUIRED": "Onarım fotoğrafı olmadan iş kapatılamaz.",
         "NOTE_REQUIRED": "Bir not yazın."
       }
+    },
+    "queue": {
+      "title": "Değerlendirme",
+      "count": "{count, plural, =0 {Kayıt yok} other {# bildirim}}",
+      "search": "Açıklamada ara",
+      "searchPlaceholder": "Açıklamada ara: kablo, forklift…",
+      "clearSearch": "Aramayı temizle",
+      "status": "Durum",
+      "type": "Tür",
+      "site": "Tesis",
+      "category": "Kategori",
+      "allTypes": "Tüm türler",
+      "allSites": "Tüm tesisler",
+      "allCategories": "Tüm kategoriler",
+      "views": {
+        "waiting": "Değerlendirme bekleyenler",
+        "SUBMITTED": "Yeni gelenler",
+        "UNDER_REVIEW": "İncelemede",
+        "CONVERTED": "İş emrine dönüşenler",
+        "DUPLICATE": "Mükerrer bağlananlar",
+        "REJECTED": "Reddedilenler",
+        "CLOSED": "Giderilenler",
+        "all": "Tüm bildirimler"
+      },
+      "columns": {
+        "report": "Bildirim",
+        "type": "Tür",
+        "place": "Konum",
+        "reporter": "Bildiren",
+        "waiting": "Bekleme",
+        "status": "Durum"
+      },
+      "waited": {
+        "minute": "{count, plural, =0 {az önce} other {# dk}}",
+        "hour": "{count} sa",
+        "day": "{count} gün"
+      },
+      "sortOldest": "En uzun bekleyen önce",
+      "sortNewest": "En yeni önce",
+      "loadError": "Bildirimler yüklenemedi.",
+      "empty": "Bu filtrelere uyan bildirim yok.",
+      "allDone": "Değerlendirme bekleyen bildirim yok. Hepsi ele alınmış.",
+      "pages": "Sayfalar",
+      "previous": "Önceki sayfa",
+      "next": "Sonraki sayfa",
+      "page": "Sayfa {page} / {pages}"
     }
   }
 }
