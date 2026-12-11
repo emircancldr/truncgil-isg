@@ -452,6 +452,54 @@
         "rejectedTitle": "Reddedildi",
         "closedTitle": "Giderildi"
       }
+    },
+    "triage": {
+      "decision": "Karar",
+      "tabs": {
+        "convert": "Dönüştür",
+        "link": "Bağla",
+        "reject": "Reddet"
+      },
+      "sending": "Gönderiliyor…",
+      "reject": {
+        "reason": "Ret gerekçesi",
+        "placeholder": "Örn. Fotoğraftaki alan tesis sınırları dışında; ilgili firmaya iletildi.",
+        "hint": "Bildiren kişi bu gerekçeyi görür; açık ve kibar yazın.",
+        "required": "Gerekçe yazmadan reddedemezsiniz.",
+        "submit": "Bildirimi reddet"
+      },
+      "link": {
+        "search": "İş emri ara",
+        "placeholder": "İş emri no veya başlık",
+        "choose": "Bağlanacak iş emri",
+        "none": "Aramaya uyan açık iş emri yok.",
+        "hint": "Aynı tehlike için zaten açık bir iş varsa bildirimi ona bağlayın; iş kapanınca bu bildirim de kapanır.",
+        "required": "Bağlamak için bir iş emri seçin.",
+        "submit": "Seçilen işe bağla"
+      },
+      "convert": {
+        "title": "İş emri başlığı",
+        "titleRequired": "Başlık yazın.",
+        "category": "Kategori",
+        "noCategory": "Kategorisiz",
+        "unit": "Sorumlu birim",
+        "chooseUnit": "Birim seçin",
+        "unitRequired": "İşin gideceği birimi seçin.",
+        "suggested": "Kategoriden önerildi",
+        "priority": "Öncelik",
+        "resolveIn": "Çözüm: {time}",
+        "interim": "Geçici önlem",
+        "interimRequiredLabel": "Geçici önlem (P1 için zorunlu)",
+        "interimHint": "Onarım yapılana kadar riski azaltmak için alınan önlem.",
+        "interimPlaceholder": "Örn. Alan şeritle kapatıldı, pano enerjisi kesildi.",
+        "interimRequired": "Kritik (P1) işte geçici önlemi yazmalısınız.",
+        "dueTitle": "Hesaplanan terminler",
+        "responseDue": "Müdahale: {at} ({time})",
+        "resolutionDue": "Çözüm: {at} ({time})",
+        "hours": "{count} saat",
+        "days": "{count} gün",
+        "submit": "İş emri aç"
+      }
     }
   }
 }

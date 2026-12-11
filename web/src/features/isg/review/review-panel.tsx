@@ -10,18 +10,15 @@ import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { ifMatch } from "../command-error";
 import { CommandAlert } from "../components/command-alert";
 import { WorkOrderStatusChip } from "../components/chips";
+import { TriageActions } from "../triage/triage-actions";
 import { useCommand } from "../use-command";
 
 import { reportKeys } from "./keys";
 
-type Props = {
-  report: ReportDetail & { id: string };
-  /** The triage decisions, shown while the report is under review. */
-  decide?: ReactNode;
-};
+type Props = { report: ReportDetail & { id: string } };
 
 /** The side panel: what can be done with the report now, or what was decided. */
-export function ReviewPanel({ report, decide }: Props) {
+export function ReviewPanel({ report }: Props) {
   const t = useTranslations("isg.review");
   const format = useFormatter();
   const review = useCommand({
@@ -58,7 +55,7 @@ export function ReviewPanel({ report, decide }: Props) {
           <p className="text-sm text-muted-foreground">
             {t("panel.reviewBody", { at: when(report.reviewedAt) })}
           </p>
-          {decide}
+          <TriageActions report={report} />
         </Section>
       );
       break;
