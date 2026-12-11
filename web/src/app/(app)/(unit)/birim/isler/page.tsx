@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { ComingSoon } from "@/components/coming-soon";
+import { UnitWork } from "@/features/unit/unit-work";
 
 export const metadata: Metadata = { title: "Birim işleri" };
 
-export default function Page() {
-  return <ComingSoon href="/birim/isler" />;
+export default function UnitWorkPage() {
+  return <UnitWork />;
 }

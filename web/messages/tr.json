@@ -367,7 +367,9 @@
         "REASON_REQUIRED": "Gerekçe yazın.",
         "WORK_ORDER_NOT_OPEN": "Seçilen iş emri kapanmış ya da iptal edilmiş. Açık bir iş emri seçin.",
         "EVIDENCE_REQUIRED": "Onarım fotoğrafı olmadan iş kapatılamaz.",
-        "NOTE_REQUIRED": "Bir not yazın."
+        "NOTE_REQUIRED": "Bir not yazın.",
+        "SAME_ASSIGNEE": "İş zaten bu kişiye atanmış. Başka bir personel seçin.",
+        "INVALID_ASSIGNEE": "İş yalnızca birimin aktif bir üyesine atanabilir. Listeyi yenileyip yeniden seçin."
       }
     },
     "queue": {
@@ -540,6 +542,69 @@
         "reasonRequired": "Gerekçe yazın.",
         "sending": "Gönderiliyor…"
       }
+    }
+  },
+  "unit": {
+    "work": {
+      "title": "Birim işleri",
+      "count": "{count, plural, =0 {Bu sekmede iş yok} other {# iş}}",
+      "loadError": "İşler yüklenemedi.",
+      "loadMore": "Daha fazla",
+      "noTeam": "Yönettiğiniz aktif bir birim yok. Birim sorumlusu olarak tanımlandığınızda işler burada görünecek.",
+      "status": "İş durumu",
+      "tabs": {
+        "waiting": "Atama bekliyor",
+        "assigned": "Atandı",
+        "active": "Çalışılıyor",
+        "review": "Doğrulamada",
+        "returned": "İade edildi"
+      },
+      "empty": {
+        "waiting": "Atama bekleyen iş yok.",
+        "assigned": "Atanmış ama başlanmamış iş yok.",
+        "active": "Şu an üzerinde çalışılan iş yok.",
+        "review": "İSG doğrulaması bekleyen iş yok.",
+        "returned": "İSG'ye iade edilmiş iş yok."
+      },
+      "unit": "Birim",
+      "allUnits": "Tüm birimler",
+      "assignee": "Sorumlu: {name}",
+      "unassigned": "Henüz atanmadı",
+      "responseDue": "Müdahale termini: {at}",
+      "resolutionDue": "Çözüm termini: {at}",
+      "overdue": "Termin geçti: {at}",
+      "assign": "Ata",
+      "reassign": "Yeniden ata",
+      "return": "İade et"
+    },
+    "team": {
+      "title": "Ekip yükü",
+      "hint": "Atanmış, çalışılan ve bekleyen işler sayılır.",
+      "active": "{count, plural, =0 {Boşta} other {# aktif iş}}",
+      "manager": "Sorumlu",
+      "empty": "Bu birimde aktif personel yok.",
+      "loadError": "Ekip bilgisi yüklenemedi. Sayfayı yenileyip yeniden deneyin."
+    },
+    "assign": {
+      "title": "İşi ata",
+      "reassignTitle": "Yeniden ata",
+      "members": "Kime atansın?",
+      "current": "Şu an bu kişide",
+      "loading": "İş emri yükleniyor…",
+      "noMembers": "Bu birimde atanabilecek aktif personel yok.",
+      "submit": "Ata",
+      "sending": "Atanıyor…",
+      "cancel": "Vazgeç",
+      "teamLoading": "Ekip yükleniyor…"
+    },
+    "return": {
+      "title": "İSG'ye iade et",
+      "reason": "İade gerekçesi",
+      "hint": "İş emri İSG uzmanına döner; uzman doğru birime yönlendirir ya da iptal eder. İşin neden biriminize ait olmadığını yazın.",
+      "reasonRequired": "Gerekçe yazın.",
+      "submit": "İade et",
+      "sending": "Gönderiliyor…",
+      "cancel": "Vazgeç"
     }
   }
 }

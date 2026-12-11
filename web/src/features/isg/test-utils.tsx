@@ -17,3 +17,14 @@ export function renderWithApp(ui: ReactElement) {
   );
   return { client, ...render(ui, { wrapper }) };
 }
+
+/**
+ * Lets GlassDialog open under jsdom, which has neither `getAnimations` nor `:popover-open`, so
+ * the pane would stay `display: none` and out of the accessibility tree. Call once per test file.
+ */
+export function allowDialogs() {
+  Element.prototype.getAnimations ??= () => [];
+  const style = document.createElement("style");
+  style.textContent = "[popover] { display: block !important; }";
+  document.head.append(style);
+}

@@ -51,6 +51,13 @@ side to close, send back or cancel the work order. Every command sends the recor
 `If-Match`; a 409 reloads the record and asks the user to look again
 (`features/isg/use-command.ts`).
 
+## Unit screens
+
+`/birim/isler` shows a unit manager how much active work each member carries and the unit's work
+by state. Work that is not started yet can be assigned, handed to another member or returned to
+OHS with a reason; the dialogs read the work order first for the version they send in `If-Match`.
+GlassDialog needs `allowDialogs()` from `features/isg/test-utils.tsx` to open under jsdom.
+
 ## Session (BFF)
 
 The browser never sees a token. `/api/auth/login` signs in at the API and stores the access and

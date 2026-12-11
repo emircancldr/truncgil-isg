@@ -26,6 +26,8 @@ const RULES = new Set([
   "WORK_ORDER_NOT_OPEN",
   "EVIDENCE_REQUIRED",
   "NOTE_REQUIRED",
+  "SAME_ASSIGNEE",
+  "INVALID_ASSIGNEE",
 ]);
 
 const CONFLICTS: Record<string, string> = {
