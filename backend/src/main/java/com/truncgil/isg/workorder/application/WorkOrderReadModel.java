@@ -50,6 +50,14 @@ class WorkOrderReadModel
     }
 
     @Override
+    public boolean canSeeReport(UUID reportId, CurrentUser user) {
+        return links.findByIdReportIdAndUnlinkedAtIsNull(reportId)
+                .flatMap(link -> workOrders.findById(link.getWorkOrderId()))
+                .map(workOrder -> access.canSee(user, workOrder))
+                .orElse(false);
+    }
+
+    @Override
     public Optional<Contact> find(UUID workOrderId) {
         return workOrders.findById(workOrderId).map(w -> new Contact(w.getId(), w.getWoNo(),
                 w.getUnitId(), w.getAssigneeId(), w.getCreatedBy()));

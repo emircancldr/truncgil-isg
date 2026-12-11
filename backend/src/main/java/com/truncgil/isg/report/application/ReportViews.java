@@ -49,6 +49,19 @@ public final class ReportViews {
                     r.getReporterId(), r.getSource(), r.getCreatedAt(), r.getReviewedAt(),
                     r.getRejectionReason(), attachments, closure, context, r.getVersion());
         }
+
+        /**
+         * The report without who sent it, for the unit repairing the hazard: the repair does
+         * not need the reporter (KVKK, only the personal data the process needs).
+         */
+        ReportDetail withoutReporter() {
+            ReportContext names = context == null ? null : new ReportContext(null,
+                    context.siteName(), context.locationName(), context.equipmentName(),
+                    context.categoryName(), context.workOrder());
+            return new ReportDetail(id, reportNo, type, status, description, siteId, locationId,
+                    equipmentId, categoryId, position, locationNote, null, source, createdAt,
+                    reviewedAt, rejectionReason, attachments, closure, names, version);
+        }
     }
 
     /**

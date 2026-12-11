@@ -16,6 +16,7 @@ import com.truncgil.isg.shared.application.CurrentUser;
 import com.truncgil.isg.shared.application.CurrentUserProvider;
 import com.truncgil.isg.shared.domain.NotFoundException;
 import com.truncgil.isg.workorder.WorkOrderClosures;
+import com.truncgil.isg.workorder.WorkOrderVisibility;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,8 +26,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Report lists and details. OHS specialists see every report; everyone else only their own,
- * and someone else's report answers 404 as if it did not exist. Such attempts are written to
+ * Report lists and details. OHS specialists see every report; everyone else their own and those
+ * linked to a work order they may see (the unit repairing it), the latter without the reporter.
+ * Any other report answers 404 as if it did not exist. Such attempts are written to
  * the audit log (implementation plan, section 13.2).
  */
 @Service
@@ -42,16 +44,18 @@ public class ReportQueryService implements ReportVisibility, ReportContacts {
     private final CurrentUserProvider currentUser;
     private final AuditTrail audit;
     private final WorkOrderClosures closures;
+    private final WorkOrderVisibility workOrders;
 
     ReportQueryService(HazardReportRepository reports, ReportQueries queries,
             Attachments attachments, CurrentUserProvider currentUser, AuditTrail audit,
-            WorkOrderClosures closures) {
+            WorkOrderClosures closures, WorkOrderVisibility workOrders) {
         this.reports = reports;
         this.queries = queries;
         this.attachments = attachments;
         this.currentUser = currentUser;
         this.audit = audit;
         this.closures = closures;
+        this.workOrders = workOrders;
     }
 
     /** All reports; the endpoint is limited to users with {@code report.review}. */
@@ -65,9 +69,11 @@ public class ReportQueryService implements ReportVisibility, ReportContacts {
 
     /** One report; a closed one also says how it was resolved, with the repair photos. */
     public ReportDetail get(UUID id) {
-        HazardReport report = loadVisible(id, currentUser.require());
-        return ReportDetail.of(report, attachments.forReport(id), closure(report),
+        CurrentUser user = currentUser.require();
+        HazardReport report = loadVisible(id, user);
+        ReportDetail detail = ReportDetail.of(report, attachments.forReport(id), closure(report),
                 queries.context(id));
+        return ownOrReviewer(report, user) ? detail : detail.withoutReporter();
     }
 
     private ReportClosure closure(HazardReport report) {
@@ -105,7 +111,11 @@ public class ReportQueryService implements ReportVisibility, ReportContacts {
         return report;
     }
 
-    private static boolean visible(HazardReport report, CurrentUser user) {
+    private boolean visible(HazardReport report, CurrentUser user) {
+        return ownOrReviewer(report, user) || workOrders.canSeeReport(report.getId(), user);
+    }
+
+    private static boolean ownOrReviewer(HazardReport report, CurrentUser user) {
         return report.getReporterId().equals(user.id()) || user.has(REVIEW_PERMISSION);
     }
 }

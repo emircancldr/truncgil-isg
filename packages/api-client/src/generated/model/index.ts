@@ -149,6 +149,8 @@ export * from './submitReport';
 export * from './submitReportSource';
 export * from './submitReportType';
 export * from './summary';
+export * from './team';
+export * from './teamMember';
 export * from './temporaryPassword';
 export * from './timelineEntry';
 export * from './timelineEntryDetails';

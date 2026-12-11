@@ -2344,6 +2344,22 @@ paths:
       summary: "Work orders in the caller's scope, most urgent first"
       tags:
       - Work orders
+  /api/v1/work-orders/teams:
+    get:
+      description: "Open work counts assigned, in progress and on hold work orders."
+      operationId: listMyTeams
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Team"
+          description: OK
+      summary: "Members of the units the caller manages, with their open work"
+      tags:
+      - Work orders
   /api/v1/work-orders/{id}:
     get:
       operationId: getWorkOrder
@@ -4352,6 +4368,35 @@ components:
         to:
           type: string
           format: date-time
+    Team:
+      type: object
+      properties:
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamMember"
+        unitCode:
+          type: string
+        unitId:
+          type: string
+          format: uuid
+        unitName:
+          type: string
+    TeamMember:
+      type: object
+      properties:
+        activeWorkOrders:
+          type: integer
+          format: int32
+        fullName:
+          type: string
+        memberRole:
+          type: string
+        title:
+          type: string
+        userId:
+          type: string
+          format: uuid
     TemporaryPassword:
       type: object
       properties:

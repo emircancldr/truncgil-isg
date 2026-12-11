@@ -53,6 +53,24 @@ export const SearchWorkOrdersResponse = zod.object({
   "totalPages": zod.int().optional()
 })
 
+/**
+ * Open work counts assigned, in progress and on hold work orders.
+ * @summary Members of the units the caller manages, with their open work
+ */
+export const ListMyTeamsResponseItem = zod.object({
+  "members": zod.array(zod.object({
+  "activeWorkOrders": zod.int().optional(),
+  "fullName": zod.string().optional(),
+  "memberRole": zod.string().optional(),
+  "title": zod.string().optional(),
+  "userId": zod.uuid().optional()
+})).optional(),
+  "unitCode": zod.string().optional(),
+  "unitId": zod.uuid().optional(),
+  "unitName": zod.string().optional()
+})
+export const ListMyTeamsResponse = zod.array(ListMyTeamsResponseItem)
+
 export const GetWorkOrderParams = zod.object({
   "id": zod.uuid()
 })

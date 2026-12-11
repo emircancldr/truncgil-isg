@@ -157,7 +157,9 @@ Diğer profillerde anahtar zorunludur; yoksa uygulama başlamaz.
 `resolve`, `verify`, `reopen` ve `cancel` komutlarıyla ilerler. Tüm komutlar `If-Match` ister.
 Triyaj ekranları bekleyen bildirimleri `GET /reports?status=SUBMITTED&status=UNDER_REVIEW&sort=createdAt,asc`
 ile, mükerrer bağlanacak açık işleri `GET /work-orders?q=...` ile arar; birimler
-`GET /catalog/units`, öncelik terminleri `GET /sla-policies` ucundan gelir.
+`GET /catalog/units`, öncelik terminleri `GET /sla-policies` ucundan gelir. Birim sorumlusu ekibini ve
+herkesin elindeki açık iş sayısını `GET /work-orders/teams` ile görür. İşi gören birim, bağlı bildirimi
+(fotoğraf ve konum) bildirenin kimliği olmadan okur.
 Geçiş tablosu ve kurallar: [docs/erd/work-orders.md](docs/erd/work-orders.md)
 
 ### Termin takibi, zaman çizelgesi ve yorumlar

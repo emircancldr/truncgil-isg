@@ -33,6 +33,7 @@ import type {
   Reroute,
   Resolve,
   SearchWorkOrdersParams,
+  Team,
   WorkOrderDetail
 } from '../../model';
 
@@ -208,6 +209,131 @@ export function useSearchWorkOrders<TData = Awaited<ReturnType<typeof searchWork
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getSearchWorkOrdersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type listMyTeamsResponse200 = {
+  data: Team[]
+  status: 200
+}
+
+export type listMyTeamsResponseSuccess = (listMyTeamsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type listMyTeamsResponse = (listMyTeamsResponseSuccess)
+
+export const getListMyTeamsUrl = () => {
+
+
+
+
+  return `/api/v1/work-orders/teams`
+}
+
+/**
+ * Open work counts assigned, in progress and on hold work orders.
+ * @summary Members of the units the caller manages, with their open work
+ */
+export const listMyTeams = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listMyTeamsResponse> => {
+
+  return apiFetch<listMyTeamsResponse>(getListMyTeamsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyTeamsQueryKey = () => {
+    return [
+    `/api/v1/work-orders/teams`
+    ] as const;
+    }
+
+
+export const getListMyTeamsQueryOptions = <TData = Awaited<ReturnType<typeof listMyTeams>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTeams>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyTeamsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyTeams>>> = ({ signal }) => listMyTeams({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyTeams>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListMyTeamsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyTeams>>>
+export type ListMyTeamsQueryError = ErrorType<unknown>
+
+
+/**
+ * Open work counts assigned, in progress and on hold work orders.
+ * @summary Members of the units the caller manages, with their open work
+ */
+export function useListMyTeams<TData = Awaited<ReturnType<typeof listMyTeams>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTeams>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyTeams>>,
+          TError,
+          Awaited<ReturnType<typeof listMyTeams>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Open work counts assigned, in progress and on hold work orders.
+ * @summary Members of the units the caller manages, with their open work
+ */
+export function useListMyTeams<TData = Awaited<ReturnType<typeof listMyTeams>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTeams>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyTeams>>,
+          TError,
+          Awaited<ReturnType<typeof listMyTeams>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Open work counts assigned, in progress and on hold work orders.
+ * @summary Members of the units the caller manages, with their open work
+ */
+export function useListMyTeams<TData = Awaited<ReturnType<typeof listMyTeams>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTeams>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Open work counts assigned, in progress and on hold work orders.
+ * @summary Members of the units the caller manages, with their open work
+ */
+export function useListMyTeams<TData = Awaited<ReturnType<typeof listMyTeams>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTeams>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListMyTeamsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

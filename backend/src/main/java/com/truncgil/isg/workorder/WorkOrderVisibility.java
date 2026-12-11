@@ -13,4 +13,10 @@ public interface WorkOrderVisibility {
      * @throws com.truncgil.isg.shared.domain.NotFoundException when the user may not see it
      */
     void requireVisible(UUID workOrderId, CurrentUser user);
+
+    /**
+     * Whether the report is linked to a work order the user may see: the unit that repairs a
+     * hazard needs the report's photos and place. Nothing is audited; a no is not an attempt.
+     */
+    boolean canSeeReport(UUID reportId, CurrentUser user);
 }
