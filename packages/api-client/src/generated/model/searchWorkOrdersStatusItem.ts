@@ -6,10 +6,10 @@
  * OpenAPI spec version: v1
  */
 
-export type SearchWorkOrdersStatus = typeof SearchWorkOrdersStatus[keyof typeof SearchWorkOrdersStatus];
+export type SearchWorkOrdersStatusItem = typeof SearchWorkOrdersStatusItem[keyof typeof SearchWorkOrdersStatusItem];
 
 
-export const SearchWorkOrdersStatus = {
+export const SearchWorkOrdersStatusItem = {
   OPEN: 'OPEN',
   ASSIGNED: 'ASSIGNED',
   IN_PROGRESS: 'IN_PROGRESS',

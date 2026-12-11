@@ -9,7 +9,7 @@ import * as zod from 'zod';
 
 
 /**
- * overdue=true lists only work that is late.
+ * status may be repeated to list several states; overdue=true lists only work that is late; q finds text in the number or title.
  * @summary Work orders in the caller's scope, most urgent first
  */
 export const searchWorkOrdersQueryOverdueDefault = false;
@@ -22,11 +22,12 @@ export const searchWorkOrdersQuerySizeMin = 1;
 export const searchWorkOrdersQuerySortDefault = [`resolutionDueAt,ASC`];
 
 export const SearchWorkOrdersQueryParams = zod.object({
-  "status": zod.enum(['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD', 'RESOLVED', 'CLOSED', 'RETURNED', 'CANCELLED']).optional(),
+  "status": zod.array(zod.enum(['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD', 'RESOLVED', 'CLOSED', 'RETURNED', 'CANCELLED'])).optional(),
   "unitId": zod.uuid().optional(),
   "priority": zod.enum(['P1', 'P2', 'P3', 'P4']).optional(),
   "assigneeId": zod.uuid().optional(),
   "overdue": zod.boolean().default(searchWorkOrdersQueryOverdueDefault),
+  "q": zod.string().optional(),
   "page": zod.int().min(searchWorkOrdersQueryPageMin).default(searchWorkOrdersQueryPageDefault).describe('Zero-based page index (0..N)'),
   "size": zod.int().min(searchWorkOrdersQuerySizeMin).default(searchWorkOrdersQuerySizeDefault).describe('The size of the page to be returned'),
   "sort": zod.array(zod.string()).default(searchWorkOrdersQuerySortDefault).describe('Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.')

@@ -17,6 +17,7 @@ import com.truncgil.isg.organization.domain.LocationType;
 import com.truncgil.isg.organization.domain.Site;
 import com.truncgil.isg.organization.domain.SiteRepository;
 import com.truncgil.isg.shared.domain.GeoJson;
+import com.truncgil.isg.shared.domain.Priority;
 import com.truncgil.isg.testsupport.ApiTestSupport;
 import com.truncgil.isg.testsupport.IntegrationTest;
 import com.truncgil.isg.user.domain.AppUser;
@@ -51,7 +52,9 @@ class CatalogIntegrationTest extends ApiTestSupport {
         closed.deactivate();
         sites.save(closed);
 
-        Category electric = categories.save(new Category(unique("C"), "Elektrik " + token));
+        Category electric = new Category(unique("C"), "Elektrik " + token);
+        electric.routeTo(createUnit(), Priority.P2);
+        categories.save(electric);
         Category retired = new Category(unique("C"), "Eski " + token);
         retired.deactivate();
         categories.save(retired);
@@ -78,8 +81,10 @@ class CatalogIntegrationTest extends ApiTestSupport {
 
     @Test
     void categoriesKeepTheTreeAndSkipRetiredOnes() throws Exception {
+        String electric = "$[?(@.name == 'Elektrik %s')]".formatted(token);
         mvc.perform(get("/api/v1/catalog/categories").with(as(employee)))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath(electric + ".defaultPriority").value(hasItem("P2")))
                 .andExpect(jsonPath("$[*].name").value(hasItem("Elektrik " + token)))
                 .andExpect(jsonPath("$[*].name").value(hasItem("Açık kablo " + token)))
                 .andExpect(jsonPath("$[*].name").value(not(hasItem("Eski " + token))));

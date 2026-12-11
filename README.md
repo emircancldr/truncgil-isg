@@ -155,6 +155,9 @@ Diğer profillerde anahtar zorunludur; yoksa uygulama başlamaz.
 (açık bir iş emrine mükerrer olarak bağlama) veya `/convert` (iş emri açma) komutlarından birini verir.
 İş emri `/api/v1/work-orders/{id}/` altındaki `assign`, `return`, `reroute`, `start`, `hold`, `resume`,
 `resolve`, `verify`, `reopen` ve `cancel` komutlarıyla ilerler. Tüm komutlar `If-Match` ister.
+Triyaj ekranları bekleyen bildirimleri `GET /reports?status=SUBMITTED&status=UNDER_REVIEW&sort=createdAt,asc`
+ile, mükerrer bağlanacak açık işleri `GET /work-orders?q=...` ile arar; birimler
+`GET /catalog/units`, öncelik terminleri `GET /sla-policies` ucundan gelir.
 Geçiş tablosu ve kurallar: [docs/erd/work-orders.md](docs/erd/work-orders.md)
 
 ### Termin takibi, zaman çizelgesi ve yorumlar

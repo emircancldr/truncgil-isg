@@ -6,10 +6,10 @@
  * OpenAPI spec version: v1
  */
 
-export type SearchReportsStatus = typeof SearchReportsStatus[keyof typeof SearchReportsStatus];
+export type SearchReportsStatusItem = typeof SearchReportsStatusItem[keyof typeof SearchReportsStatusItem];
 
 
-export const SearchReportsStatus = {
+export const SearchReportsStatusItem = {
   SUBMITTED: 'SUBMITTED',
   UNDER_REVIEW: 'UNDER_REVIEW',
   CONVERTED: 'CONVERTED',

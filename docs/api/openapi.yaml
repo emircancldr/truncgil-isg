@@ -11,10 +11,12 @@ security:
 tags:
 - description: The signed-in user
   name: Me
-- description: "Active sites, categories and equipment for the report form"
-  name: Catalog
 - description: Notification center and live stream
   name: "Me: notifications"
+- description: "Active sites, categories, equipment and units for reports and triage"
+  name: Catalog
+- description: Response and resolution times per priority
+  name: SLA
 - description: "Login, token refresh, logout and password change"
   name: Auth
 - description: Timelines and comments
@@ -1408,7 +1410,7 @@ paths:
                 items:
                   $ref: "#/components/schemas/CatalogCategory"
           description: OK
-      summary: Active hazard categories
+      summary: Active hazard categories with the unit and priority they suggest
       tags:
       - Catalog
   /api/v1/catalog/equipment:
@@ -1446,6 +1448,21 @@ paths:
                   $ref: "#/components/schemas/CatalogSite"
           description: OK
       summary: Active sites with their boundary and map centre
+      tags:
+      - Catalog
+  /api/v1/catalog/units:
+    get:
+      operationId: listCatalogUnits
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CatalogUnit"
+          description: OK
+      summary: Active units to send work orders to
       tags:
       - Catalog
   /api/v1/dashboard/summary:
@@ -1862,22 +1879,26 @@ paths:
       - QR
   /api/v1/reports:
     get:
-      description: q searches the description with Turkish word stems; locationId
-        includes every location below it.
+      description: "status may be repeated to list several states; q searches the\
+        \ description with Turkish word stems; locationId includes every location\
+        \ below it. sort=createdAt,asc lists the longest waiting first."
       operationId: searchReports
       parameters:
       - in: query
         name: status
         required: false
         schema:
-          type: string
-          enum:
-          - SUBMITTED
-          - UNDER_REVIEW
-          - CONVERTED
-          - DUPLICATE
-          - REJECTED
-          - CLOSED
+          type: array
+          items:
+            type: string
+            enum:
+            - SUBMITTED
+            - UNDER_REVIEW
+            - CONVERTED
+            - DUPLICATE
+            - REJECTED
+            - CLOSED
+          uniqueItems: true
       - in: query
         name: type
         required: false
@@ -2215,25 +2236,44 @@ paths:
       summary: "Everything that happened to a report, in order"
       tags:
       - Activity
+  /api/v1/sla-policies:
+    get:
+      operationId: listSlaPolicies
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SlaTerms"
+          description: OK
+      summary: "Active response and resolution times per priority, P1 first"
+      tags:
+      - SLA
   /api/v1/work-orders:
     get:
-      description: overdue=true lists only work that is late.
+      description: status may be repeated to list several states; overdue=true lists
+        only work that is late; q finds text in the number or title.
       operationId: searchWorkOrders
       parameters:
       - in: query
         name: status
         required: false
         schema:
-          type: string
-          enum:
-          - OPEN
-          - ASSIGNED
-          - IN_PROGRESS
-          - ON_HOLD
-          - RESOLVED
-          - CLOSED
-          - RETURNED
-          - CANCELLED
+          type: array
+          items:
+            type: string
+            enum:
+            - OPEN
+            - ASSIGNED
+            - IN_PROGRESS
+            - ON_HOLD
+            - RESOLVED
+            - CLOSED
+            - RETURNED
+            - CANCELLED
+          uniqueItems: true
       - in: query
         name: unitId
         required: false
@@ -2262,6 +2302,11 @@ paths:
         schema:
           type: boolean
           default: false
+      - in: query
+        name: q
+        required: false
+        schema:
+          type: string
       - description: Zero-based page index (0..N)
         in: query
         name: page
@@ -2902,6 +2947,16 @@ components:
       properties:
         code:
           type: string
+        defaultPriority:
+          type: string
+          enum:
+          - P1
+          - P2
+          - P3
+          - P4
+        defaultUnitId:
+          type: string
+          format: uuid
         id:
           type: string
           format: uuid
@@ -2939,6 +2994,25 @@ components:
           format: uuid
         name:
           type: string
+    CatalogUnit:
+      type: object
+      properties:
+        code:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - DEPARTMENT
+          - UNIT
+          - TEAM
     CategoryView:
       type: object
       properties:
@@ -4128,6 +4202,24 @@ components:
         name:
           type: string
         version:
+          type: integer
+          format: int32
+    SlaTerms:
+      type: object
+      properties:
+        name:
+          type: string
+        priority:
+          type: string
+          enum:
+          - P1
+          - P2
+          - P3
+          - P4
+        resolutionMinutes:
+          type: integer
+          format: int32
+        responseMinutes:
           type: integer
           format: int32
     Slice:

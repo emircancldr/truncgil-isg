@@ -94,7 +94,7 @@ export const getSearchReportsUrl = (params?: SearchReportsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    const explodeParameters = ["sort"];
+    const explodeParameters = ["status","sort"];
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {
@@ -114,7 +114,7 @@ export const getSearchReportsUrl = (params?: SearchReportsParams,) => {
 }
 
 /**
- * q searches the description with Turkish word stems; locationId includes every location below it.
+ * status may be repeated to list several states; q searches the description with Turkish word stems; locationId includes every location below it. sort=createdAt,asc lists the longest waiting first.
  * @summary All reports for the OHS specialists, newest first
  */
 export const searchReports = async (params?: SearchReportsParams, options?: Parameters<typeof apiFetch>[1]): Promise<searchReportsResponse> => {
@@ -162,7 +162,7 @@ export type SearchReportsQueryError = ErrorType<unknown>
 
 
 /**
- * q searches the description with Turkish word stems; locationId includes every location below it.
+ * status may be repeated to list several states; q searches the description with Turkish word stems; locationId includes every location below it. sort=createdAt,asc lists the longest waiting first.
  * @summary All reports for the OHS specialists, newest first
  */
 export function useSearchReports<TData = Awaited<ReturnType<typeof searchReports>>, TError = ErrorType<unknown>>(
@@ -176,7 +176,7 @@ export function useSearchReports<TData = Awaited<ReturnType<typeof searchReports
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * q searches the description with Turkish word stems; locationId includes every location below it.
+ * status may be repeated to list several states; q searches the description with Turkish word stems; locationId includes every location below it. sort=createdAt,asc lists the longest waiting first.
  * @summary All reports for the OHS specialists, newest first
  */
 export function useSearchReports<TData = Awaited<ReturnType<typeof searchReports>>, TError = ErrorType<unknown>>(
@@ -190,7 +190,7 @@ export function useSearchReports<TData = Awaited<ReturnType<typeof searchReports
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * q searches the description with Turkish word stems; locationId includes every location below it.
+ * status may be repeated to list several states; q searches the description with Turkish word stems; locationId includes every location below it. sort=createdAt,asc lists the longest waiting first.
  * @summary All reports for the OHS specialists, newest first
  */
 export function useSearchReports<TData = Awaited<ReturnType<typeof searchReports>>, TError = ErrorType<unknown>>(
@@ -198,7 +198,7 @@ export function useSearchReports<TData = Awaited<ReturnType<typeof searchReports
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * q searches the description with Turkish word stems; locationId includes every location below it.
+ * status may be repeated to list several states; q searches the description with Turkish word stems; locationId includes every location below it. sort=createdAt,asc lists the longest waiting first.
  * @summary All reports for the OHS specialists, newest first
  */
 export function useSearchReports<TData = Awaited<ReturnType<typeof searchReports>>, TError = ErrorType<unknown>>(

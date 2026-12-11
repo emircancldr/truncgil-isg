@@ -4,6 +4,7 @@ import com.truncgil.isg.organization.application.CatalogService;
 import com.truncgil.isg.organization.application.CatalogViews.CatalogCategory;
 import com.truncgil.isg.organization.application.CatalogViews.CatalogEquipment;
 import com.truncgil.isg.organization.application.CatalogViews.CatalogSite;
+import com.truncgil.isg.organization.application.CatalogViews.CatalogUnit;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
@@ -13,11 +14,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Reference data the report form needs, for everyone who may report. */
+/**
+ * Reference data the report form needs, for everyone who may report; the unit list is for OHS
+ * specialists, who send work orders to units.
+ */
 @RestController
 @RequestMapping("/api/v1/catalog")
 @PreAuthorize("hasAuthority('report.create')")
-@Tag(name = "Catalog", description = "Active sites, categories and equipment for the report form")
+@Tag(name = "Catalog",
+        description = "Active sites, categories, equipment and units for reports and triage")
 class CatalogController {
 
     private final CatalogService service;
@@ -34,7 +39,8 @@ class CatalogController {
     }
 
     @GetMapping("/categories")
-    @Operation(operationId = "listCatalogCategories", summary = "Active hazard categories")
+    @Operation(operationId = "listCatalogCategories",
+            summary = "Active hazard categories with the unit and priority they suggest")
     List<CatalogCategory> categories() {
         return service.categories();
     }
@@ -44,5 +50,12 @@ class CatalogController {
             summary = "Up to 20 active pieces of equipment whose code or name contains q")
     List<CatalogEquipment> equipment(@RequestParam(defaultValue = "") String q) {
         return service.equipment(q);
+    }
+
+    @GetMapping("/units")
+    @PreAuthorize("hasAuthority('report.review')")
+    @Operation(operationId = "listCatalogUnits", summary = "Active units to send work orders to")
+    List<CatalogUnit> units() {
+        return service.units();
     }
 }

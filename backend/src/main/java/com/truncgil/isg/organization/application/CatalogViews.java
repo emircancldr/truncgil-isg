@@ -1,9 +1,14 @@
 package com.truncgil.isg.organization.application;
 
+import com.truncgil.isg.organization.domain.UnitType;
 import com.truncgil.isg.shared.domain.GeoJson;
+import com.truncgil.isg.shared.domain.Priority;
 import java.util.UUID;
 
-/** Read-only reference data for the report form: active records only, without admin fields. */
+/**
+ * Read-only reference data for the report form and triage: active records only, without admin
+ * fields.
+ */
 public final class CatalogViews {
 
     /** @param center centroid of the boundary, where the report map opens; null without one */
@@ -11,7 +16,16 @@ public final class CatalogViews {
             GeoJson.MultiPolygonShape boundary, GeoJson.Point center) {
     }
 
-    public record CatalogCategory(UUID id, UUID parentId, String code, String name) {
+    /**
+     * @param defaultUnitId unit that usually fixes this kind of hazard, suggested in triage
+     * @param defaultPriority priority suggested in triage
+     */
+    public record CatalogCategory(UUID id, UUID parentId, String code, String name,
+            UUID defaultUnitId, Priority defaultPriority) {
+    }
+
+    /** A unit that can be given work orders. */
+    public record CatalogUnit(UUID id, UUID parentId, String code, String name, UnitType type) {
     }
 
     /** @param locationName where the equipment stands, to tell similar names apart */

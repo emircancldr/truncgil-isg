@@ -19,6 +19,7 @@ import com.truncgil.isg.workorder.domain.WorkOrderStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.Set;
 import java.util.UUID;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
@@ -57,16 +58,19 @@ class WorkOrderController {
     @GetMapping
     @Operation(operationId = "searchWorkOrders",
             summary = "Work orders in the caller's scope, most urgent first",
-            description = "overdue=true lists only work that is late.")
-    PageResponse<WorkOrderSummary> search(@RequestParam(required = false) WorkOrderStatus status,
+            description = "status may be repeated to list several states; overdue=true lists "
+                    + "only work that is late; q finds text in the number or title.")
+    PageResponse<WorkOrderSummary> search(
+            @RequestParam(required = false) Set<WorkOrderStatus> status,
             @RequestParam(required = false) UUID unitId,
             @RequestParam(required = false) Priority priority,
             @RequestParam(required = false) UUID assigneeId,
             @RequestParam(defaultValue = "false") boolean overdue,
+            @RequestParam(required = false) String q,
             @PageableDefault(size = 50, sort = "resolutionDueAt", direction = Sort.Direction.ASC)
             @ParameterObject Pageable pageable) {
         return PageResponse.from(queries.search(
-                new WorkOrderFilter(status, unitId, priority, assigneeId, overdue),
+                new WorkOrderFilter(status, unitId, priority, assigneeId, overdue, q),
                 Pages.checked(pageable, "resolutionDueAt", "responseDueAt", "createdAt",
                         "priority")));
     }

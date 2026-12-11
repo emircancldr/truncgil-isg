@@ -9,10 +9,12 @@ import * as zod from 'zod';
 
 
 /**
- * @summary Active hazard categories
+ * @summary Active hazard categories with the unit and priority they suggest
  */
 export const ListCatalogCategoriesResponseItem = zod.object({
   "code": zod.string().optional(),
+  "defaultPriority": zod.enum(['P1', 'P2', 'P3', 'P4']).optional(),
+  "defaultUnitId": zod.uuid().optional(),
   "id": zod.uuid().optional(),
   "name": zod.string().optional(),
   "parentId": zod.uuid().optional()
@@ -54,4 +56,16 @@ export const ListCatalogSitesResponseItem = zod.object({
   "name": zod.string().optional()
 })
 export const ListCatalogSitesResponse = zod.array(ListCatalogSitesResponseItem)
+
+/**
+ * @summary Active units to send work orders to
+ */
+export const ListCatalogUnitsResponseItem = zod.object({
+  "code": zod.string().optional(),
+  "id": zod.uuid().optional(),
+  "name": zod.string().optional(),
+  "parentId": zod.uuid().optional(),
+  "type": zod.enum(['DEPARTMENT', 'UNIT', 'TEAM']).optional()
+})
+export const ListCatalogUnitsResponse = zod.array(ListCatalogUnitsResponseItem)
 

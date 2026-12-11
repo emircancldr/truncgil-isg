@@ -25,18 +25,21 @@ interface WorkOrderJpaRepository
     @Query("""
             select w from WorkOrder w
             where (:all = true or w.unitId in :unitIds or w.assigneeId = :userId)
-              and (:status is null or w.status = :status)
+              and w.status in :statuses
               and (:unitId is null or w.unitId = :unitId)
               and (:priority is null or w.priority = :priority)
               and (:assigneeId is null or w.assigneeId = :assigneeId)
+              and (lower(w.woNo) like :pattern escape '\\'
+                   or lower(w.title) like :pattern escape '\\')
               and (:overdue = false or (""" + OPEN + """
                     and ((w.startedAt is null and w.responseDueAt < :now)
                       or (w.resolvedAt is null and w.resolutionDueAt < :now))))""")
     Page<WorkOrder> search(@Param("all") boolean all, @Param("unitIds") Collection<UUID> unitIds,
-            @Param("userId") UUID userId, @Param("status") WorkOrderStatus status,
+            @Param("userId") UUID userId,
+            @Param("statuses") Collection<WorkOrderStatus> statuses,
             @Param("unitId") UUID unitId, @Param("priority") Priority priority,
             @Param("assigneeId") UUID assigneeId, @Param("overdue") boolean overdue,
-            @Param("now") Instant now, Pageable pageable);
+            @Param("pattern") String pattern, @Param("now") Instant now, Pageable pageable);
 
     /** Both branches match a partial due date index (status not closed or cancelled). */
     @Override

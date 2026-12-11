@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.Instant;
+import java.util.Set;
 import java.util.UUID;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
@@ -68,9 +69,11 @@ class ReportController {
     @PreAuthorize("hasAuthority('report.review')")
     @Operation(operationId = "searchReports",
             summary = "All reports for the OHS specialists, newest first",
-            description = "q searches the description with Turkish word stems; locationId "
-                    + "includes every location below it.")
-    PageResponse<ReportSummary> search(@RequestParam(required = false) ReportStatus status,
+            description = "status may be repeated to list several states; q searches the "
+                    + "description with Turkish word stems; locationId includes every location "
+                    + "below it. sort=createdAt,asc lists the longest waiting first.")
+    PageResponse<ReportSummary> search(
+            @RequestParam(required = false) Set<ReportStatus> status,
             @RequestParam(required = false) ReportType type,
             @RequestParam(required = false) UUID siteId,
             @RequestParam(required = false) UUID locationId,
@@ -81,7 +84,7 @@ class ReportController {
             @ParameterObject @PageableDefault(size = 50) Pageable pageable) {
         ReportFilter filter = new ReportFilter(status, type, siteId, locationId, categoryId,
                 from, to, q, null);
-        return PageResponse.from(queries.search(filter, Pages.checked(pageable)));
+        return PageResponse.from(queries.search(filter, Pages.checked(pageable, "createdAt")));
     }
 
     @GetMapping("/{id}")

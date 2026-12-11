@@ -5,11 +5,11 @@
  * Hazard reporting, work order and tracking platform
  * OpenAPI spec version: v1
  */
-import type { SearchReportsStatus } from './searchReportsStatus';
+import type { SearchReportsStatusItem } from './searchReportsStatusItem';
 import type { SearchReportsType } from './searchReportsType';
 
 export type SearchReportsParams = {
-  status?: SearchReportsStatus;
+  status?: SearchReportsStatusItem[];
   type?: SearchReportsType;
   siteId?: string;
   locationId?: string;

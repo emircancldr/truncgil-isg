@@ -3,14 +3,17 @@ package com.truncgil.isg.workorder.application;
 import com.truncgil.isg.media.Attachments;
 import com.truncgil.isg.shared.application.CurrentUser;
 import com.truncgil.isg.shared.application.CurrentUserProvider;
+import com.truncgil.isg.shared.application.SearchPatterns;
 import com.truncgil.isg.shared.domain.RecordScope;
 import com.truncgil.isg.user.UnitMemberships;
 import com.truncgil.isg.workorder.application.WorkOrderViews.WorkOrderDetail;
 import com.truncgil.isg.workorder.application.WorkOrderViews.WorkOrderSummary;
 import com.truncgil.isg.workorder.domain.WorkOrder;
 import com.truncgil.isg.workorder.domain.WorkOrderReportRepository;
+import com.truncgil.isg.workorder.domain.WorkOrderStatus;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -59,9 +62,12 @@ public class WorkOrderQueryService {
         }
         unitIds.add(NO_UNIT);
         Instant now = clock.instant();
-        return queries.search(scope == RecordScope.ALL, unitIds, user.id(), filter.status(),
-                filter.unitId(), filter.priority(), filter.assigneeId(), filter.overdue(), now,
-                pageable).map(w -> WorkOrderSummary.of(w, now));
+        Set<WorkOrderStatus> statuses = filter.statuses().isEmpty()
+                ? EnumSet.allOf(WorkOrderStatus.class) : filter.statuses();
+        return queries.search(scope == RecordScope.ALL, unitIds, user.id(), statuses,
+                filter.unitId(), filter.priority(), filter.assigneeId(), filter.overdue(),
+                SearchPatterns.contains(filter.q()), now, pageable)
+                .map(w -> WorkOrderSummary.of(w, now));
     }
 
     public WorkOrderDetail get(UUID id) {

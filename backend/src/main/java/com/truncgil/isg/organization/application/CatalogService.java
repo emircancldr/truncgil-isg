@@ -3,6 +3,7 @@ package com.truncgil.isg.organization.application;
 import com.truncgil.isg.organization.application.CatalogViews.CatalogCategory;
 import com.truncgil.isg.organization.application.CatalogViews.CatalogEquipment;
 import com.truncgil.isg.organization.application.CatalogViews.CatalogSite;
+import com.truncgil.isg.organization.application.CatalogViews.CatalogUnit;
 import com.truncgil.isg.organization.domain.Category;
 import com.truncgil.isg.organization.domain.CategoryRepository;
 import com.truncgil.isg.organization.domain.Equipment;
@@ -10,6 +11,8 @@ import com.truncgil.isg.organization.domain.Location;
 import com.truncgil.isg.organization.domain.LocationRepository;
 import com.truncgil.isg.organization.domain.Site;
 import com.truncgil.isg.organization.domain.SiteRepository;
+import com.truncgil.isg.organization.domain.Unit;
+import com.truncgil.isg.organization.domain.UnitRepository;
 import com.truncgil.isg.shared.application.SearchPatterns;
 import com.truncgil.isg.shared.domain.GeoJson;
 import java.util.List;
@@ -23,8 +26,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Sites, categories and equipment as every reporter sees them: active records only, so the
- * report form never offers something the API would refuse.
+ * Sites, categories, equipment and units as reporters and OHS specialists see them: active
+ * records only, so the forms never offer something the API would refuse.
  */
 @Service
 @Transactional(readOnly = true)
@@ -36,13 +39,15 @@ public class CatalogService {
     private final CategoryRepository categories;
     private final LocationRepository locations;
     private final EquipmentQueries equipment;
+    private final UnitRepository units;
 
     CatalogService(SiteRepository sites, CategoryRepository categories,
-            LocationRepository locations, EquipmentQueries equipment) {
+            LocationRepository locations, EquipmentQueries equipment, UnitRepository units) {
         this.sites = sites;
         this.categories = categories;
         this.locations = locations;
         this.equipment = equipment;
+        this.units = units;
     }
 
     public List<CatalogSite> sites() {
@@ -55,7 +60,17 @@ public class CatalogService {
     public List<CatalogCategory> categories() {
         return categories.findAllByOrderByCodeAsc().stream()
                 .filter(Category::isActive)
-                .map(c -> new CatalogCategory(c.getId(), c.getParentId(), c.getCode(), c.getName()))
+                .map(c -> new CatalogCategory(c.getId(), c.getParentId(), c.getCode(), c.getName(),
+                        c.getDefaultUnitId(), c.getDefaultPriority()))
+                .toList();
+    }
+
+    /** Active units, to send a work order to. */
+    public List<CatalogUnit> units() {
+        return units.findAllByOrderByCodeAsc().stream()
+                .filter(Unit::isActive)
+                .map(u -> new CatalogUnit(u.getId(), u.getParentId(), u.getCode(), u.getName(),
+                        u.getType()))
                 .toList();
     }
 

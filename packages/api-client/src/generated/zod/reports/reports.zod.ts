@@ -9,7 +9,7 @@ import * as zod from 'zod';
 
 
 /**
- * q searches the description with Turkish word stems; locationId includes every location below it.
+ * status may be repeated to list several states; q searches the description with Turkish word stems; locationId includes every location below it. sort=createdAt,asc lists the longest waiting first.
  * @summary All reports for the OHS specialists, newest first
  */
 export const searchReportsQueryPageDefault = 0;
@@ -21,7 +21,7 @@ export const searchReportsQuerySizeMin = 1;
 
 
 export const SearchReportsQueryParams = zod.object({
-  "status": zod.enum(['SUBMITTED', 'UNDER_REVIEW', 'CONVERTED', 'DUPLICATE', 'REJECTED', 'CLOSED']).optional(),
+  "status": zod.array(zod.enum(['SUBMITTED', 'UNDER_REVIEW', 'CONVERTED', 'DUPLICATE', 'REJECTED', 'CLOSED'])).optional(),
   "type": zod.enum(['UNSAFE_CONDITION', 'UNSAFE_ACT', 'NEAR_MISS', 'FAULT']).optional(),
   "siteId": zod.uuid().optional(),
   "locationId": zod.uuid().optional(),

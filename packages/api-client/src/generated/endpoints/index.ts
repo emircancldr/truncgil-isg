@@ -20,4 +20,5 @@ export * from './me-devices/me-devices';
 export * from './me-notifications/me-notifications';
 export * from './qr/qr';
 export * from './reports/reports';
+export * from './sla/sla';
 export * from './work-orders/work-orders';

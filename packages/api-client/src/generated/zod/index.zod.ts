@@ -20,4 +20,5 @@ export * from './me-devices/me-devices.zod';
 export * from './me-notifications/me-notifications.zod';
 export * from './qr/qr.zod';
 export * from './reports/reports.zod';
+export * from './sla/sla.zod';
 export * from './work-orders/work-orders.zod';

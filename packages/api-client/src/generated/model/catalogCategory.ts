@@ -5,9 +5,12 @@
  * Hazard reporting, work order and tracking platform
  * OpenAPI spec version: v1
  */
+import type { CatalogCategoryDefaultPriority } from './catalogCategoryDefaultPriority';
 
 export interface CatalogCategory {
   code?: string;
+  defaultPriority?: CatalogCategoryDefaultPriority;
+  defaultUnitId?: string;
   id?: string;
   name?: string;
   parentId?: string;

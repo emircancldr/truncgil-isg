@@ -24,6 +24,7 @@ import type {
   CatalogCategory,
   CatalogEquipment,
   CatalogSite,
+  CatalogUnit,
   SearchCatalogEquipmentParams
 } from '../../model';
 
@@ -71,7 +72,7 @@ export const getListCatalogCategoriesUrl = () => {
 }
 
 /**
- * @summary Active hazard categories
+ * @summary Active hazard categories with the unit and priority they suggest
  */
 export const listCatalogCategories = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listCatalogCategoriesResponse> => {
 
@@ -117,7 +118,7 @@ export type ListCatalogCategoriesQueryResult = NonNullable<Awaited<ReturnType<ty
 export type ListCatalogCategoriesQueryError = ErrorType<unknown>
 
 
-/** @summary Active hazard categories */
+/** @summary Active hazard categories with the unit and priority they suggest */
 export function useListCatalogCategories<TData = Awaited<ReturnType<typeof listCatalogCategories>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogCategories>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -128,7 +129,7 @@ export function useListCatalogCategories<TData = Awaited<ReturnType<typeof listC
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Active hazard categories */
+/** @summary Active hazard categories with the unit and priority they suggest */
 export function useListCatalogCategories<TData = Awaited<ReturnType<typeof listCatalogCategories>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogCategories>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -139,12 +140,12 @@ export function useListCatalogCategories<TData = Awaited<ReturnType<typeof listC
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Active hazard categories */
+/** @summary Active hazard categories with the unit and priority they suggest */
 export function useListCatalogCategories<TData = Awaited<ReturnType<typeof listCatalogCategories>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogCategories>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Active hazard categories */
+/** @summary Active hazard categories with the unit and priority they suggest */
 export function useListCatalogCategories<TData = Awaited<ReturnType<typeof listCatalogCategories>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogCategories>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
@@ -382,6 +383,118 @@ export function useListCatalogSites<TData = Awaited<ReturnType<typeof listCatalo
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getListCatalogSitesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type listCatalogUnitsResponse200 = {
+  data: CatalogUnit[]
+  status: 200
+}
+
+export type listCatalogUnitsResponseSuccess = (listCatalogUnitsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type listCatalogUnitsResponse = (listCatalogUnitsResponseSuccess)
+
+export const getListCatalogUnitsUrl = () => {
+
+
+
+
+  return `/api/v1/catalog/units`
+}
+
+/**
+ * @summary Active units to send work orders to
+ */
+export const listCatalogUnits = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listCatalogUnitsResponse> => {
+
+  return apiFetch<listCatalogUnitsResponse>(getListCatalogUnitsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCatalogUnitsQueryKey = () => {
+    return [
+    `/api/v1/catalog/units`
+    ] as const;
+    }
+
+
+export const getListCatalogUnitsQueryOptions = <TData = Awaited<ReturnType<typeof listCatalogUnits>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogUnits>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCatalogUnitsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCatalogUnits>>> = ({ signal }) => listCatalogUnits({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCatalogUnits>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListCatalogUnitsQueryResult = NonNullable<Awaited<ReturnType<typeof listCatalogUnits>>>
+export type ListCatalogUnitsQueryError = ErrorType<unknown>
+
+
+/** @summary Active units to send work orders to */
+export function useListCatalogUnits<TData = Awaited<ReturnType<typeof listCatalogUnits>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogUnits>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCatalogUnits>>,
+          TError,
+          Awaited<ReturnType<typeof listCatalogUnits>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Active units to send work orders to */
+export function useListCatalogUnits<TData = Awaited<ReturnType<typeof listCatalogUnits>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogUnits>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCatalogUnits>>,
+          TError,
+          Awaited<ReturnType<typeof listCatalogUnits>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Active units to send work orders to */
+export function useListCatalogUnits<TData = Awaited<ReturnType<typeof listCatalogUnits>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogUnits>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Active units to send work orders to */
+export function useListCatalogUnits<TData = Awaited<ReturnType<typeof listCatalogUnits>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogUnits>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListCatalogUnitsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

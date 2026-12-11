@@ -95,7 +95,7 @@ export const getSearchWorkOrdersUrl = (params?: SearchWorkOrdersParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    const explodeParameters = ["sort"];
+    const explodeParameters = ["status","sort"];
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {
@@ -115,7 +115,7 @@ export const getSearchWorkOrdersUrl = (params?: SearchWorkOrdersParams,) => {
 }
 
 /**
- * overdue=true lists only work that is late.
+ * status may be repeated to list several states; overdue=true lists only work that is late; q finds text in the number or title.
  * @summary Work orders in the caller's scope, most urgent first
  */
 export const searchWorkOrders = async (params?: SearchWorkOrdersParams, options?: Parameters<typeof apiFetch>[1]): Promise<searchWorkOrdersResponse> => {
@@ -163,7 +163,7 @@ export type SearchWorkOrdersQueryError = ErrorType<unknown>
 
 
 /**
- * overdue=true lists only work that is late.
+ * status may be repeated to list several states; overdue=true lists only work that is late; q finds text in the number or title.
  * @summary Work orders in the caller's scope, most urgent first
  */
 export function useSearchWorkOrders<TData = Awaited<ReturnType<typeof searchWorkOrders>>, TError = ErrorType<unknown>>(
@@ -177,7 +177,7 @@ export function useSearchWorkOrders<TData = Awaited<ReturnType<typeof searchWork
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * overdue=true lists only work that is late.
+ * status may be repeated to list several states; overdue=true lists only work that is late; q finds text in the number or title.
  * @summary Work orders in the caller's scope, most urgent first
  */
 export function useSearchWorkOrders<TData = Awaited<ReturnType<typeof searchWorkOrders>>, TError = ErrorType<unknown>>(
@@ -191,7 +191,7 @@ export function useSearchWorkOrders<TData = Awaited<ReturnType<typeof searchWork
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * overdue=true lists only work that is late.
+ * status may be repeated to list several states; overdue=true lists only work that is late; q finds text in the number or title.
  * @summary Work orders in the caller's scope, most urgent first
  */
 export function useSearchWorkOrders<TData = Awaited<ReturnType<typeof searchWorkOrders>>, TError = ErrorType<unknown>>(
@@ -199,7 +199,7 @@ export function useSearchWorkOrders<TData = Awaited<ReturnType<typeof searchWork
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * overdue=true lists only work that is late.
+ * status may be repeated to list several states; overdue=true lists only work that is late; q finds text in the number or title.
  * @summary Work orders in the caller's scope, most urgent first
  */
 export function useSearchWorkOrders<TData = Awaited<ReturnType<typeof searchWorkOrders>>, TError = ErrorType<unknown>>(

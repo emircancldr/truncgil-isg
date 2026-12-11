@@ -6,14 +6,15 @@
  * OpenAPI spec version: v1
  */
 import type { SearchWorkOrdersPriority } from './searchWorkOrdersPriority';
-import type { SearchWorkOrdersStatus } from './searchWorkOrdersStatus';
+import type { SearchWorkOrdersStatusItem } from './searchWorkOrdersStatusItem';
 
 export type SearchWorkOrdersParams = {
-  status?: SearchWorkOrdersStatus;
+  status?: SearchWorkOrdersStatusItem[];
   unitId?: string;
   priority?: SearchWorkOrdersPriority;
   assigneeId?: string;
   overdue?: boolean;
+  q?: string;
   /**
    * Zero-based page index (0..N)
    * @minimum 0
