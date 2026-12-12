@@ -1,10 +1,14 @@
 package com.truncgil.isg.user.application;
 
+import com.truncgil.isg.user.application.UserViews.Membership;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** Profile of the signed-in user with effective roles, permissions and unit memberships. */
+/**
+ * Profile of the signed-in user with effective roles, permissions and unit memberships. A
+ * membership names its unit, so screens can show it without the unit catalogue.
+ */
 public record UserProfile(
         UUID id,
         String employeeNo,
@@ -17,8 +21,4 @@ public record UserProfile(
         List<Membership> units,
         boolean passwordChangeRequired,
         boolean kvkkConsentRequired) {
-
-    /** Membership in a unit; {@code memberRole} is MANAGER or STAFF. */
-    public record Membership(UUID unitId, String memberRole, String title) {
-    }
 }

@@ -114,6 +114,23 @@ class LoginIntegrationTest extends AuthApiTestSupport {
     }
 
     @Test
+    void profileNamesTheUnitsOfTheUser() throws Exception {
+        AppUser user = createUser("EMPLOYEE");
+        Unit unit = units.save(new Unit("U-" + UUID.randomUUID().toString().substring(0, 8),
+                "Elektrik Bakım", UnitType.UNIT));
+        unitMembers.save(new UnitMember(unit.getId(), user, MemberRole.MANAGER, "Şef",
+                Instant.now()));
+
+        me(read(loginOk(user), "$.accessToken"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.units[0].unitId").value(unit.getId().toString()))
+                .andExpect(jsonPath("$.units[0].unitCode").value(unit.getCode()))
+                .andExpect(jsonPath("$.units[0].unitName").value("Elektrik Bakım"))
+                .andExpect(jsonPath("$.units[0].memberRole").value("MANAGER"))
+                .andExpect(jsonPath("$.units[0].title").value("Şef"));
+    }
+
+    @Test
     void loginWithEmailIgnoresLetterCase() throws Exception {
         AppUser user = createUser("EMPLOYEE");
 

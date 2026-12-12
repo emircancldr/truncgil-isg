@@ -1,8 +1,11 @@
 package com.truncgil.isg.user.application;
 
+import com.truncgil.isg.organization.UnitDirectory;
+import com.truncgil.isg.organization.UnitRef;
 import com.truncgil.isg.shared.domain.NotFoundException;
 import com.truncgil.isg.user.UserAccounts;
 import com.truncgil.isg.user.UserAuthorities;
+import com.truncgil.isg.user.application.UserViews.Membership;
 import com.truncgil.isg.user.domain.AppUser;
 import com.truncgil.isg.user.domain.AppUserRepository;
 import com.truncgil.isg.user.domain.UnitMemberRepository;
@@ -19,13 +22,15 @@ public class ProfileService {
 
     private final AppUserRepository users;
     private final UnitMemberRepository unitMembers;
+    private final UnitDirectory unitDirectory;
     private final UserAccounts accounts;
     private final Clock clock;
 
     ProfileService(AppUserRepository users, UnitMemberRepository unitMembers,
-            UserAccounts accounts, Clock clock) {
+            UnitDirectory unitDirectory, UserAccounts accounts, Clock clock) {
         this.users = users;
         this.unitMembers = unitMembers;
+        this.unitDirectory = unitDirectory;
         this.accounts = accounts;
         this.clock = clock;
     }
@@ -33,9 +38,14 @@ public class ProfileService {
     public UserProfile profile(UUID userId) {
         AppUser user = find(userId);
         UserAuthorities authorities = accounts.authorities(userId);
-        List<UserProfile.Membership> units = unitMembers.findByIdUserId(userId).stream()
-                .map(m -> new UserProfile.Membership(m.getId().unitId(),
-                        m.getMemberRole().name(), m.getTitle()))
+        List<Membership> units = unitMembers.findByIdUserId(userId).stream()
+                .map(m -> {
+                    UUID unitId = m.getId().unitId();
+                    UnitRef unit = unitDirectory.findById(unitId).orElse(null);
+                    return new Membership(unitId, unit == null ? null : unit.code(),
+                            unit == null ? null : unit.name(), m.getMemberRole().name(),
+                            m.getTitle());
+                })
                 .toList();
         return new UserProfile(user.getId(), user.getEmployeeNo(), user.getFullName(),
                 user.getEmail(), user.getPhone(), user.getJobTitle(), authorities.roles(),
