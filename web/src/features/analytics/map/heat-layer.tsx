@@ -15,15 +15,15 @@ import { usePeriodStart } from "./use-period-start";
 const DEFAULT_PERIOD: HeatPeriod = 30;
 
 /**
- * The report density layer (FR-RPR-02) and its period. Off by default; only readers of every
- * unit's analytics may turn it on, so unit managers never ask for it.
+ * The report density layer (FR-RPR-02) and its period. Off by default and asked for only once
+ * turned on. A unit manager gets the reports that became work of their units.
  */
-export function useHeatLayer(allowed: boolean) {
+export function useHeatLayer(allowed: boolean, unitId?: string) {
   const [on, setOn] = useState(false);
   const [period, setPeriod] = useState<HeatPeriod>(DEFAULT_PERIOD);
   const from = usePeriodStart(period);
   const query = useGetReportHeatmap(
-    { from: from ?? undefined },
+    { from: from ?? undefined, unitId },
     {
       query: {
         enabled: allowed && on && from !== null,

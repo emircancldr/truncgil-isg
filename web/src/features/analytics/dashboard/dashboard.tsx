@@ -5,8 +5,6 @@ import {
   type Summary,
   useGetDashboardSummary,
   useGetDashboardTrends,
-  useGetMe,
-  useListCatalogUnits,
 } from "@isg/api-client";
 import { keepPreviousData } from "@tanstack/react-query";
 import { AlarmClock, CircleCheck, FolderOpen, Gauge, Hourglass, Timer, Wrench } from "lucide-react";
@@ -18,6 +16,7 @@ import { field } from "@/features/isg/queue/queue-toolbar";
 import { cn } from "@/lib/utils";
 
 import { usePeriodStart } from "../map/use-period-start";
+import { comparesUnits, UnitFilter, useUnitScope } from "../unit-scope";
 import { RankedBars, TableView, TREND_SERIES, TrendChart, type TrendSeries } from "./charts";
 import {
   DASHBOARD_PERIODS,
@@ -32,7 +31,8 @@ const DEFAULT_PERIOD: DashboardPeriod = 30;
 
 /**
  * Key figures, the trend and where the work comes from (FR-RPR-01), for a period and
- * optionally one unit. OHS specialists and executives see every unit and may pick one.
+ * optionally one unit. OHS specialists and executives see every unit; a unit manager sees the
+ * units they manage, without the breakdown by unit when that is a single one.
  */
 export function Dashboard() {
   const t = useTranslations("analytics.dashboard");
@@ -41,9 +41,8 @@ export function Dashboard() {
   const from = usePeriodStart(period);
   const [unitId, setUnitId] = useState("");
 
-  const me = useGetMe({ query: { staleTime: 5 * 60_000 } });
-  const seesAll = me.data?.data.permissions?.includes("analytics.read.all") === true;
-  const units = useListCatalogUnits({ query: { enabled: seesAll, staleTime: 10 * 60_000 } });
+  const scope = useUnitScope();
+  const byUnit = comparesUnits(scope);
 
   const params = { from: from ?? undefined, unitId: unitId || undefined };
   const ready = from !== null;
@@ -90,19 +89,7 @@ export function Dashboard() {
               ))}
             </select>
           </label>
-          {seesAll ? (
-            <label>
-              <span className="sr-only">{t("unit")}</span>
-              <select value={unitId} onChange={(e) => setUnitId(e.target.value)} className={field}>
-                <option value="">{t("allUnits")}</option>
-                {(units.data?.data ?? []).map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
+          <UnitFilter scope={scope} value={unitId} onChange={setUnitId} />
         </div>
       </header>
 
@@ -129,12 +116,14 @@ export function Dashboard() {
         )}
       </Section>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Distribution
-          title={t("by.unit")}
-          slices={data?.distributions?.byUnit}
-          pending={summary.isPending}
-        />
+      <div className={cn("grid gap-6", byUnit ? "lg:grid-cols-3" : "lg:grid-cols-2")}>
+        {byUnit ? (
+          <Distribution
+            title={t("by.unit")}
+            slices={data?.distributions?.byUnit}
+            pending={summary.isPending}
+          />
+        ) : null}
         <Distribution
           title={t("by.location")}
           slices={data?.distributions?.byLocation}

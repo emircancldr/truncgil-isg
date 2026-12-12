@@ -770,8 +770,6 @@
         "90": "Son 90 gün",
         "365": "Son 1 yıl"
       },
-      "unit": "Birim",
-      "allUnits": "Tüm birimler",
       "loadError": "Dashboard verileri yüklenemedi. Sayfayı yenileyip tekrar dene.",
       "empty": "Bu dönemde gösterilecek veri yok.",
       "showTable": "Tablo olarak göster",
@@ -816,6 +814,13 @@
         "hours": "{hours} sa {minutes} dk",
         "days": "{days} gün {hours} sa"
       }
+    },
+    "unitScope": {
+      "label": "Birim",
+      "all": "Tüm birimler",
+      "mine": "Sorumlu olduğum tüm birimler",
+      "only": "Birim: {name}",
+      "none": "Sorumlu olduğun bir birim yok"
     }
   }
 }

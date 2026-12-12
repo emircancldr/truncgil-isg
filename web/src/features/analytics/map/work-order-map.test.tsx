@@ -24,6 +24,7 @@ vi.mock("next/dynamic", () => ({
 
 const api = vi.hoisted(() => ({ getWorkOrderMap: vi.fn(), getHeatmap: vi.fn() }));
 let permissions = ["analytics.read.unit"];
+let memberships: object[] = [];
 const loaded = (data: unknown) => ({ data: { data }, isPending: false, isError: false });
 
 vi.mock("@isg/api-client", async (importOriginal) => {
@@ -33,7 +34,14 @@ vi.mock("@isg/api-client", async (importOriginal) => {
     useListCatalogSites: () => loaded([]),
     useListCatalogAreas: () => loaded([]),
     useGetWorkOrderMap: (params: unknown) => api.getWorkOrderMap(params),
-    useGetMe: () => loaded({ id: "me", permissions }),
+    useGetMe: () => loaded({ id: "me", permissions, units: memberships }),
+    useListCatalogUnits: (options: { query: { enabled: boolean } }) =>
+      options.query.enabled
+        ? loaded([
+            { id: "u1", name: "Elektrik Bakım" },
+            { id: "u2", name: "Yangın ve Acil Durum" },
+          ])
+        : { data: undefined },
     useGetReportHeatmap: (params: unknown, options: { query: { enabled: boolean } }) =>
       options.query.enabled
         ? api.getHeatmap(params)
@@ -58,6 +66,10 @@ const pin = (id: string, title: string, extra: object = {}) => ({
 
 beforeEach(() => {
   permissions = ["analytics.read.unit"];
+  memberships = [
+    { unitId: "u1", unitName: "Elektrik Bakım", memberRole: "MANAGER" },
+    { unitId: "u2", unitName: "Yangın ve Acil Durum", memberRole: "MANAGER" },
+  ];
   api.getHeatmap.mockReturnValue(
     loaded({
       type: "FeatureCollection",
@@ -109,11 +121,17 @@ describe("WorkOrderMap", () => {
     expect(api.getWorkOrderMap).toHaveBeenLastCalledWith({
       status: undefined,
       priority: undefined,
+      unitId: undefined,
     });
 
     fireEvent.change(screen.getByLabelText("Durum"), { target: { value: "ON_HOLD" } });
     fireEvent.change(screen.getByLabelText("Öncelik"), { target: { value: "P1" } });
-    expect(api.getWorkOrderMap).toHaveBeenLastCalledWith({ status: "ON_HOLD", priority: "P1" });
+    fireEvent.change(screen.getByLabelText("Birim"), { target: { value: "u2" } });
+    expect(api.getWorkOrderMap).toHaveBeenLastCalledWith({
+      status: "ON_HOLD",
+      priority: "P1",
+      unitId: "u2",
+    });
   });
 
   it("warns when the API cut the list short", () => {
@@ -124,10 +142,21 @@ describe("WorkOrderMap", () => {
     expect(screen.getByRole("status").textContent).toContain("ilk 1 tanesi");
   });
 
-  it("keeps the density layer from unit managers", () => {
+  it("gives a unit manager the density of their own units", () => {
     renderWithApp(<WorkOrderMap />);
-    expect(screen.queryByRole("button", { name: "Yoğunluk katmanı" })).toBeNull();
-    expect(api.getHeatmap).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Yoğunluk katmanı" }));
+    expect(api.getHeatmap).toHaveBeenLastCalledWith({ from: periodStart(30), unitId: undefined });
+
+    fireEvent.change(screen.getByLabelText("Birim"), { target: { value: "u1" } });
+    expect(api.getHeatmap).toHaveBeenLastCalledWith({ from: periodStart(30), unitId: "u1" });
+    expect(api.getWorkOrderMap).toHaveBeenLastCalledWith(expect.objectContaining({ unitId: "u1" }));
+  });
+
+  it("names the only unit of a manager instead of offering a choice", () => {
+    memberships = [{ unitId: "u1", unitName: "Elektrik Bakım", memberRole: "MANAGER" }];
+    renderWithApp(<WorkOrderMap />);
+    expect(screen.queryByLabelText("Birim")).toBeNull();
+    expect(screen.getByText("Birim: Elektrik Bakım")).toBeTruthy();
   });
 
   it("lays the report density of the chosen period under the pins", () => {
@@ -139,12 +168,12 @@ describe("WorkOrderMap", () => {
 
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
-    expect(api.getHeatmap).toHaveBeenLastCalledWith({ from: periodStart(30) });
+    expect(api.getHeatmap).toHaveBeenLastCalledWith({ from: periodStart(30), unitId: undefined });
     expect(screen.getByText("Bu dönemde 6 bildirim")).toBeTruthy();
     expect(screen.getByText("Bildirim yoğunluğu")).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Dönem"), { target: { value: "90" } });
-    expect(api.getHeatmap).toHaveBeenLastCalledWith({ from: periodStart(90) });
+    expect(api.getHeatmap).toHaveBeenLastCalledWith({ from: periodStart(90), unitId: undefined });
 
     fireEvent.click(toggle);
     expect(screen.queryByLabelText("Dönem")).toBeNull();

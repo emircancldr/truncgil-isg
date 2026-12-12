@@ -2,7 +2,6 @@
 
 import {
   type GetWorkOrderMapPriority,
-  useGetMe,
   useGetWorkOrderMap,
   useListCatalogAreas,
   useListCatalogSites,
@@ -18,6 +17,7 @@ import { PriorityChip, WorkOrderStatusChip } from "@/features/isg/components/chi
 import { field } from "@/features/isg/queue/queue-toolbar";
 import { cn } from "@/lib/utils";
 
+import { UnitFilter, useUnitScope } from "../unit-scope";
 import { HeatControls, HeatLegend, HeatStatus, useHeatLayer } from "./heat-layer";
 import { type MapPin, PRIORITIES, PRIORITY_RADIUS, STATUS_COLORS, toPins } from "./map-data";
 
@@ -30,8 +30,8 @@ const STATUSES = Object.keys(STATUS_COLORS);
 
 /**
  * Open work orders on the plant map (FR-RPR-02): coloured by status, sized by priority, ringed
- * when overdue. Picking a pin on the map or in the list shows its summary. OHS specialists and
- * executives can lay the report density of a period under the pins.
+ * when overdue. Picking a pin on the map or in the list shows its summary; the report density of
+ * a period can lie under the pins. Unit managers see the work of their units only.
  */
 export function WorkOrderMap() {
   const t = useTranslations("analytics.map");
@@ -39,16 +39,15 @@ export function WorkOrderMap() {
   const tPriority = useTranslations("isg.priority");
   const [status, setStatus] = useState("");
   const [priority, setPriority] = useState<GetWorkOrderMapPriority | "">("");
+  const [unitId, setUnitId] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const me = useGetMe({ query: { staleTime: 5 * 60_000 } });
-  const heatLayer = useHeatLayer(
-    me.data?.data.permissions?.includes("analytics.read.all") === true,
-  );
+  const scope = useUnitScope();
+  const heatLayer = useHeatLayer(scope.canRead, unitId || undefined);
   const sites = useListCatalogSites({ query: { staleTime: 5 * 60_000 } });
   const areas = useListCatalogAreas({ query: { staleTime: 5 * 60_000 } });
   const result = useGetWorkOrderMap(
-    { status: status || undefined, priority: priority || undefined },
+    { status: status || undefined, priority: priority || undefined, unitId: unitId || undefined },
     { query: { placeholderData: keepPreviousData, refetchInterval: 60_000 } },
   );
 
@@ -100,6 +99,14 @@ export function WorkOrderMap() {
             ))}
           </select>
         </label>
+        <UnitFilter
+          scope={scope}
+          value={unitId}
+          onChange={(id) => {
+            setUnitId(id);
+            setSelectedId(null);
+          }}
+        />
         <HeatControls layer={heatLayer} />
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {result.isPending ? " " : t("count", { count: pins.length })}

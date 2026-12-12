@@ -9,12 +9,13 @@ import { Dashboard } from "./dashboard";
 const api = vi.hoisted(() => ({ summary: vi.fn(), trends: vi.fn(), units: vi.fn() }));
 const loaded = (data: unknown) => ({ data: { data }, isPending: false, isError: false });
 let permissions = ["analytics.read.all"];
+let memberships: object[] = [];
 
 vi.mock("@isg/api-client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@isg/api-client")>();
   return {
     ...actual,
-    useGetMe: () => loaded({ id: "me", permissions }),
+    useGetMe: () => loaded({ id: "me", permissions, units: memberships }),
     useGetDashboardSummary: (params: unknown) => api.summary(params),
     useGetDashboardTrends: (params: unknown) => api.trends(params),
     useListCatalogUnits: (options: { query: { enabled: boolean } }) =>
@@ -50,6 +51,7 @@ beforeAll(() => {
 });
 beforeEach(() => {
   permissions = ["analytics.read.all"];
+  memberships = [];
   api.summary.mockReturnValue(loaded(summary));
   api.trends.mockReturnValue(
     loaded({
@@ -119,10 +121,34 @@ describe("Dashboard", () => {
     expect(screen.getByText("Bu dönemde gösterilecek veri yok.")).toBeTruthy();
   });
 
-  it("offers the unit filter only to readers of every unit", () => {
+  it("offers a unit manager the units they manage, not the whole catalogue", () => {
     permissions = ["analytics.read.unit"];
+    memberships = [
+      { unitId: "u2", unitName: "Yangın ve Acil Durum", memberRole: "MANAGER" },
+      { unitId: "u1", unitName: "Elektrik Bakım", memberRole: "MANAGER" },
+      { unitId: "u3", unitName: "Bilgi İşlem", memberRole: "STAFF" },
+    ];
+    renderWithApp(<Dashboard />);
+    const select = screen.getByLabelText("Birim");
+    expect(
+      within(select)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["Sorumlu olduğum tüm birimler", "Elektrik Bakım", "Yangın ve Acil Durum"]);
+    expect(api.units).not.toHaveBeenCalled();
+    expect(screen.getByRole("table", { name: "Birime göre" })).toBeTruthy();
+
+    fireEvent.change(select, { target: { value: "u1" } });
+    expect(api.summary).toHaveBeenLastCalledWith({ from: periodStart(30), unitId: "u1" });
+  });
+
+  it("names the only unit of a manager and leaves out the breakdown by unit", () => {
+    permissions = ["analytics.read.unit"];
+    memberships = [{ unitId: "u1", unitName: "Elektrik Bakım", memberRole: "MANAGER" }];
     renderWithApp(<Dashboard />);
     expect(screen.queryByLabelText("Birim")).toBeNull();
-    expect(api.units).not.toHaveBeenCalled();
+    expect(screen.getByText("Birim: Elektrik Bakım")).toBeTruthy();
+    expect(screen.queryByRole("table", { name: "Birime göre" })).toBeNull();
+    expect(screen.getByRole("table", { name: "Alana göre" })).toBeTruthy();
   });
 });
