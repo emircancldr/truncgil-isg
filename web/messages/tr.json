@@ -759,6 +759,63 @@
         "few": "Az",
         "many": "Çok"
       }
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "subtitle": "İş emirlerinin durumu, eğilimi ve nereden geldiği.",
+      "period": "Dönem",
+      "periods": {
+        "7": "Son 7 gün",
+        "30": "Son 30 gün",
+        "90": "Son 90 gün",
+        "365": "Son 1 yıl"
+      },
+      "unit": "Birim",
+      "allUnits": "Tüm birimler",
+      "loadError": "Dashboard verileri yüklenemedi. Sayfayı yenileyip tekrar dene.",
+      "empty": "Bu dönemde gösterilecek veri yok.",
+      "showTable": "Tablo olarak göster",
+      "name": "Ad",
+      "count": "İş emri",
+      "other": "Diğer",
+      "unnamed": "Belirtilmemiş",
+      "series": {
+        "reported": "Gelen bildirim",
+        "opened": "Açılan iş emri",
+        "resolved": "Çözülen iş emri"
+      },
+      "trend": {
+        "title": "Bildirim ve iş emri eğilimi",
+        "start": "Dönem başı",
+        "by": {
+          "DAY": "Günlük",
+          "WEEK": "Haftalık",
+          "MONTH": "Aylık"
+        }
+      },
+      "by": {
+        "unit": "Birime göre",
+        "location": "Alana göre",
+        "category": "Kategoriye göre",
+        "subtitle": "Dönemde açılan iş emirleri"
+      },
+      "figures": {
+        "open": "Açık iş",
+        "overdue": "Geciken iş",
+        "opened": "Açılan",
+        "resolved": "Çözülen",
+        "response": "Ort. müdahale",
+        "resolution": "Ort. çözüm",
+        "onTime": "Termine uyum",
+        "now": "Şu an",
+        "inPeriod": "Seçili dönemde",
+        "responseNote": "Açılıştan işe başlamaya",
+        "resolutionNote": "Açılıştan çözüme",
+        "onTimeNote": "Termininden önce çözülen",
+        "minutes": "{minutes} dk",
+        "hours": "{hours} sa {minutes} dk",
+        "days": "{days} gün {hours} sa"
+      }
     }
   }
 }

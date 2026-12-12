@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { ComingSoon } from "@/components/coming-soon";
+import { Dashboard } from "@/features/analytics/dashboard/dashboard";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-export default function Page() {
-  return <ComingSoon href="/dashboard" />;
+export default function DashboardPage() {
+  return <Dashboard />;
 }
