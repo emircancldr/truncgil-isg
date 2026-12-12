@@ -96,8 +96,10 @@ function draw(map: MapLibreMap, { sites, areas, pins, selectedId, heat }: Layers
       paint: {
         "heatmap-weight": ["get", "w"],
         // Cells are about 10 m apart: the radius grows with the zoom so they blend into areas.
-        "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 13, 8, 16, 24, 19, 60],
-        "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 13, 0.8, 18, 1.6],
+        "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 13, 22, 16, 50, 19, 110],
+        // Most cells hold a single report (w is a fraction of the busiest cell), so the
+        // intensity lifts a lone report to a visible amber and lets clusters reach the red.
+        "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 13, 1.6, 18, 3],
         "heatmap-color": expr([
           "interpolate",
           ["linear"],
