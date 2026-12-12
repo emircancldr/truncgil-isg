@@ -73,7 +73,10 @@ JWT'deki izinlere göre belirlenir (`web/src/features/navigation/menu.ts`). Gör
 UI ve Trunçgil karanfil logosu. Ayrıntılar: [web/README.md](web/README.md)
 
 **Bildirim formu (PWA):** `/bildirimler/yeni` üç adımdır: tür ve fotoğraf/video, harita üzerinde
-konum (GPS, sürüklenebilir pin, QR okutma), açıklama (sesle yazdırma, kategori, ekipman). Bağlantı
+konum (GPS, sürüklenebilir pin, QR okutma), açıklama (sesle yazdırma, kategori, ekipman). Harita
+tesise kilitlidir: tesis dışındaki GPS konumu pini tesis merkezine koyar ve uyarı gösterir, pin sınır
+dışına bırakılamaz, pinin düştüğü bina adı otomatik yazılır, 50 metreden kötü GPS doğruluğunda pinle
+düzeltme ipucu çıkar. Bağlantı
 yoksa bildirim cihazda saklanır ve bağlantı gelince aynı `Idempotency-Key` ile gönderilir;
 "Bildirimlerim" listesinde "Gönderilmeyi bekliyor" olarak görünür. Telefonda "Ana ekrana ekle" ile
 uygulama gibi açılır. Basılı QR etiketleri için API'de `QR_BASE_URL=<web adresi>/r` ayarla.
@@ -195,9 +198,14 @@ birimleri gören kullanıcılar birim filtresi için `GET /catalog/units` ucunu 
 
 ### Demo verisi
 
-`demo` profili boş bir veritabanına örnek fabrika yükler: 17 alan, 9 birim, 14 ekipman, 40 kullanıcı,
-150 bildirim ve bunlardan açılan iş emirleri (son 90 güne yayılmış; açık, geciken, kapanmış).
-Profil, `DEMO` sahası zaten varsa hiçbir şey yapmaz.
+`demo` profili boş bir veritabanına Gaziantep Üniversitesi Merkez Yerleşkesi'ni yükler: kampüs
+sınırı (Teknopark içinde), Tıp Fakültesi Hastanesi ve Turizm Otelcilik MYO ek yerleşkeleri, 39 binanın
+dış hattı ve bunların içinde 7 oda (toplam 46 alan), 9 birim, 14 ekipman, 40 kullanıcı, 150 bildirim ve
+bunlardan açılan iş emirleri (son 90 güne yayılmış; açık, geciken, kapanmış). Sınırlar ve bina dış
+hatları OpenStreetMap'ten alınmıştır (© OpenStreetMap katkıda bulunanlar,
+[ODbL](https://www.openstreetmap.org/copyright)); kişiler, bildirimler, ekipmanlar ve odalar kurgusaldır.
+Profil, `DEMO` sahası zaten varsa hiçbir şey yapmaz; eski demo verisini yenilemek için yerel
+veritabanını sıfırla (`isg` veritabanını silip yeniden oluştur, API açılışta tabloları kurar).
 
 ```bash
 cd backend

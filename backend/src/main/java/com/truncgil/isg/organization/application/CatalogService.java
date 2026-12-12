@@ -105,6 +105,6 @@ public class CatalogService {
         MultiPolygon boundary = site.getBoundary();
         return new CatalogSite(site.getId(), site.getCode(), site.getName(),
                 boundary == null ? null : GeoJson.MultiPolygonShape.of(boundary),
-                boundary == null ? null : GeoJson.Point.of(boundary.getCentroid()));
+                boundary == null ? null : GeoJson.Point.inside(boundary));
     }
 }

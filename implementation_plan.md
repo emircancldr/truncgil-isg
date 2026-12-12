@@ -69,7 +69,7 @@ Trunçgil İSG Raporlama Sistemi bu süreci uçtan uca dijital ortama taşır. �
 - Kaynak kod herkese açık GitHub deposunda tutulur; depoya gerçek müşteri verisi ve gizli anahtar girmez.
 - Tesisin büyük bölümünde mobil veri veya Wi-Fi erişimi vardır; kapsama dışındaki alanlar web ve mobil uygulamanın çevrimdışı kuyruğu ile karşılanır.
 - Personel listesi (sicil no, ad soyad, birim, unvan) firmadan Excel veya CSV olarak alınabilir.
-- Tesis sınırları ve alanlar uydu görüntüsü üzerinde çizilerek tanımlanır.
+- Tesis sınırları ve alanlar uydu görüntüsü üzerinde çizilerek tanımlanır. Demo tesisi, stajın yapıldığı Gaziantep Teknopark'ı da içine alan Gaziantep Üniversitesi Merkez Yerleşkesi'dir; sınırlar ve bina dış hatları OpenStreetMap'ten (ODbL lisansı, kaynak gösterilerek) alınır.
 - Lisans maliyeti olmayan açık kaynak bileşenler tercih edilir.
 
 ## 3. Terimler
@@ -282,7 +282,7 @@ FR-AI ile başlayanlar dışındaki tüm gereksinimler Faz 1–3 kapsamındadır
 |---|---|---|
 | FR-BLD-01 | Çalışan; bildirim türü (tehlikeli durum, tehlikeli davranış, ramak kala, arıza), açıklama ve medya ile bildirim oluşturabilmelidir. En fazla 5 fotoğraf ve 30 saniyeye kadar 1 video eklenebilir; tehlikeli durum ve arıza türlerinde en az bir fotoğraf zorunludur. | Zorunlu |
 | FR-BLD-02 | Açıklama alanında sesle yazdırma desteklenmelidir (cihazın veya tarayıcının Türkçe konuşma tanıma servisi). | Önemli |
-| FR-BLD-03 | Konum tesis haritası üzerinde seçilmeli, GPS ile başlangıç konumu önerilmeli ve pin taşınarak düzeltilebilmelidir. Sistem konuma göre alanı otomatik belirlemelidir. | Zorunlu |
+| FR-BLD-03 | Konum tesis haritası üzerinde seçilmeli, GPS ile başlangıç konumu önerilmeli ve pin taşınarak düzeltilebilmelidir. Konum tesis içindeyse pin oraya düşer; dışındaysa pin tesis merkezine konur ve kullanıcıdan pini arızanın yerine taşıması istenir. Pin tesis sınırının dışına bırakılamaz, harita tesis sınırına kilitlidir. GPS doğruluğu 50 metreden kötüyse kullanıcıya konumu pinle düzeltmesi önerilir. Sistem pinin düştüğü alanı (örneğin "Teknopark") otomatik belirler ve gösterir. | Zorunlu |
 | FR-BLD-04 | Kategori ve ekipman seçimi isteğe bağlı olmalıdır. | Önemli |
 | FR-BLD-05 | Web ve mobil uygulamada bağlantı yokken oluşturulan bildirim cihazda saklanmalı ve bağlantı geldiğinde otomatik gönderilmelidir; aynı bildirim sunucuda iki kez oluşmamalıdır. | Zorunlu |
 | FR-BLD-06 | Çalışan kendi bildirimlerinin durumunu, sonucunu ve kapanış fotoğrafını görebilmelidir. | Zorunlu |
@@ -1139,9 +1139,9 @@ Modülün amacı İSG uzmanının değerlendirme süresini kısaltmak ve sınıf
 
 | Ortam | Amaç | Altyapı | Veri |
 |---|---|---|---|
-| Yerel | Geliştirme | Docker Compose | Kurgusal başlangıç verisi |
+| Yerel | Geliştirme | Docker Compose | Gaziantep Üniversitesi yerleşkesi haritası üzerinde kurgusal başlangıç verisi |
 | CI | Otomatik testler | GitHub Actions, Testcontainers | Test verisi |
-| Demo | Haftalık demo ve mentor incelemesi | Tek sunucu, Docker Compose, HTTPS | Kurgusal demo tesisi |
+| Demo | Haftalık demo ve mentor incelemesi | Tek sunucu, Docker Compose, HTTPS | Gaziantep Üniversitesi yerleşkesi (OpenStreetMap) üzerinde kurgusal kişi ve kayıtlar |
 | Üretim | Müşteri kullanımı | Müşteri sunucusu veya bulut | Gerçek veri |
 
 ### 14.2 Kurulum ve dağıtım
@@ -1268,7 +1268,7 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 | R-05 | İşlerin yanlış birime yönlendirilmesi | Orta | Orta | Kategoriye göre birim önerisi, birim iadesi akışı, iade oranının raporlanması |
 | R-06 | Medya depolamasının hızlı büyümesi | Orta | Orta | İstemcide sıkıştırma, boyut ve süre sınırı, yarım kalan dosyaların temizliği, saklama politikası |
 | R-07 | Bulut yapay zekâ kullanımında veri gizliliği kaygısı | Orta | Yüksek | Yerel model seçeneği, varsayılan kapalı mod, kişisel verinin modele gönderilmemesi |
-| R-08 | Açık depoda gizli bilgi sızıntısı | Düşük | Yüksek | gitleaks taraması, ortam değişkenleri, tamamen kurgusal demo verisi |
+| R-08 | Açık depoda gizli bilgi sızıntısı | Düşük | Yüksek | gitleaks taraması, ortam değişkenleri; demo verisinde yalnızca harita gerçektir (OpenStreetMap), kişi, bildirim ve ekipmanlar kurgusaldır |
 | R-09 | Yeni sunucu sürümlerinde kütüphane uyumsuzluğu | Orta | Yüksek | Gün 2'de uyumluluk testi; gerekirse Spring Boot 3.5 ve Java 21 (MK-13) |
 
 ### 17.2 Bağımlılıklar

@@ -2,6 +2,7 @@ package com.truncgil.isg.shared.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,21 @@ class GeoJsonTest {
         var shape = new GeoJson.MultiPolygonShape("MultiPolygon", List.of(List.of(SQUARE)));
 
         assertThat(GeoJson.MultiPolygonShape.of(shape.toJts())).isEqualTo(shape);
+    }
+
+    @Test
+    void theInsidePointStaysOnTheShape() {
+        Polygon square = new GeoJson.PolygonShape("Polygon", List.of(SQUARE)).toJts();
+        List<Double> centre = GeoJson.Point.inside(square).coordinates();
+        assertThat(centre.get(0)).isCloseTo(29.0005, within(1e-9));
+        assertThat(centre.get(1)).isCloseTo(41.0005, within(1e-9));
+
+        // A building round a courtyard: its centroid lies in the courtyard.
+        var hole = List.of(List.of(29.0002, 41.0002), List.of(29.0008, 41.0002),
+                List.of(29.0008, 41.0008), List.of(29.0002, 41.0008), List.of(29.0002, 41.0002));
+        Polygon ring = new GeoJson.PolygonShape("Polygon", List.of(SQUARE, hole)).toJts();
+        GeoJson.Point inside = GeoJson.Point.inside(ring);
+        assertThat(ring.contains(new GeoJson.Point("Point", inside.coordinates()).toJts())).isTrue();
     }
 
     @Test

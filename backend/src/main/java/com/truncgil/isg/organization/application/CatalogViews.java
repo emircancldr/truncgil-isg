@@ -12,7 +12,7 @@ import java.util.UUID;
  */
 public final class CatalogViews {
 
-    /** @param center centroid of the boundary, where the report map opens; null without one */
+    /** @param center a point inside the boundary, where the report map opens; null without one */
     public record CatalogSite(UUID id, String code, String name,
             GeoJson.MultiPolygonShape boundary, GeoJson.Point center) {
     }

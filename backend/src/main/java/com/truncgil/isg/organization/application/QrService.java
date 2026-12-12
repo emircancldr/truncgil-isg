@@ -46,7 +46,7 @@ public class QrService {
         GeoJson.Point center = lineage.reversed().stream()
                 .filter(l -> l.getArea() != null)
                 .findFirst()
-                .map(l -> GeoJson.Point.of(l.getArea().getCentroid()))
+                .map(l -> GeoJson.Point.inside(l.getArea()))
                 .orElse(null);
         QrResolution.LocationRef locationRef = new QrResolution.LocationRef(location.getId(),
                 location.getSiteId(), location.getCode(), location.getName(), location.getType(),

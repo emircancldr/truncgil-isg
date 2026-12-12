@@ -26,13 +26,13 @@ class DemoDataIntegrationTest extends ApiTestSupport {
     @Autowired private DemoDataLoader loader;
 
     @Test
-    void thePlantIsLoadedOnce() throws Exception {
+    void theCampusIsLoadedOnce() throws Exception {
         loader.run(null);
 
         assertThat(count("SELECT count(*) FROM site WHERE code = 'DEMO'")).isEqualTo(1);
         assertThat(count("""
                 SELECT count(*) FROM location l JOIN site s ON s.id = l.site_id
-                WHERE s.code = 'DEMO' AND l.qr_code IS NOT NULL""")).isEqualTo(17);
+                WHERE s.code = 'DEMO' AND l.qr_code IS NOT NULL""")).isEqualTo(46);
         assertThat(count("""
                 SELECT count(*) FROM unit_member m JOIN unit u ON u.id = m.unit_id
                 WHERE m.member_role = 'MANAGER'""")).isEqualTo(9);
@@ -48,6 +48,21 @@ class DemoDataIntegrationTest extends ApiTestSupport {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         assertThat(statuses).containsKeys("OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD",
                 "RESOLVED", "CLOSED", "CANCELLED");
+    }
+
+    @Test
+    void reportsLieOnTheCampusInsideTheirBuilding() {
+        assertThat(count("""
+                SELECT count(*) FROM location l JOIN site s ON s.id = l.site_id
+                WHERE s.code = 'DEMO' AND l.area IS NOT NULL
+                  AND ST_Within(l.area, s.boundary) AND ST_IsValid(l.area)""")).isEqualTo(39);
+        assertThat(count("""
+                SELECT count(*) FROM hazard_report r
+                JOIN site s ON s.id = r.site_id AND s.code = 'DEMO'
+                JOIN location l ON l.id = r.location_id
+                LEFT JOIN location p ON p.id = l.parent_id
+                WHERE NOT ST_Within(r.position, s.boundary)
+                   OR NOT ST_Intersects(r.position, coalesce(l.area, p.area))""")).isZero();
     }
 
     @Test

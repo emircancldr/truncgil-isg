@@ -34,6 +34,16 @@ public final class GeoJson {
         public static Point of(org.locationtech.jts.geom.Point point) {
             return new Point("Point", List.of(point.getX(), point.getY()));
         }
+
+        /**
+         * A point to open a map on or drop a pin at: the centroid when it lies on the shape,
+         * else a point inside it. The centroid of a building round a courtyard, or of a site in
+         * several parts, can fall outside.
+         */
+        public static Point inside(Geometry shape) {
+            org.locationtech.jts.geom.Point centroid = shape.getCentroid();
+            return of(shape.contains(centroid) ? centroid : shape.getInteriorPoint());
+        }
     }
 
     /** A polygon: an outer ring followed by optional holes, each ring closed. */
