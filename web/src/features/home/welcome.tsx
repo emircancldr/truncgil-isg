@@ -5,7 +5,7 @@ import Link from "next/link";
 import { GlassCard } from "@/components/liquid-glass";
 import { getCurrentUser } from "@/features/auth/server/session";
 import { NavIcon } from "@/features/navigation/components/nav-icon";
-import { menuFor } from "@/features/navigation/menu";
+import { isPlanned, menuFor } from "@/features/navigation/menu";
 
 import { greetingKey } from "./greeting";
 
@@ -89,7 +89,7 @@ export async function Welcome() {
                     <span className="block truncate font-medium">
                       {t(`nav.items.${item.label}`)}
                     </span>
-                    {item.day > 11 ? (
+                    {isPlanned(item) ? (
                       <span className="text-xs text-muted-foreground">
                         {t("home.plannedDay", { day: item.day })}
                       </span>

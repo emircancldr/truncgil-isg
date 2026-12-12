@@ -165,6 +165,14 @@ export const MENU: readonly MenuSection[] = [
 
 export const ALL_ITEMS: readonly MenuItem[] = MENU.flatMap((section) => section.items);
 
+/** The last plan day whose screens are built; raise it as each day's screens land. */
+export const LAST_BUILT_DAY = 15;
+
+/** Whether the screen is still a placeholder that a later plan day builds. */
+export function isPlanned(item: Pick<MenuItem, "day">): boolean {
+  return item.day > LAST_BUILT_DAY;
+}
+
 export function canOpen(item: Pick<MenuItem, "anyOf">, perms: readonly string[]): boolean {
   return item.anyOf.length === 0 || item.anyOf.some((p) => perms.includes(p));
 }
