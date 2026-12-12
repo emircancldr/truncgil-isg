@@ -9,7 +9,8 @@ import { useMemo, useState } from "react";
 import { field } from "@/features/isg/queue/queue-toolbar";
 import { cn } from "@/lib/utils";
 
-import { HEAT_PERIODS, HEAT_RAMP, type HeatPeriod, periodStart, toHeat } from "./map-data";
+import { HEAT_PERIODS, HEAT_RAMP, type HeatPeriod, toHeat } from "./map-data";
+import { usePeriodStart } from "./use-period-start";
 
 const DEFAULT_PERIOD: HeatPeriod = 30;
 
@@ -19,20 +20,22 @@ const DEFAULT_PERIOD: HeatPeriod = 30;
  */
 export function useHeatLayer(allowed: boolean) {
   const [on, setOn] = useState(false);
-  const [period, setPeriodState] = useState<HeatPeriod>(DEFAULT_PERIOD);
-  const [from, setFrom] = useState(() => periodStart(DEFAULT_PERIOD));
+  const [period, setPeriod] = useState<HeatPeriod>(DEFAULT_PERIOD);
+  const from = usePeriodStart(period);
   const query = useGetReportHeatmap(
-    { from },
-    { query: { enabled: allowed && on, placeholderData: keepPreviousData, staleTime: 60_000 } },
+    { from: from ?? undefined },
+    {
+      query: {
+        enabled: allowed && on && from !== null,
+        placeholderData: keepPreviousData,
+        staleTime: 60_000,
+      },
+    },
   );
   const heat = useMemo(
     () => (allowed && on && query.data ? toHeat(query.data.data) : null),
     [allowed, on, query.data],
   );
-  const setPeriod = (days: HeatPeriod) => {
-    setPeriodState(days);
-    setFrom(periodStart(days));
-  };
   return {
     allowed,
     on,
