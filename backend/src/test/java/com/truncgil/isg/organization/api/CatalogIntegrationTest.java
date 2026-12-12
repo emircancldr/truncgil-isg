@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.locationtech.jts.geom.Polygon;
 import org.springframework.beans.factory.annotation.Autowired;
 
 @IntegrationTest
@@ -37,6 +38,7 @@ class CatalogIntegrationTest extends ApiTestSupport {
 
     private AppUser employee;
     private Site site;
+    private Location hall;
     private String token;
 
     @BeforeEach
@@ -60,7 +62,7 @@ class CatalogIntegrationTest extends ApiTestSupport {
         categories.save(retired);
         categories.save(electric.subCategory(unique("C"), "Açık kablo " + token));
 
-        Location hall = locations.save(Location.root(site, unique("L"), "Pres Holü",
+        hall = locations.save(Location.root(site, unique("L"), "Pres Holü",
                 LocationType.BUILDING));
         equipment.save(new Equipment(hall, unique("EQ"), "Pres " + token));
         Equipment scrapped = new Equipment(hall, unique("EQ"), "Hurda pres " + token);
@@ -97,6 +99,41 @@ class CatalogIntegrationTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].name").value("Pres " + token))
                 .andExpect(jsonPath("$[0].locationName").value("Pres Holü"));
+    }
+
+    @Test
+    void areasListDrawnActiveLocationsWithTheirDepth() throws Exception {
+        Location press = hall.child(unique("L"), "Pres Hattı " + token, LocationType.LINE);
+        press.defineArea(square(30.001));
+        locations.save(press);
+        Location closed = hall.child(unique("L"), "Kapalı Hat " + token, LocationType.LINE);
+        closed.defineArea(square(30.002));
+        closed.deactivate();
+        locations.save(closed);
+
+        String line = "$[?(@.id == '%s')]".formatted(press.getId());
+        mvc.perform(get("/api/v1/catalog/areas").with(as(employee)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(line + ".parentId").value(hasItem(hall.getId().toString())))
+                .andExpect(jsonPath(line + ".type").value(hasItem("LINE")))
+                .andExpect(jsonPath(line + ".depth").value(hasItem(2)))
+                .andExpect(jsonPath(line + ".area.type").value(hasItem("Polygon")))
+                .andExpect(jsonPath("$[*].id").value(not(hasItem(closed.getId().toString()))))
+                .andExpect(jsonPath("$[*].id").value(not(hasItem(hall.getId().toString()))));
+    }
+
+    @Test
+    void readersOfAllAnalyticsListUnitsToFilterBy() throws Exception {
+        mvc.perform(get("/api/v1/catalog/units").with(as(createUser("EXECUTIVE"))))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/v1/catalog/units").with(as(createUser("UNIT_MANAGER"))))
+                .andExpect(status().isForbidden());
+    }
+
+    private static Polygon square(double west) {
+        return new GeoJson.PolygonShape("Polygon", List.of(List.of(List.of(west, 40.0005),
+                List.of(west + 0.0005, 40.0005), List.of(west + 0.0005, 40.001),
+                List.of(west, 40.001), List.of(west, 40.0005)))).toJts();
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.truncgil.isg.organization.api;
 
 import com.truncgil.isg.organization.application.CatalogService;
+import com.truncgil.isg.organization.application.CatalogViews.CatalogArea;
 import com.truncgil.isg.organization.application.CatalogViews.CatalogCategory;
 import com.truncgil.isg.organization.application.CatalogViews.CatalogEquipment;
 import com.truncgil.isg.organization.application.CatalogViews.CatalogSite;
@@ -15,14 +16,15 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Reference data the report form needs, for everyone who may report; the unit list is for OHS
- * specialists, who send work orders to units.
+ * Reference data the report form and the map need, for everyone who may report; the unit list is
+ * for OHS specialists, who send work orders to units, and for readers of every unit's analytics,
+ * who filter by unit.
  */
 @RestController
 @RequestMapping("/api/v1/catalog")
 @PreAuthorize("hasAuthority('report.create')")
-@Tag(name = "Catalog",
-        description = "Active sites, categories, equipment and units for reports and triage")
+@Tag(name = "Catalog", description = "Active sites, areas, categories, equipment and units for"
+        + " reports, triage and the map")
 class CatalogController {
 
     private final CatalogService service;
@@ -36,6 +38,13 @@ class CatalogController {
             summary = "Active sites with their boundary and map centre")
     List<CatalogSite> sites() {
         return service.sites();
+    }
+
+    @GetMapping("/areas")
+    @Operation(operationId = "listCatalogAreas",
+            summary = "Active locations with a drawn area, parents first, for the map layers")
+    List<CatalogArea> areas() {
+        return service.areas();
     }
 
     @GetMapping("/categories")
@@ -53,7 +62,7 @@ class CatalogController {
     }
 
     @GetMapping("/units")
-    @PreAuthorize("hasAuthority('report.review')")
+    @PreAuthorize("hasAnyAuthority('report.review', 'analytics.read.all')")
     @Operation(operationId = "listCatalogUnits", summary = "Active units to send work orders to")
     List<CatalogUnit> units() {
         return service.units();

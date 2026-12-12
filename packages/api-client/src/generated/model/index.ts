@@ -14,6 +14,8 @@ export * from './attachmentView';
 export * from './attachmentViewPurpose';
 export * from './auditLogView';
 export * from './bulkAssignCommand';
+export * from './catalogArea';
+export * from './catalogAreaType';
 export * from './catalogCategory';
 export * from './catalogCategoryDefaultPriority';
 export * from './catalogEquipment';

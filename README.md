@@ -186,7 +186,9 @@ etkilenmez. Kurallar, kanallar ve denetim kaydı: [docs/erd/notifications.md](do
 
 İSG uzmanı ve üst yönetim tüm birimleri, birim sorumlusu kendi birimlerini görür:
 `GET /api/v1/dashboard/summary` ve `/trends`, `GET /api/v1/map/work-orders` ve `/heatmap` (GeoJSON),
-`GET /api/v1/exports/work-orders.xlsx`, `GET /api/v1/work-orders/{id}/closure-form.pdf`. Yönetici
+`GET /api/v1/exports/work-orders.xlsx`, `GET /api/v1/work-orders/{id}/closure-form.pdf`. Harita
+tesis sınırını `GET /catalog/sites`, çizilmiş alanları `GET /catalog/areas` ucundan alır; tüm
+birimleri gören kullanıcılar birim filtresi için `GET /catalog/units` ucunu da okur. Yönetici
 `GET /api/v1/admin/qr-labels.pdf?locationIds=…&equipmentIds=…` ile A4 etiket sayfası basar;
 `QR_BASE_URL` tanımlıysa QR kodu bağlantı olarak basılır. Metrik tanımları ve sınırlar:
 [docs/erd/analytics.md](docs/erd/analytics.md)

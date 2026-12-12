@@ -9,6 +9,24 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Active locations with a drawn area, parents first, for the map layers
+ */
+export const ListCatalogAreasResponseItem = zod.object({
+  "area": zod.object({
+  "coordinates": zod.array(zod.array(zod.array(zod.number()))).optional(),
+  "type": zod.string().optional()
+}).optional(),
+  "code": zod.string().optional(),
+  "depth": zod.int().optional(),
+  "id": zod.uuid().optional(),
+  "name": zod.string().optional(),
+  "parentId": zod.uuid().optional(),
+  "siteId": zod.uuid().optional(),
+  "type": zod.enum(['BUILDING', 'FLOOR', 'ZONE', 'ROOM', 'LINE', 'OUTDOOR']).optional()
+})
+export const ListCatalogAreasResponse = zod.array(ListCatalogAreasResponseItem)
+
+/**
  * @summary Active hazard categories with the unit and priority they suggest
  */
 export const ListCatalogCategoriesResponseItem = zod.object({

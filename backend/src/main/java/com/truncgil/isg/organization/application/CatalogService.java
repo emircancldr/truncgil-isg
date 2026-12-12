@@ -1,5 +1,6 @@
 package com.truncgil.isg.organization.application;
 
+import com.truncgil.isg.organization.application.CatalogViews.CatalogArea;
 import com.truncgil.isg.organization.application.CatalogViews.CatalogCategory;
 import com.truncgil.isg.organization.application.CatalogViews.CatalogEquipment;
 import com.truncgil.isg.organization.application.CatalogViews.CatalogSite;
@@ -54,6 +55,18 @@ public class CatalogService {
         return sites.findAllByOrderByCodeAsc().stream()
                 .filter(Site::isActive)
                 .map(CatalogService::site)
+                .toList();
+    }
+
+    /** Active locations of active sites that have a drawn area, parents before children. */
+    public List<CatalogArea> areas() {
+        return sites.findAllByOrderByCodeAsc().stream()
+                .filter(Site::isActive)
+                .flatMap(site -> locations.findBySiteIdOrderByPathAsc(site.getId()).stream())
+                .filter(l -> l.isActive() && l.getArea() != null)
+                .map(l -> new CatalogArea(l.getId(), l.getSiteId(), l.getParentId(), l.getCode(),
+                        l.getName(), l.getType(), l.depth(),
+                        GeoJson.PolygonShape.of(l.getArea())))
                 .toList();
     }
 

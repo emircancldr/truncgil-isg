@@ -11,10 +11,11 @@ security:
 tags:
 - description: The signed-in user
   name: Me
+- description: "Active sites, areas, categories, equipment and units for reports,\
+    \ triage and the map"
+  name: Catalog
 - description: Notification center and live stream
   name: "Me: notifications"
-- description: "Active sites, categories, equipment and units for reports and triage"
-  name: Catalog
 - description: Response and resolution times per priority
   name: SLA
 - description: "Login, token refresh, logout and password change"
@@ -1398,6 +1399,21 @@ paths:
       summary: Exchange a refresh token for a new token pair
       tags:
       - Auth
+  /api/v1/catalog/areas:
+    get:
+      operationId: listCatalogAreas
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CatalogArea"
+          description: OK
+      summary: "Active locations with a drawn area, parents first, for the map layers"
+      tags:
+      - Catalog
   /api/v1/catalog/categories:
     get:
       operationId: listCatalogCategories
@@ -2958,6 +2974,36 @@ components:
             format: uuid
           maxItems: 5000
           minItems: 0
+    CatalogArea:
+      type: object
+      properties:
+        area:
+          $ref: "#/components/schemas/PolygonShape"
+        code:
+          type: string
+        depth:
+          type: integer
+          format: int32
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+        siteId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - BUILDING
+          - FLOOR
+          - ZONE
+          - ROOM
+          - LINE
+          - OUTDOOR
     CatalogCategory:
       type: object
       properties:

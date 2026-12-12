@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CatalogArea,
   CatalogCategory,
   CatalogEquipment,
   CatalogSite,
@@ -50,6 +51,118 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export type listCatalogAreasResponse200 = {
+  data: CatalogArea[]
+  status: 200
+}
+
+export type listCatalogAreasResponseSuccess = (listCatalogAreasResponse200) & {
+  headers: Headers;
+};
+;
+
+export type listCatalogAreasResponse = (listCatalogAreasResponseSuccess)
+
+export const getListCatalogAreasUrl = () => {
+
+
+
+
+  return `/api/v1/catalog/areas`
+}
+
+/**
+ * @summary Active locations with a drawn area, parents first, for the map layers
+ */
+export const listCatalogAreas = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listCatalogAreasResponse> => {
+
+  return apiFetch<listCatalogAreasResponse>(getListCatalogAreasUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCatalogAreasQueryKey = () => {
+    return [
+    `/api/v1/catalog/areas`
+    ] as const;
+    }
+
+
+export const getListCatalogAreasQueryOptions = <TData = Awaited<ReturnType<typeof listCatalogAreas>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogAreas>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCatalogAreasQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCatalogAreas>>> = ({ signal }) => listCatalogAreas({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCatalogAreas>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListCatalogAreasQueryResult = NonNullable<Awaited<ReturnType<typeof listCatalogAreas>>>
+export type ListCatalogAreasQueryError = ErrorType<unknown>
+
+
+/** @summary Active locations with a drawn area, parents first, for the map layers */
+export function useListCatalogAreas<TData = Awaited<ReturnType<typeof listCatalogAreas>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogAreas>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCatalogAreas>>,
+          TError,
+          Awaited<ReturnType<typeof listCatalogAreas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Active locations with a drawn area, parents first, for the map layers */
+export function useListCatalogAreas<TData = Awaited<ReturnType<typeof listCatalogAreas>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogAreas>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCatalogAreas>>,
+          TError,
+          Awaited<ReturnType<typeof listCatalogAreas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Active locations with a drawn area, parents first, for the map layers */
+export function useListCatalogAreas<TData = Awaited<ReturnType<typeof listCatalogAreas>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogAreas>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Active locations with a drawn area, parents first, for the map layers */
+export function useListCatalogAreas<TData = Awaited<ReturnType<typeof listCatalogAreas>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogAreas>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListCatalogAreasQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 export type listCatalogCategoriesResponse200 = {
   data: CatalogCategory[]
