@@ -1,6 +1,7 @@
 import type {
   CatalogArea,
   CatalogSite,
+  FeatureCollectionHeatPoint,
   FeatureCollectionWorkOrderPin,
   WorkOrderPin,
 } from "@isg/api-client";
@@ -118,4 +119,54 @@ export function boundsOf(
     [Math.min(...lngs), Math.min(...lats)],
     [Math.max(...lngs), Math.max(...lats)],
   ];
+}
+
+/** Report density of a period, each cell's weight scaled to 0–1 against the busiest cell. */
+export type Heat = {
+  geojson: Collection<Point>;
+  /** Reports behind the layer: the sum of every cell's weight. */
+  reports: number;
+  truncated: boolean;
+};
+
+export function toHeat(collection: FeatureCollectionHeatPoint | undefined): Heat {
+  const cells = (collection?.features ?? []).flatMap((feature) => {
+    const [lng, lat] = feature.geometry?.coordinates ?? [];
+    const weight = feature.properties?.weight ?? 0;
+    return lng === undefined || lat === undefined || weight <= 0 ? [] : [{ lng, lat, weight }];
+  });
+  const busiest = Math.max(1, ...cells.map((c) => c.weight));
+  return {
+    geojson: {
+      type: "FeatureCollection",
+      features: cells.map((c) => ({
+        type: "Feature",
+        properties: { w: c.weight / busiest },
+        geometry: { type: "Point", coordinates: [c.lng, c.lat] },
+      })),
+    },
+    reports: cells.reduce((sum, c) => sum + c.weight, 0),
+    truncated: collection?.truncated === true,
+  };
+}
+
+/** Clear where nothing was reported, then amber, orange and the brand red where most was. */
+export const HEAT_RAMP: [number, string][] = [
+  [0, "rgba(255, 237, 160, 0)"],
+  [0.2, "rgba(254, 217, 118, 0.55)"],
+  [0.45, "#feb24c"],
+  [0.7, "#e84f28"],
+  [1, "#e31e24"],
+];
+
+/** Periods offered for the density layer, in days back from today. */
+export const HEAT_PERIODS = [7, 30, 90, 365] as const;
+export type HeatPeriod = (typeof HEAT_PERIODS)[number];
+
+/** Midnight `days` days ago, so the same period keeps the same query (and cache) all day. */
+export function periodStart(days: number, now: Date = new Date()): string {
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - days);
+  return start.toISOString();
 }

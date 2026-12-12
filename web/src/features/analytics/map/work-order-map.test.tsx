@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithApp } from "@/features/isg/test-utils";
 
 import type { MapPin } from "./map-data";
+import { periodStart } from "./map-data";
 import { WorkOrderMap } from "./work-order-map";
 
 vi.mock("next/dynamic", () => ({
@@ -21,7 +22,8 @@ vi.mock("next/dynamic", () => ({
     },
 }));
 
-const api = vi.hoisted(() => ({ getWorkOrderMap: vi.fn() }));
+const api = vi.hoisted(() => ({ getWorkOrderMap: vi.fn(), getHeatmap: vi.fn() }));
+let permissions = ["analytics.read.unit"];
 const loaded = (data: unknown) => ({ data: { data }, isPending: false, isError: false });
 
 vi.mock("@isg/api-client", async (importOriginal) => {
@@ -31,6 +33,11 @@ vi.mock("@isg/api-client", async (importOriginal) => {
     useListCatalogSites: () => loaded([]),
     useListCatalogAreas: () => loaded([]),
     useGetWorkOrderMap: (params: unknown) => api.getWorkOrderMap(params),
+    useGetMe: () => loaded({ id: "me", permissions }),
+    useGetReportHeatmap: (params: unknown, options: { query: { enabled: boolean } }) =>
+      options.query.enabled
+        ? api.getHeatmap(params)
+        : { data: undefined, isPending: true, isError: false },
   };
 });
 
@@ -50,6 +57,17 @@ const pin = (id: string, title: string, extra: object = {}) => ({
 });
 
 beforeEach(() => {
+  permissions = ["analytics.read.unit"];
+  api.getHeatmap.mockReturnValue(
+    loaded({
+      type: "FeatureCollection",
+      truncated: false,
+      features: [
+        { geometry: { coordinates: [37.3074, 37.0276] }, properties: { weight: 4 } },
+        { geometry: { coordinates: [37.312, 37.036] }, properties: { weight: 2 } },
+      ],
+    }),
+  );
   api.getWorkOrderMap.mockReturnValue(
     loaded({
       type: "FeatureCollection",
@@ -104,5 +122,32 @@ describe("WorkOrderMap", () => {
     );
     renderWithApp(<WorkOrderMap />);
     expect(screen.getByRole("status").textContent).toContain("ilk 1 tanesi");
+  });
+
+  it("keeps the density layer from unit managers", () => {
+    renderWithApp(<WorkOrderMap />);
+    expect(screen.queryByRole("button", { name: "Yoğunluk katmanı" })).toBeNull();
+    expect(api.getHeatmap).not.toHaveBeenCalled();
+  });
+
+  it("lays the report density of the chosen period under the pins", () => {
+    permissions = ["analytics.read.all"];
+    renderWithApp(<WorkOrderMap />);
+    const toggle = screen.getByRole("button", { name: "Yoğunluk katmanı" });
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    expect(api.getHeatmap).not.toHaveBeenCalled();
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(api.getHeatmap).toHaveBeenLastCalledWith({ from: periodStart(30) });
+    expect(screen.getByText("Bu dönemde 6 bildirim")).toBeTruthy();
+    expect(screen.getByText("Bildirim yoğunluğu")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Dönem"), { target: { value: "90" } });
+    expect(api.getHeatmap).toHaveBeenLastCalledWith({ from: periodStart(90) });
+
+    fireEvent.click(toggle);
+    expect(screen.queryByLabelText("Dönem")).toBeNull();
+    expect(screen.queryByText("Bildirim yoğunluğu")).toBeNull();
   });
 });

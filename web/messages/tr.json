@@ -742,7 +742,23 @@
       "overdue": "gecikmiş",
       "dueAt": "Çözüm termini: {at}",
       "overdueSince": "Termin geçti: {at}",
-      "close": "Kartı kapat"
+      "close": "Kartı kapat",
+      "heat": {
+        "toggle": "Yoğunluk katmanı",
+        "period": "Dönem",
+        "periods": {
+          "7": "Son 7 gün",
+          "30": "Son 30 gün",
+          "90": "Son 90 gün",
+          "365": "Son 1 yıl"
+        },
+        "count": "{count, plural, =0 {Bu dönemde bildirim yok} other {Bu dönemde # bildirim}}",
+        "truncated": "Nokta sınırına ulaşıldı; en yoğun yerler gösteriliyor.",
+        "loadError": "Yoğunluk katmanı yüklenemedi.",
+        "legend": "Bildirim yoğunluğu",
+        "few": "Az",
+        "many": "Çok"
+      }
     }
   }
 }

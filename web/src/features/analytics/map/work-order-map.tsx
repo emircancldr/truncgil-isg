@@ -2,6 +2,7 @@
 
 import {
   type GetWorkOrderMapPriority,
+  useGetMe,
   useGetWorkOrderMap,
   useListCatalogAreas,
   useListCatalogSites,
@@ -17,6 +18,7 @@ import { PriorityChip, WorkOrderStatusChip } from "@/features/isg/components/chi
 import { field } from "@/features/isg/queue/queue-toolbar";
 import { cn } from "@/lib/utils";
 
+import { HeatControls, HeatLegend, HeatStatus, useHeatLayer } from "./heat-layer";
 import { type MapPin, PRIORITIES, PRIORITY_RADIUS, STATUS_COLORS, toPins } from "./map-data";
 
 const WorkOrderMapCanvas = dynamic(() => import("./work-order-map-canvas"), {
@@ -28,7 +30,8 @@ const STATUSES = Object.keys(STATUS_COLORS);
 
 /**
  * Open work orders on the plant map (FR-RPR-02): coloured by status, sized by priority, ringed
- * when overdue. Picking a pin on the map or in the list shows its summary.
+ * when overdue. Picking a pin on the map or in the list shows its summary. OHS specialists and
+ * executives can lay the report density of a period under the pins.
  */
 export function WorkOrderMap() {
   const t = useTranslations("analytics.map");
@@ -38,6 +41,10 @@ export function WorkOrderMap() {
   const [priority, setPriority] = useState<GetWorkOrderMapPriority | "">("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
+  const me = useGetMe({ query: { staleTime: 5 * 60_000 } });
+  const heatLayer = useHeatLayer(
+    me.data?.data.permissions?.includes("analytics.read.all") === true,
+  );
   const sites = useListCatalogSites({ query: { staleTime: 5 * 60_000 } });
   const areas = useListCatalogAreas({ query: { staleTime: 5 * 60_000 } });
   const result = useGetWorkOrderMap(
@@ -93,10 +100,13 @@ export function WorkOrderMap() {
             ))}
           </select>
         </label>
+        <HeatControls layer={heatLayer} />
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {result.isPending ? " " : t("count", { count: pins.length })}
         </p>
       </div>
+
+      <HeatStatus layer={heatLayer} />
 
       {truncated ? (
         <p role="status" className="text-sm text-amber-700 dark:text-amber-300">
@@ -117,9 +127,10 @@ export function WorkOrderMap() {
             pins={pins}
             selectedId={selectedId}
             onSelect={setSelectedId}
+            heat={heatLayer.heat}
             label={t("mapLabel")}
           />
-          <Legend />
+          <Legend heat={heatLayer.on} />
           {selected ? <PinCard pin={selected} onClose={() => setSelectedId(null)} /> : null}
         </div>
 
@@ -129,7 +140,7 @@ export function WorkOrderMap() {
   );
 }
 
-function Legend() {
+function Legend({ heat }: { heat: boolean }) {
   const t = useTranslations("analytics.map");
   const tStatus = useTranslations("isg.workOrderStatus");
   return (
@@ -152,6 +163,7 @@ function Legend() {
         {t("legend.overdue")}
       </p>
       <p className="text-muted-foreground">{t("legend.size")}</p>
+      {heat ? <HeatLegend /> : null}
     </div>
   );
 }
