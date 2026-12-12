@@ -1,33 +1,14 @@
 "use client";
 
 import type { CatalogSite } from "@isg/api-client";
-import {
-  type GeoJSONSource,
-  Map as MapLibreMap,
-  Marker,
-  NavigationControl,
-  setWorkerUrl,
-  type MapMouseEvent,
-} from "maplibre-gl";
+import { Map as MapLibreMap, Marker, NavigationControl, type MapMouseEvent } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useTheme } from "next-themes";
 import { useEffect, useRef } from "react";
 
+import { addSites, FALLBACK_CENTER, MAP_STYLES } from "@/features/map/base-map";
+
 import type { LngLat } from "../geo";
-
-/**
- * OpenFreeMap vector styles: free, no key, and allowed in production. Another style (satellite
- * imagery of the plant, a company tile server) can be set with NEXT_PUBLIC_MAP_STYLE_LIGHT/DARK.
- */
-const STYLES = {
-  light: process.env.NEXT_PUBLIC_MAP_STYLE_LIGHT ?? "https://tiles.openfreemap.org/styles/positron",
-  dark: process.env.NEXT_PUBLIC_MAP_STYLE_DARK ?? "https://tiles.openfreemap.org/styles/dark",
-};
-// Served from public/ (scripts/copy-maplibre-worker.mjs): the bundler cannot ship the worker.
-setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
-
-const FALLBACK_CENTER: LngLat = [35.2, 39.0]; // Turkey, when no site is drawn
-const BRAND_RED = "#e31e24";
 
 type Props = {
   sites: readonly CatalogSite[];
@@ -59,37 +40,6 @@ function pinElement(): HTMLElement {
   return el;
 }
 
-function addSites(map: MapLibreMap, sites: readonly CatalogSite[]) {
-  const data: Parameters<GeoJSONSource["setData"]>[0] = {
-    type: "FeatureCollection",
-    features: sites
-      .filter((s) => s.boundary?.coordinates)
-      .map((s) => ({
-        type: "Feature" as const,
-        properties: { name: s.name ?? "" },
-        geometry: { type: "MultiPolygon" as const, coordinates: s.boundary!.coordinates! },
-      })),
-  };
-  const source = map.getSource<GeoJSONSource>("sites");
-  if (source) {
-    source.setData(data);
-    return;
-  }
-  map.addSource("sites", { type: "geojson", data });
-  map.addLayer({
-    id: "sites-fill",
-    type: "fill",
-    source: "sites",
-    paint: { "fill-color": BRAND_RED, "fill-opacity": 0.07 },
-  });
-  map.addLayer({
-    id: "sites-line",
-    type: "line",
-    source: "sites",
-    paint: { "line-color": BRAND_RED, "line-width": 2.5, "line-dasharray": [2, 1.2] },
-  });
-}
-
 export default function LocationMap({
   sites,
   position,
@@ -119,7 +69,7 @@ export default function LocationMap({
     const center = position ?? initialCenter ?? FALLBACK_CENTER;
     const map = new MapLibreMap({
       container: container.current,
-      style: STYLES[theme],
+      style: MAP_STYLES[theme],
       center,
       zoom: position || initialCenter ? 17 : 5,
       attributionControl: { compact: true },
@@ -163,7 +113,7 @@ export default function LocationMap({
   }, []);
 
   useEffect(() => {
-    mapRef.current?.setStyle(STYLES[theme]);
+    mapRef.current?.setStyle(MAP_STYLES[theme]);
   }, [theme]);
 
   useEffect(() => {
