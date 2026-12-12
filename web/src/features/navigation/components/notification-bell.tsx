@@ -5,10 +5,13 @@ import { Bell } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
-/** Unread notification count through the BFF; the live stream (SSE) arrives on day 13. */
+/**
+ * Unread notification count through the BFF. The live stream (NotificationLive) reloads it as
+ * notifications arrive; the slow poll only covers a stream that is down.
+ */
 export function NotificationBell() {
   const t = useTranslations("user");
-  const { data } = useGetUnreadNotificationCount({ query: { refetchInterval: 60_000 } });
+  const { data } = useGetUnreadNotificationCount({ query: { refetchInterval: 5 * 60_000 } });
   const count = data?.data.count ?? 0;
   return (
     <Link

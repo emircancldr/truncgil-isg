@@ -691,5 +691,29 @@
       "required": "Bir şey yazın.",
       "missing": "Yorum artık görüntülenemiyor."
     }
+  },
+  "notifications": {
+    "title": "Bildirim merkezi",
+    "unreadCount": "{count, plural, =0 {Okunmamış bildirim yok} other {# okunmamış bildirim}}",
+    "readAll": "Tümünü okundu işaretle",
+    "filter": "Bildirimler",
+    "tabs": {
+      "all": "Tümü",
+      "unread": "Okunmamış"
+    },
+    "empty": {
+      "all": "Henüz bildiriminiz yok. Bir kayıtta sizi ilgilendiren bir şey olduğunda burada görünecek.",
+      "unread": "Okunmamış bildiriminiz yok."
+    },
+    "loadError": "Bildirimler yüklenemedi.",
+    "loadMore": "Daha fazla",
+    "unread": "Okunmadı",
+    "open": "Aç",
+    "fallbackTitle": "Yeni bildirim",
+    "toaster": {
+      "title": "Bildirimler",
+      "less": "Daha az",
+      "clear": "Temizle"
+    }
   }
 }

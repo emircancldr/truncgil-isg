@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { ComingSoon } from "@/components/coming-soon";
+import { NotificationCenter } from "@/features/notifications/notification-center";
 
 export const metadata: Metadata = { title: "Bildirim merkezi" };
 
-export default function Page() {
-  return <ComingSoon href="/bildirim-merkezi" />;
+export default function NotificationCenterPage() {
+  return <NotificationCenter />;
 }

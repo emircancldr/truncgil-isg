@@ -69,6 +69,14 @@ assignee starts and resolves; the unit manager can hold and resume.
 in place and a box to add one; anyone who can see the record can comment. It is on the OHS
 review and verification screens, the task screen and the reporter's own report.
 
+## Notifications
+
+The signed-in shell keeps one `EventSource` on `/api/bff/me/notifications/stream`
+(`features/notifications/use-notification-stream.ts`). `ready` reloads the badge; each
+`notification` reloads the record it is about (so open lists and screens follow) and shows a
+toast that opens it. A refused stream is retried with a growing wait. `/bildirim-merkezi` lists
+all notifications with an unread filter; opening one marks it read, and all can be marked read.
+
 ## Session (BFF)
 
 The browser never sees a token. `/api/auth/login` signs in at the API and stores the access and

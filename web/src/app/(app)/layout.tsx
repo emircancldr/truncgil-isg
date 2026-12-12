@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { Backdrop } from "@/components/brand/backdrop";
+import { NotificationLive } from "@/features/notifications/notification-live";
 import { QueueSync } from "@/features/report/queue/queue-sync";
 import {
   Sidebar,
@@ -19,6 +20,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     <div className="relative flex min-h-dvh">
       <Backdrop still />
       <QueueSync />
+      <NotificationLive />
       <Suspense fallback={<SidebarSkeleton />}>
         <Sidebar />
       </Suspense>
