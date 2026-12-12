@@ -8,7 +8,7 @@ import { useEffect, useRef } from "react";
 
 import { addSites, FALLBACK_CENTER, MAP_STYLES } from "@/features/map/base-map";
 
-import type { LngLat } from "../geo";
+import { type LngLat, sitesBounds } from "../geo";
 
 type Props = {
   sites: readonly CatalogSite[];
@@ -20,6 +20,9 @@ type Props = {
   readOnly?: boolean;
   /** Tiles failed to load (offline): the form still works with GPS. */
   onTilesFailed?: () => void;
+  /** Where the pin may go; a drop or tap elsewhere is undone and reported. Default: anywhere. */
+  isAllowed?: (position: LngLat) => boolean;
+  onRejected?: () => void;
   label: string;
 };
 
@@ -40,25 +43,38 @@ function pinElement(): HTMLElement {
   return el;
 }
 
+/** Plays the drop animation again, so a pin placed by GPS or a QR label lands visibly. */
+function dropAgain(element: HTMLElement) {
+  const pin = element.querySelector<HTMLElement>(".isg-pin");
+  if (!pin) {
+    return;
+  }
+  pin.style.animation = "none";
+  void pin.offsetWidth; // restart: the browser must see the animation removed first
+  pin.style.animation = "";
+}
+
 export default function LocationMap({
   sites,
   position,
   initialCenter,
   onChange,
   onTilesFailed,
+  isAllowed,
+  onRejected,
   label,
   readOnly = false,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markerRef = useRef<Marker | null>(null);
-  const callbacks = useRef({ onChange, onTilesFailed });
+  const callbacks = useRef({ onChange, onTilesFailed, isAllowed, onRejected });
   const sitesRef = useRef(sites);
   const { resolvedTheme } = useTheme();
   const theme = resolvedTheme === "dark" ? "dark" : "light";
 
   useEffect(() => {
-    callbacks.current = { onChange, onTilesFailed };
+    callbacks.current = { onChange, onTilesFailed, isAllowed, onRejected };
     sitesRef.current = sites;
   });
 
@@ -83,14 +99,29 @@ export default function LocationMap({
     })
       .setLngLat(center)
       .addTo(map);
+    const allowed = (p: LngLat) => callbacks.current.isAllowed?.(p) ?? true;
+    let lastGood = marker.getLngLat();
+    marker.on("dragstart", () => {
+      lastGood = marker.getLngLat();
+    });
     marker.on("dragend", () => {
       const { lng, lat } = marker.getLngLat();
+      if (!allowed([lng, lat])) {
+        marker.setLngLat(lastGood);
+        callbacks.current.onRejected?.();
+        return;
+      }
       callbacks.current.onChange?.([lng, lat]);
     });
     if (!readOnly) {
       map.on("click", (event: MapMouseEvent) => {
+        const point: LngLat = [event.lngLat.lng, event.lngLat.lat];
+        if (!allowed(point)) {
+          callbacks.current.onRejected?.();
+          return;
+        }
         marker.setLngLat(event.lngLat);
-        callbacks.current.onChange?.([event.lngLat.lng, event.lngLat.lat]);
+        callbacks.current.onChange?.(point);
       });
     }
     map.on("style.load", () => addSites(map, sitesRef.current));
@@ -116,11 +147,16 @@ export default function LocationMap({
     mapRef.current?.setStyle(MAP_STYLES[theme]);
   }, [theme]);
 
+  // The view stays on the sites: no panning off to the rest of the city.
   useEffect(() => {
     const map = mapRef.current;
-    if (map?.isStyleLoaded()) {
+    if (!map) {
+      return;
+    }
+    if (map.isStyleLoaded()) {
       addSites(map, sites);
     }
+    map.setMaxBounds(sitesBounds(sites) ?? undefined);
   }, [sites]);
 
   // A position from GPS or a QR label moves the pin and the view.
@@ -134,6 +170,7 @@ export default function LocationMap({
     if (Math.abs(lng - position[0]) > 1e-9 || Math.abs(lat - position[1]) > 1e-9) {
       marker.setLngLat(position);
       map.easeTo({ center: position, zoom: Math.max(map.getZoom(), 17), duration: 700 });
+      dropAgain(marker.getElement());
     }
   }, [position]);
 

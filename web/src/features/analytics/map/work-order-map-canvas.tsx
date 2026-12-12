@@ -13,6 +13,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useRef } from "react";
 
 import { addSites, BRAND_RED, FALLBACK_CENTER, MAP_STYLES } from "@/features/map/base-map";
+import { sitesBounds } from "@/features/report/geo";
 
 import { areasGeoJson, boundsOf, type MapPin, pinColor, pinRadius, pinsGeoJson } from "./map-data";
 
@@ -171,7 +172,12 @@ export default function WorkOrderMapCanvas({
     }
   }, [sites, areas, pins, selectedId]);
 
-  // Frame the plant once, as soon as there is something to frame.
+  // The view stays on the sites, as on the report form.
+  useEffect(() => {
+    mapRef.current?.setMaxBounds(sitesBounds(sites) ?? undefined);
+  }, [sites]);
+
+  // Frame the site once, as soon as there is something to frame.
   useEffect(() => {
     const map = mapRef.current;
     const bounds = boundsOf(sites, pins);

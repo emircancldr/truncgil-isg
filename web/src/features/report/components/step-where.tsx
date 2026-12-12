@@ -1,14 +1,22 @@
 "use client";
 
-import type { CatalogSite } from "@isg/api-client";
-import { Crosshair, LoaderCircle, MapPinned, QrCode, TriangleAlert, X } from "lucide-react";
+import type { CatalogArea, CatalogSite } from "@isg/api-client";
+import {
+  Building2,
+  Crosshair,
+  LoaderCircle,
+  MapPinned,
+  QrCode,
+  TriangleAlert,
+  X,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { siteAt, type LngLat } from "../geo";
+import { allowedOnSites, areaAt, LOOSE_FIX_METERS, type LngLat } from "../geo";
 
 const LocationMap = dynamic(() => import("./location-map"), {
   ssr: false,
@@ -25,7 +33,11 @@ export type QrPlace = {
 
 type Props = {
   sites: readonly CatalogSite[];
+  /** Drawn buildings and zones: the one under the pin is named below the map. */
+  areas: readonly CatalogArea[];
   position: LngLat | null;
+  /** The GPS fix was off the site, so the pin waits at its centre to be moved. */
+  outsideFix: boolean;
   onPosition: (position: LngLat, source: "map" | "gps") => void;
   accuracy?: number;
   locating: boolean;
@@ -44,11 +56,9 @@ export function StepWhere(props: Props) {
   const t = useTranslations("report.where");
   const tq = useTranslations("report.qr");
   const [tilesFailed, setTilesFailed] = useState(false);
-  const outside =
-    props.position !== null &&
-    props.sites.length > 0 &&
-    !props.qr &&
-    !siteAt(props.position, props.sites);
+  const [blocked, setBlocked] = useState(false);
+  const area = props.position && !props.qr ? areaAt(props.position, props.areas) : undefined;
+  const loose = props.accuracy !== undefined && props.accuracy > LOOSE_FIX_METERS;
 
   return (
     <div className="flex flex-col gap-5">
@@ -112,17 +122,40 @@ export function StepWhere(props: Props) {
         <LocationMap
           sites={props.sites}
           position={props.position}
-          onChange={(p) => props.onPosition(p, "map")}
+          onChange={(p) => {
+            setBlocked(false);
+            props.onPosition(p, "map");
+          }}
+          isAllowed={(p) => allowedOnSites(p, props.sites)}
+          onRejected={() => setBlocked(true)}
           onTilesFailed={() => setTilesFailed(true)}
           label={t("title")}
         />
       </div>
 
       <div className="flex flex-col gap-1.5 text-sm" aria-live="polite">
+        {props.outsideFix ? (
+          <p className="flex items-center gap-1.5 font-medium text-amber-700 dark:text-amber-400">
+            <TriangleAlert className="size-4 shrink-0" aria-hidden />
+            {t("outside")}
+          </p>
+        ) : null}
+        {blocked ? (
+          <p role="alert" className="flex items-center gap-1.5 text-destructive">
+            <TriangleAlert className="size-4 shrink-0" aria-hidden />
+            {t("blocked")}
+          </p>
+        ) : null}
+        {props.position && !props.qr && props.areas.length > 0 ? (
+          <p className="flex items-center gap-1.5 font-medium">
+            <Building2 className="size-4 shrink-0 text-primary" aria-hidden />
+            {area ? t("area", { name: area.name ?? "" }) : t("areaNone")}
+          </p>
+        ) : null}
         <p className="text-muted-foreground">{t("hint")}</p>
         {props.accuracy ? (
-          <p className="text-muted-foreground">
-            {t("accuracy", { meters: Math.round(props.accuracy) })}
+          <p className={loose ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}>
+            {t(loose ? "looseFix" : "accuracy", { meters: Math.round(props.accuracy) })}
           </p>
         ) : null}
         {props.gpsProblem ? (
@@ -134,12 +167,6 @@ export function StepWhere(props: Props) {
           <p className="text-amber-700 dark:text-amber-400">{t("mapOffline")}</p>
         ) : null}
         {props.sites.length === 0 ? <p className="text-muted-foreground">{t("noSite")}</p> : null}
-        {outside ? (
-          <p className="flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
-            <TriangleAlert className="size-4 shrink-0" aria-hidden />
-            {t("outside")}
-          </p>
-        ) : null}
       </div>
 
       <label className="flex flex-col gap-2">

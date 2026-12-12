@@ -1,6 +1,6 @@
 "use client";
 
-import { ApiError, resolveQrCode, useListCatalogSites } from "@isg/api-client";
+import { ApiError, resolveQrCode, useListCatalogAreas, useListCatalogSites } from "@isg/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -10,7 +10,7 @@ import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { FormAlert } from "@/features/auth/components/form-alert";
 import { cn } from "@/lib/utils";
 
-import { nearestSite, type LngLat } from "../geo";
+import { nearestSite, placeOnSites, type LngLat } from "../geo";
 import { useMedia } from "../media/use-media";
 import { offlineDb, type QueuedReport } from "../queue/db";
 import { sendQueued } from "../queue/sync";
@@ -33,12 +33,15 @@ export function ReportWizard({ initialQr }: { initialQr?: string }) {
   const queryClient = useQueryClient();
   const sitesQuery = useListCatalogSites({ query: { staleTime: 10 * 60_000 } });
   const sites = useMemo(() => sitesQuery.data?.data ?? [], [sitesQuery.data]);
+  const areasQuery = useListCatalogAreas({ query: { staleTime: 10 * 60_000 } });
+  const areas = useMemo(() => areasQuery.data?.data ?? [], [areasQuery.data]);
   const media = useMedia();
 
   const [step, setStep] = useState(0);
   const [type, setType] = useState<ReportTypeValue>();
   const [position, setPosition] = useState<LngLat | null>(null);
   const [accuracy, setAccuracy] = useState<number>();
+  const [outsideFix, setOutsideFix] = useState(false);
   const [locating, setLocating] = useState(false);
   const [gpsProblem, setGpsProblem] = useState<"denied" | "failed" | null>(null);
   const [qr, setQr] = useState<QrPlace>();
@@ -59,6 +62,23 @@ export function ReportWizard({ initialQr }: { initialQr?: string }) {
     setPosition((current) => current ?? (centre ? [centre[0], centre[1]] : null));
   }, [sites]);
 
+  /**
+   * A GPS fix on the site drops the pin there; one off the site puts it at the site's centre
+   * with a note to move it to the hazard, since a report cannot lie outside the site.
+   */
+  const placeFix = useCallback(
+    (point: LngLat, meters?: number) => {
+      const placed = placeOnSites(point, sites);
+      setPosition(placed.position);
+      setAccuracy(placed.outside ? undefined : meters);
+      setOutsideFix(placed.outside);
+      if (!placed.outside) {
+        navigator.vibrate?.(15);
+      }
+    },
+    [sites],
+  );
+
   const locate = useCallback(() => {
     if (!("geolocation" in navigator)) {
       setGpsProblem("failed");
@@ -69,8 +89,7 @@ export function ReportWizard({ initialQr }: { initialQr?: string }) {
     setGpsProblem(null);
     navigator.geolocation.getCurrentPosition(
       (p) => {
-        setPosition([p.coords.longitude, p.coords.latitude]);
-        setAccuracy(p.coords.accuracy);
+        placeFix([p.coords.longitude, p.coords.latitude], p.coords.accuracy);
         setLocating(false);
       },
       (error) => {
@@ -80,7 +99,7 @@ export function ReportWizard({ initialQr }: { initialQr?: string }) {
       },
       { enableHighAccuracy: true, timeout: 12_000, maximumAge: 30_000 },
     );
-  }, [fallBackToSite]);
+  }, [fallBackToSite, placeFix]);
 
   // The first visit to the location step asks the GPS once, unless a QR label placed the pin.
   useEffect(() => {
@@ -109,6 +128,7 @@ export function ReportWizard({ initialQr }: { initialQr?: string }) {
         if (centre) {
           setPosition([centre[0], centre[1]]);
           setAccuracy(undefined);
+          setOutsideFix(false);
         }
         located.current = true;
       } catch (error) {
@@ -132,15 +152,20 @@ export function ReportWizard({ initialQr }: { initialQr?: string }) {
     }
   }, [initialQr, applyQr]);
 
+  // Sites that load after the fix get the same rule: a pin off the site waits at its centre.
+  const placed = position && !qr ? placeOnSites(position, sites) : null;
+  const pin: LngLat | null = placed ? placed.position : position;
+  const offSite = placed?.outside ?? false;
+
   const needsPhoto = photoRequired(type);
   const valid = [
     !!type && (!needsPhoto || media.items.some((m) => m.kind === "PHOTO")),
-    position !== null,
+    pin !== null,
     description.trim().length > 0,
   ];
 
   async function submit() {
-    if (!type || !position) {
+    if (!type || !pin) {
       return;
     }
     setSubmitting(true);
@@ -153,7 +178,7 @@ export function ReportWizard({ initialQr }: { initialQr?: string }) {
         type,
         description: description.trim(),
         source: "WEB",
-        position: { type: "Point", coordinates: position },
+        position: { type: "Point", coordinates: pin },
         locationId: qr?.locationId,
         equipmentId: qr?.equipmentId ?? equipment?.id,
         categoryId,
@@ -256,10 +281,13 @@ export function ReportWizard({ initialQr }: { initialQr?: string }) {
           ) : step === 1 ? (
             <StepWhere
               sites={sites}
-              position={position}
+              areas={areas}
+              position={pin}
+              outsideFix={outsideFix || offSite}
               onPosition={(p) => {
                 setPosition(p);
                 setAccuracy(undefined);
+                setOutsideFix(false);
               }}
               accuracy={accuracy}
               locating={locating}

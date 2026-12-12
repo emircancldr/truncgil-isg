@@ -207,8 +207,12 @@
       "note": "Konum notu",
       "notePlaceholder": "Örn. B kapısının yanı, 2. kat merdiven",
       "mapOffline": "Harita yüklenemedi. Konum GPS'ten alınır; isterseniz konum notu ekleyin.",
-      "outside": "Pin tesis sınırının dışında görünüyor; tesis haritası üzerine taşıyın.",
-      "noSite": "Tanımlı tesis yok; konum yalnızca GPS ile alınacak."
+      "outside": "Tesis dışındasınız, pini arızanın yerine taşıyın.",
+      "noSite": "Tanımlı tesis yok; konum yalnızca GPS ile alınacak.",
+      "blocked": "Pin tesis sınırının dışına bırakılamaz.",
+      "area": "Alan: {name}",
+      "areaNone": "Pin bir bina üzerinde değil; gerekirse konum notu ekleyin.",
+      "looseFix": "GPS doğruluğu düşük (±{meters} m); konumu pinle düzeltin."
     },
     "qr": {
       "title": "QR etiketini okutun",
