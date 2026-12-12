@@ -104,6 +104,7 @@ describe("WorkOrderMap", () => {
     expect(within(card).getByText("Çalışılıyor")).toBeTruthy();
     expect(within(card).getByText("Elektrik Bakım")).toBeTruthy();
     expect(within(card).getByText(/Termin geçti/)).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "Kapanış formu (PDF)" })).toBeTruthy();
 
     fireEvent.click(within(card).getByRole("button", { name: "Kartı kapat" }));
     expect(screen.queryByRole("region", { name: "Pano kapağı açık" })).toBeNull();

@@ -111,6 +111,12 @@ describe("Dashboard", () => {
     });
   });
 
+  it("offers the work orders of the period as an Excel file", () => {
+    renderWithApp(<Dashboard />);
+    const button = screen.getByRole("button", { name: "Excel indir" });
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it("puts every charted value in a table too", () => {
     renderWithApp(<Dashboard />);
     const units = screen.getByRole("table", { name: "Birime göre" });

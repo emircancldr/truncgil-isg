@@ -514,7 +514,8 @@
         "cancel": "İş emrini iptal et",
         "reasonRequired": "Gerekçe yazın.",
         "sending": "Gönderiliyor…"
-      }
+      },
+      "closureForm": "Kapanış formu (PDF)"
     }
   },
   "unit": {
@@ -615,7 +616,8 @@
       "repair": "Onarım",
       "repairPhotos": "Onarım fotoğrafları",
       "next": "Sıradaki adım",
-      "history": "Geçmiş ve yorumlar"
+      "history": "Geçmiş ve yorumlar",
+      "closureForm": "Kapanış formu (PDF)"
     },
     "actions": {
       "start": "İşe başla",
@@ -758,7 +760,8 @@
         "legend": "Bildirim yoğunluğu",
         "few": "Az",
         "many": "Çok"
-      }
+      },
+      "closureForm": "Kapanış formu (PDF)"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -813,7 +816,8 @@
         "minutes": "{minutes} dk",
         "hours": "{hours} sa {minutes} dk",
         "days": "{days} gün {hours} sa"
-      }
+      },
+      "excel": "Excel indir"
     },
     "unitScope": {
       "label": "Birim",
@@ -821,6 +825,15 @@
       "mine": "Sorumlu olduğum tüm birimler",
       "only": "Birim: {name}",
       "none": "Sorumlu olduğun bir birim yok"
+    },
+    "download": {
+      "preparing": "Hazırlanıyor…",
+      "errors": {
+        "tooLarge": "Liste Excel için çok büyük (10.000 satırdan fazla). Dönemi ya da birimi daralt.",
+        "denied": "Bu dosyayı indirme yetkin yok.",
+        "network": "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.",
+        "failed": "Dosya hazırlanamadı. Biraz sonra tekrar dene."
+      }
     }
   }
 }

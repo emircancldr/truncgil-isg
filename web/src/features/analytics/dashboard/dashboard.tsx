@@ -4,6 +4,7 @@ import {
   type Slice,
   type Summary,
   useGetDashboardSummary,
+  getExportWorkOrdersUrl,
   useGetDashboardTrends,
 } from "@isg/api-client";
 import { keepPreviousData } from "@tanstack/react-query";
@@ -15,6 +16,7 @@ import { GlassCard } from "@/components/liquid-glass";
 import { field } from "@/features/isg/queue/queue-toolbar";
 import { cn } from "@/lib/utils";
 
+import { DownloadButton } from "../download";
 import { usePeriodStart } from "../map/use-period-start";
 import { comparesUnits, UnitFilter, useUnitScope } from "../unit-scope";
 import { RankedBars, TableView, TREND_SERIES, TrendChart, type TrendSeries } from "./charts";
@@ -90,6 +92,13 @@ export function Dashboard() {
             </select>
           </label>
           <UnitFilter scope={scope} value={unitId} onChange={setUnitId} />
+          <DownloadButton
+            kind="xlsx"
+            label={t("excel")}
+            path={getExportWorkOrdersUrl(params)}
+            fallbackName="is-emirleri.xlsx"
+            disabled={!ready}
+          />
         </div>
       </header>
 

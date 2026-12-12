@@ -2,6 +2,7 @@
 
 import {
   ApiError,
+  getPrintClosureFormUrl,
   useGetReport,
   useGetWorkOrder,
   useListCatalogUnits,
@@ -17,6 +18,7 @@ import { GlassCard } from "@/components/liquid-glass";
 import { PriorityChip, WorkOrderStatusChip } from "../components/chips";
 import { MediaGallery } from "../components/media-gallery";
 import { Timeline } from "@/features/activity/timeline";
+import { DownloadButton } from "@/features/analytics/download";
 
 import { VerifyActions } from "./verify-actions";
 
@@ -78,6 +80,13 @@ export function VerificationScreen({ params }: { params: Promise<{ id: string }>
           <h1 className="font-mono text-2xl font-semibold tracking-tight">{workOrder.woNo}</h1>
           <PriorityChip priority={workOrder.priority} />
           <WorkOrderStatusChip status={workOrder.status} />
+          <DownloadButton
+            kind="pdf"
+            label={t("closureForm")}
+            path={getPrintClosureFormUrl(id)}
+            fallbackName={`${workOrder.woNo}-kapanis-formu.pdf`}
+            className="sm:ml-auto"
+          />
         </div>
         <p className="text-lg font-medium">{workOrder.title}</p>
         <p className="text-sm text-muted-foreground">

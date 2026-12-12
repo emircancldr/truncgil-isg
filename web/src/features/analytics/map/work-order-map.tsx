@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  getPrintClosureFormUrl,
   type GetWorkOrderMapPriority,
   useGetWorkOrderMap,
   useListCatalogAreas,
@@ -17,6 +18,7 @@ import { PriorityChip, WorkOrderStatusChip } from "@/features/isg/components/chi
 import { field } from "@/features/isg/queue/queue-toolbar";
 import { cn } from "@/lib/utils";
 
+import { DownloadButton } from "../download";
 import { UnitFilter, useUnitScope } from "../unit-scope";
 import { HeatControls, HeatLegend, HeatStatus, useHeatLayer } from "./heat-layer";
 import { type MapPin, PRIORITIES, PRIORITY_RADIUS, STATUS_COLORS, toPins } from "./map-data";
@@ -230,6 +232,12 @@ function PinCard({ pin, onClose }: { pin: MapPin; onClose: () => void }) {
         </p>
       ) : null}
       <DueLine pin={pin} />
+      <DownloadButton
+        kind="pdf"
+        label={t("closureForm")}
+        path={getPrintClosureFormUrl(pin.id)}
+        fallbackName={`${pin.woNo}-kapanis-formu.pdf`}
+      />
     </section>
   );
 }

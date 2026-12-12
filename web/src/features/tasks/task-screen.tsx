@@ -2,6 +2,7 @@
 
 import {
   ApiError,
+  getPrintClosureFormUrl,
   useGetMe,
   useGetReport,
   useGetWorkOrder,
@@ -17,6 +18,7 @@ import { GlassCard } from "@/components/liquid-glass";
 import { PriorityChip, WorkOrderStatusChip } from "@/features/isg/components/chips";
 import { MediaGallery } from "@/features/isg/components/media-gallery";
 import { Timeline } from "@/features/activity/timeline";
+import { DownloadButton } from "@/features/analytics/download";
 
 import { DueLabel } from "./due-label";
 import { TaskActions } from "./task-actions";
@@ -75,6 +77,9 @@ export function TaskScreen({ params }: Props) {
   }
 
   const loaded = { ...task, id: task.id };
+  const permissions = me.data?.data.permissions ?? [];
+  const printable =
+    permissions.includes("analytics.read.all") || permissions.includes("analytics.read.unit");
   const openHold = task.status === "ON_HOLD" ? task.holds?.find((h) => !h.endedAt) : undefined;
   const place = [
     report?.context?.siteName,
@@ -93,6 +98,15 @@ export function TaskScreen({ params }: Props) {
           <span className="font-mono text-sm font-semibold text-muted-foreground">{task.woNo}</span>
           <PriorityChip priority={task.priority} />
           <WorkOrderStatusChip status={task.status} />
+          {printable ? (
+            <DownloadButton
+              kind="pdf"
+              label={t("closureForm")}
+              path={getPrintClosureFormUrl(id)}
+              fallbackName={`${task.woNo}-kapanis-formu.pdf`}
+              className="sm:ml-auto"
+            />
+          ) : null}
         </div>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{task.title}</h1>
         <p className="text-sm text-muted-foreground">
