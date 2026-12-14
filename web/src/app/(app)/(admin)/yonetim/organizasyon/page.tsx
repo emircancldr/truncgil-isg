@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { ComingSoon } from "@/components/coming-soon";
+import { Organization } from "@/features/admin/organization/organization";
 
 export const metadata: Metadata = { title: "Birim ve kategoriler" };
 
-export default function Page() {
-  return <ComingSoon href="/yonetim/organizasyon" />;
+export default function OrganizationPage() {
+  return (
+    <Suspense>
+      <Organization />
+    </Suspense>
+  );
 }

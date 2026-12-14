@@ -42,6 +42,9 @@ const RULES = new Set([
   "TOO_MANY_ROWS",
   "PASSWORD_TOO_SHORT",
   "PASSWORD_TOO_LONG",
+  "CODE_ALREADY_USED",
+  "UNIT_HAS_ACTIVE_CHILDREN",
+  "PARENT_INACTIVE",
 ]);
 
 const CONFLICTS: Record<string, string> = {

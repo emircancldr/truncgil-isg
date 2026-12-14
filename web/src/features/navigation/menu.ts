@@ -127,7 +127,6 @@ export const MENU: readonly MenuSection[] = [
         label: "organization",
         icon: "organization",
         anyOf: ["admin.organization"],
-        planned: true,
       },
       {
         href: "/yonetim/tesis",

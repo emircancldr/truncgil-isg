@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
-
 import { GlassDialog, GlassDialogContent } from "@/components/liquid-glass/glass-dialog";
 
+import { useDialog, type DialogControl } from "../use-dialog";
 import { BulkAssignForm, type Target } from "./bulk-assign-form";
 import { CreateUserForm } from "./create-user-form";
 import { TemporaryPassword, type Issued } from "./temporary-password";
@@ -15,27 +14,13 @@ type Content =
   | { kind: "assign"; target: Target }
   | { kind: "password"; issued: Issued };
 
-/**
- * The one dialog of the user list. It keeps its content while it closes, so the pane does not
- * empty as it fades; `turn` gives every opening a fresh form.
- */
-export function useUserDialog() {
-  const [state, setState] = useState<{ content: Content; open: boolean; turn: number } | null>(
-    null,
-  );
-  return {
-    state,
-    show: (content: Content) =>
-      setState((old) => ({ content, open: true, turn: (old?.turn ?? 0) + 1 })),
-    close: () => setState((old) => (old ? { ...old, open: false } : null)),
-  };
-}
+export const useUserDialog = () => useDialog<Content>();
 
 export function UserDialog({
   dialog: { state, show, close },
   onAssigned,
 }: {
-  dialog: ReturnType<typeof useUserDialog>;
+  dialog: DialogControl<Content>;
   onAssigned: (affected: number) => void;
 }) {
   const content = state?.content;

@@ -354,7 +354,10 @@
         "PASSWORD_TOO_LONG": "Şifre çok uzun. Daha kısa bir şifre yazın.",
         "UNKNOWN_ROLE": "Seçilen rollerden biri artık yok. Sayfayı yenileyip yeniden seçin.",
         "UNKNOWN_USER": "Seçilen kullanıcılardan biri artık yok. Listeyi yenileyip yeniden seçin.",
-        "TOO_MANY_USERS": "Filtre en fazla 5000 kullanıcıyla eşleşebilir. Filtreyi daraltın."
+        "TOO_MANY_USERS": "Filtre en fazla 5000 kullanıcıyla eşleşebilir. Filtreyi daraltın.",
+        "CODE_ALREADY_USED": "Bu kod başka bir kayıtta kullanılıyor. Pasif kayıtların kodları da sayılır.",
+        "UNIT_HAS_ACTIVE_CHILDREN": "Bu birimin etkin alt birimleri var. Önce onları pasife alın.",
+        "PARENT_INACTIVE": "Üst kayıt pasif. Önce onu etkinleştirin."
       }
     },
     "queue": {
@@ -1030,6 +1033,69 @@
         "fix": "Atlanan satırları dosyada düzeltip yeniden yükleyebilirsiniz; aktarılmış kişiler tekrar eklenmez, güncellenir.",
         "report": "Hata raporunu indir",
         "again": "Yeni dosya yükle"
+      }
+    },
+    "organization": {
+      "title": "Birim ve kategoriler",
+      "tabs": {
+        "units": "Birimler",
+        "categories": "Kategoriler"
+      },
+      "intro": {
+        "units": "İş emirlerinin yönlendirildiği birimler ve alt birimleri.",
+        "categories": "Bildirimde seçilen tehlike türleri; her birine önerilecek birim ve öncelik verilebilir."
+      },
+      "count": "{count, plural, =0 {Etkin kayıt yok} other {# etkin kayıt}}",
+      "showInactive": "Pasifleri göster ({count})",
+      "inactive": "Pasif",
+      "inactiveOption": "{name} (pasif)",
+      "loadError": "Kayıtlar yüklenemedi. Sayfayı yenileyip yeniden deneyin.",
+      "open": "{name} kaydını aç",
+      "addUnder": "{name} altına ekle",
+      "actions": "İşlemler",
+      "under": "{name} altında",
+      "cancel": "Vazgeç",
+      "create": "Oluştur",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "activate": "Etkinleştir",
+      "deactivate": "Pasife al",
+      "deactivateConfirm": "Evet, pasife al",
+      "fields": {
+        "code": "Kod",
+        "codeHint": "Kısa ve benzersiz olmalı, sonradan değişmez. Harf, rakam, nokta, tire ve alt çizgi kullanılabilir; Türkçe karakter kullanılamaz.",
+        "codeInvalid": "Geçerli bir kod yazın. Örnek: ELK-01",
+        "name": "Ad",
+        "nameInvalid": "Ad yazın.",
+        "parentHint": "Sonradan değiştirilemez."
+      },
+      "units": {
+        "new": "Yeni birim",
+        "edit": "Birimi düzenle",
+        "description": "İş emirleri birimlere atanır; personel birime Kullanıcılar sayfasından eklenir.",
+        "type": "Tür",
+        "types": {
+          "DEPARTMENT": "Müdürlük",
+          "UNIT": "Birim",
+          "TEAM": "Ekip"
+        },
+        "parent": "Üst birim",
+        "noParent": "Yok, en üst düzeyde",
+        "empty": "Henüz birim yok. İlk birimi ekleyin.",
+        "deactivateWarning": "Bu birime artık yeni iş yönlendirilemez. Kayıtları silinmez, istediğinizde yeniden etkinleştirebilirsiniz."
+      },
+      "categories": {
+        "new": "Yeni kategori",
+        "edit": "Kategoriyi düzenle",
+        "description": "Çalışanlar bildirim yaparken tehlikenin türünü bu listeden seçer.",
+        "parent": "Üst kategori",
+        "noParent": "Yok, ana kategori",
+        "unit": "Önerilen birim",
+        "priority": "Önerilen öncelik",
+        "noDefault": "Öneri yok",
+        "defaultsHint": "Uzman bildirimi iş emrine çevirirken hazır gelir, isterse değiştirir.",
+        "empty": "Henüz kategori yok. İlk kategoriyi ekleyin.",
+        "deactivateWarning": "Bu kategori yeni bildirimlerde artık seçilemez. Eski bildirimlerde görünmeye devam eder, istediğinizde yeniden etkinleştirebilirsiniz."
       }
     }
   }
