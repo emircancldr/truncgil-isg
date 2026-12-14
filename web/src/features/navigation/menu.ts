@@ -30,8 +30,6 @@ export type MenuItem = {
   icon: IconName;
   /** Any one of these opens the screen; empty means every signed-in user. */
   anyOf: readonly string[];
-  /** Set while the screen is not built yet and shows a placeholder. */
-  planned?: true;
 };
 
 export type MenuSection = {
@@ -120,53 +118,42 @@ export const MENU: readonly MenuSection[] = [
         label: "roles",
         icon: "roles",
         anyOf: ["admin.roles"],
-        planned: true,
       },
       {
         href: "/yonetim/organizasyon",
         label: "organization",
         icon: "organization",
         anyOf: ["admin.organization"],
-        planned: true,
       },
       {
         href: "/yonetim/tesis",
         label: "site",
         icon: "site",
         anyOf: ["admin.organization"],
-        planned: true,
       },
       {
         href: "/yonetim/qr-etiketleri",
         label: "qrLabels",
         icon: "qr",
         anyOf: ["admin.organization"],
-        planned: true,
       },
       {
         href: "/yonetim/ayarlar",
         label: "settings",
         icon: "settings",
         anyOf: ["admin.settings"],
-        planned: true,
       },
       {
         href: "/yonetim/denetim-kaydi",
         label: "audit",
         icon: "audit",
         anyOf: ["audit.read"],
-        planned: true,
       },
     ],
   },
 ];
 
 export const ALL_ITEMS: readonly MenuItem[] = MENU.flatMap((section) => section.items);
-
-/** Whether the screen is still a placeholder. */
-export function isPlanned(item: Pick<MenuItem, "planned">): boolean {
-  return item.planned === true;
-}
 
 export function canOpen(item: Pick<MenuItem, "anyOf">, perms: readonly string[]): boolean {
   return item.anyOf.length === 0 || item.anyOf.some((p) => perms.includes(p));

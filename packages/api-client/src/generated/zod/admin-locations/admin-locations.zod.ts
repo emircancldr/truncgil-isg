@@ -136,6 +136,34 @@ export const UpdateLocationResponse = zod.object({
 })
 
 /**
+ * @summary Reactivate a location under an active parent
+ */
+export const ActivateLocationParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ActivateLocationHeader = zod.object({
+  "If-Match": zod.string().optional()
+})
+
+export const ActivateLocationResponse = zod.object({
+  "active": zod.boolean().optional(),
+  "area": zod.object({
+  "coordinates": zod.array(zod.array(zod.array(zod.number()))).optional(),
+  "type": zod.string().optional()
+}).optional(),
+  "code": zod.string().optional(),
+  "depth": zod.int().optional(),
+  "id": zod.uuid().optional(),
+  "name": zod.string().optional(),
+  "parentId": zod.uuid().optional(),
+  "qrCode": zod.string().optional(),
+  "siteId": zod.uuid().optional(),
+  "type": zod.enum(['BUILDING', 'FLOOR', 'ZONE', 'ROOM', 'LINE', 'OUTDOOR']).optional(),
+  "version": zod.int().optional()
+})
+
+/**
  * @summary Deactivate a location without active sub locations and equipment
  */
 export const DeactivateLocationParams = zod.object({

@@ -32,6 +32,7 @@ export const SearchAuditLogsResponse = zod.object({
   "after": zod.unknown().optional(),
   "before": zod.unknown().optional(),
   "entityId": zod.string().optional(),
+  "entityName": zod.string().optional(),
   "entityType": zod.string().optional(),
   "id": zod.int().optional(),
   "ipAddress": zod.string().optional(),

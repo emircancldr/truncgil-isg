@@ -72,4 +72,12 @@ class UnitAdminController {
         UnitView view = service.deactivate(id, ETags.version(ifMatch));
         return ETags.ok(view, view.version());
     }
+
+    @PostMapping("/{id}/activate")
+    @Operation(operationId = "activateUnit", summary = "Reactivate a unit under an active parent")
+    ResponseEntity<UnitView> activate(@PathVariable UUID id,
+            @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
+        UnitView view = service.activate(id, ETags.version(ifMatch));
+        return ETags.ok(view, view.version());
+    }
 }

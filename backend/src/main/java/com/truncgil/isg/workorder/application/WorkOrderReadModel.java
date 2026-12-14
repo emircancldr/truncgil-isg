@@ -36,8 +36,8 @@ class WorkOrderReadModel
     }
 
     @Override
-    public List<Deadline> candidates(Instant responseHorizon, Instant now) {
-        return queries.deadlineCandidates(responseHorizon, now).stream()
+    public List<Deadline> candidates(Instant now) {
+        return queries.deadlineCandidates(now).stream()
                 .map(w -> new Deadline(w.getId(), w.getWoNo(), w.getUnitId(),
                         w.getPriority().name(), w.getCreatedAt(), w.getStartedAt(),
                         w.getResolvedAt(), w.getResponseDueAt(), w.getResolutionDueAt()))

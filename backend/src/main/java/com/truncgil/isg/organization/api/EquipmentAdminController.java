@@ -83,4 +83,12 @@ class EquipmentAdminController {
         EquipmentView view = service.deactivate(id, ETags.version(ifMatch));
         return ETags.ok(view, view.version());
     }
+
+    @PostMapping("/{id}/activate")
+    @Operation(operationId = "activateEquipment", summary = "Reactivate equipment at an active location")
+    ResponseEntity<EquipmentView> activate(@PathVariable UUID id,
+            @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
+        EquipmentView view = service.activate(id, ETags.version(ifMatch));
+        return ETags.ok(view, view.version());
+    }
 }

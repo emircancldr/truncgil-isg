@@ -91,6 +91,27 @@ export const UpdateUnitResponse = zod.object({
 })
 
 /**
+ * @summary Reactivate a unit under an active parent
+ */
+export const ActivateUnitParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ActivateUnitHeader = zod.object({
+  "If-Match": zod.string().optional()
+})
+
+export const ActivateUnitResponse = zod.object({
+  "active": zod.boolean().optional(),
+  "code": zod.string().optional(),
+  "id": zod.uuid().optional(),
+  "name": zod.string().optional(),
+  "parentId": zod.uuid().optional(),
+  "type": zod.enum(['DEPARTMENT', 'UNIT', 'TEAM']).optional(),
+  "version": zod.int().optional()
+})
+
+/**
  * @summary Deactivate a unit without active sub units
  */
 export const DeactivateUnitParams = zod.object({

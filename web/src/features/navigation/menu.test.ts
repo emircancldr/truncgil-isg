@@ -1,9 +1,9 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { ALL_ITEMS, isPlanned, itemFor, mayVisit, menuFor } from "./menu";
+import { ALL_ITEMS, itemFor, mayVisit, menuFor } from "./menu";
 
 const EMPLOYEE = ["report.create", "report.read.own"];
 const UNIT_MANAGER = [
@@ -69,19 +69,12 @@ describe("route check", () => {
   });
 });
 
-describe("isPlanned", () => {
-  it("marks exactly the screens that still show a placeholder", () => {
+describe("screens", () => {
+  it("has a page behind every menu entry", () => {
     const app = resolve("src/app/(app)");
-    const placeholders = readdirSync(app, { recursive: true, encoding: "utf8" })
+    const pages = readdirSync(app, { recursive: true, encoding: "utf8" })
       .filter((file) => file.endsWith("page.tsx"))
-      .map(
-        (file) => readFileSync(`${app}/${file}`, "utf8").match(/<ComingSoon href="([^"]+)"/)?.[1],
-      )
-      .filter((href): href is string => href !== undefined)
-      .sort();
-    const planned = ALL_ITEMS.filter(isPlanned)
-      .map((item) => item.href)
-      .sort();
-    expect(planned).toEqual(placeholders);
+      .map((file) => `/${file.replace(/\([^/]+\)\//g, "").replace(/\/?page\.tsx$/, "")}`);
+    expect(ALL_ITEMS.map((item) => item.href).filter((href) => !pages.includes(href))).toEqual([]);
   });
 });

@@ -1,6 +1,7 @@
 package com.truncgil.isg.sla.domain;
 
 import com.truncgil.isg.shared.domain.BaseEntity;
+import com.truncgil.isg.shared.domain.BusinessRuleException;
 import com.truncgil.isg.shared.domain.Priority;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -33,6 +34,21 @@ public class SlaPolicy extends BaseEntity {
     private boolean active = true;
 
     protected SlaPolicy() {
+    }
+
+    /**
+     * Changes the times for work orders opened from now on; open ones keep their due dates.
+     *
+     * @throws BusinessRuleException {@code RESOLUTION_BEFORE_RESPONSE} when the work would have
+     *     to be finished before it has to be started
+     */
+    public void changeTerms(int responseMinutes, int resolutionMinutes) {
+        if (resolutionMinutes < responseMinutes) {
+            throw new BusinessRuleException("RESOLUTION_BEFORE_RESPONSE",
+                    "The resolution time must not be shorter than the response time.");
+        }
+        this.responseMinutes = responseMinutes;
+        this.resolutionMinutes = resolutionMinutes;
     }
 
     public Instant responseDue(Instant openedAt) {

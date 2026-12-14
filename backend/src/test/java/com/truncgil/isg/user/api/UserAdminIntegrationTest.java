@@ -196,6 +196,12 @@ class UserAdminIntegrationTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.units[*].unitId").value(containsInAnyOrder(
                         source.getId().toString(), target.getId().toString())));
 
+        mvc.perform(get("/api/v1/admin/audit-logs").with(as(admin))
+                        .param("actorId", admin.getId().toString())
+                        .param("action", "USERS_BULK_ASSIGNED"))
+                .andExpect(jsonPath("$.items[0].after.unit.unitName").value(target.getName()))
+                .andExpect(jsonPath("$.items[0].after.userIds.length()").value(2));
+
         send(post("/api/v1/admin/users/bulk-assign"), """
                 {"userIds":["%s"],"removeRoles":["EXECUTIVE"]}""".formatted(first.getId()))
                 .andExpect(jsonPath("$.affectedUsers").value(1));
@@ -230,6 +236,19 @@ class UserAdminIntegrationTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.code").value("SYSTEM_ROLE_READ_ONLY"));
         mvc.perform(get("/api/v1/admin/permissions").with(as(admin)))
                 .andExpect(jsonPath("$[*].code").value(hasItem("audit.read")));
+    }
+
+    /** Only the two built-in unit roles come from memberships; the prefix alone means nothing. */
+    @Test
+    void aCustomRoleNamedLikeAUnitRoleCanBeGranted() throws Exception {
+        String code = unique("UNIT_LEAD").replace("-", "_");
+        send(post("/api/v1/admin/roles"), """
+                {"code":"%s","name":"Birim Lideri","permissions":["report.create"]}""".formatted(code))
+                .andExpect(status().isCreated());
+        send(post("/api/v1/admin/users"), """
+                {"employeeNo":"%s","fullName":"Lider","roles":["%s"]}""".formatted(unique("N"), code))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.roles").value(hasItem(code)));
     }
 
     private void awaitRefreshRejected(String refreshToken) {

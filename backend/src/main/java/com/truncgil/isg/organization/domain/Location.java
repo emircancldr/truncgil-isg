@@ -108,6 +108,10 @@ public class Location extends BaseEntity {
         this.active = false;
     }
 
+    public void activate() {
+        this.active = true;
+    }
+
     public UUID getSiteId() {
         return siteId;
     }

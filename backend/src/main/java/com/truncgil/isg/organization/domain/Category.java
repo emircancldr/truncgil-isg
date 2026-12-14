@@ -58,6 +58,10 @@ public class Category extends BaseEntity {
         this.active = false;
     }
 
+    public void activate() {
+        this.active = true;
+    }
+
     public UUID getParentId() {
         return parentId;
     }

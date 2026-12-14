@@ -52,10 +52,7 @@ public class EquipmentAdminService {
             throw new ConflictException("CODE_ALREADY_USED",
                     "Equipment code " + command.code() + " is already used.");
         }
-        Location location = locations.findById(command.locationId())
-                .filter(Location::isActive)
-                .orElseThrow(() -> new BusinessRuleException("INVALID_LOCATION",
-                        "The location must be an active location."));
+        Location location = activeLocation(command.locationId());
         Equipment item = new Equipment(location, command.code(), command.name());
         item.classify(command.type(), command.criticality());
         item.maintainedBy(activeUnit(command.unitId()));
@@ -77,6 +74,22 @@ public class EquipmentAdminService {
         item.checkVersion(version);
         item.deactivate();
         return EquipmentView.of(equipment.saveAndFlush(item));
+    }
+
+    /** Equipment comes back only to an active location; activate the location first. */
+    public EquipmentView activate(UUID id, int version) {
+        Equipment item = load(id);
+        item.checkVersion(version);
+        activeLocation(item.getLocationId());
+        item.activate();
+        return EquipmentView.of(equipment.saveAndFlush(item));
+    }
+
+    private Location activeLocation(UUID locationId) {
+        return locations.findById(locationId)
+                .filter(Location::isActive)
+                .orElseThrow(() -> new BusinessRuleException("INVALID_LOCATION",
+                        "The location must be an active location."));
     }
 
     private Unit activeUnit(UUID unitId) {

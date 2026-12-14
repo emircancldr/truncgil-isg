@@ -446,6 +446,89 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getUpdateUnitMutationOptions(options), queryClient);
     }
+    export type activateUnitResponse200 = {
+  data: UnitView
+  status: 200
+}
+
+export type activateUnitResponseSuccess = (activateUnitResponse200) & {
+  headers: Headers;
+};
+;
+
+export type activateUnitResponse = (activateUnitResponseSuccess)
+
+export const getActivateUnitUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/units/${id}/activate`
+}
+
+/**
+ * @summary Reactivate a unit under an active parent
+ */
+export const activateUnit = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<activateUnitResponse> => {
+
+  return apiFetch<activateUnitResponse>(getActivateUnitUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getActivateUnitMutationKey = () => ['activateUnit'] as const;
+
+export const getActivateUnitMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateUnit>>, TError,ActivateUnitMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof activateUnit>>, TError,ActivateUnitMutationVariables, TContext> => {
+
+const mutationKey = getActivateUnitMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activateUnit>>, ActivateUnitMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  activateUnit(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActivateUnitMutationResult = NonNullable<Awaited<ReturnType<typeof activateUnit>>>
+
+    export type ActivateUnitMutationError = ErrorType<unknown>
+    export type ActivateUnitMutationVariables = {id: string}
+
+    /** @summary Reactivate a unit under an active parent */
+export const useActivateUnit = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateUnit>>, TError,ActivateUnitMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof activateUnit>>,
+        TError,
+        ActivateUnitMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActivateUnitMutationOptions(options), queryClient);
+    }
     export type deactivateUnitResponse200 = {
   data: UnitView
   status: 200

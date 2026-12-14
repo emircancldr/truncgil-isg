@@ -138,6 +138,30 @@ export const UpdateEquipmentResponse = zod.object({
 })
 
 /**
+ * @summary Reactivate equipment at an active location
+ */
+export const ActivateEquipmentParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ActivateEquipmentHeader = zod.object({
+  "If-Match": zod.string().optional()
+})
+
+export const ActivateEquipmentResponse = zod.object({
+  "active": zod.boolean().optional(),
+  "code": zod.string().optional(),
+  "criticality": zod.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).optional(),
+  "id": zod.uuid().optional(),
+  "locationId": zod.uuid().optional(),
+  "name": zod.string().optional(),
+  "qrCode": zod.string().optional(),
+  "type": zod.string().optional(),
+  "unitId": zod.uuid().optional(),
+  "version": zod.int().optional()
+})
+
+/**
  * @summary Deactivate equipment
  */
 export const DeactivateEquipmentParams = zod.object({

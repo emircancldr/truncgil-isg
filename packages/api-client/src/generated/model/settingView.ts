@@ -11,6 +11,7 @@ export interface SettingView {
   description?: string;
   key?: string;
   kind?: SettingViewKind;
+  options?: string[];
   updatedAt?: string;
   updatedBy?: string;
   value?: unknown;

@@ -1,9 +1,11 @@
 package com.truncgil.isg.user.application;
 
+import com.truncgil.isg.organization.UnitRef;
 import com.truncgil.isg.shared.application.AuditTrail;
 import com.truncgil.isg.shared.application.CurrentUserProvider;
 import com.truncgil.isg.shared.application.SearchPatterns;
 import com.truncgil.isg.shared.domain.BusinessRuleException;
+import com.truncgil.isg.user.application.UserViews.Membership;
 import com.truncgil.isg.user.domain.AppUser;
 import com.truncgil.isg.user.domain.AppUserRepository;
 import com.truncgil.isg.user.domain.Role;
@@ -46,9 +48,7 @@ public class BulkAssignService {
             throw new BusinessRuleException("NOTHING_TO_ASSIGN",
                     "Give roles to add or remove, or a unit to assign.");
         }
-        if (command.unit() != null) {
-            access.activeUnit(command.unit().unitId());
-        }
+        Membership membership = membership(command.unit());
         List<UUID> ids = targets(command);
         UUID actor = currentUser.require().id();
         boolean removesAdmin = orEmpty(command.removeRoles())
@@ -70,10 +70,20 @@ public class BulkAssignService {
         Map<String, Object> change = new LinkedHashMap<>();
         change.put("addRoles", orEmpty(command.addRoles()));
         change.put("removeRoles", orEmpty(command.removeRoles()));
-        change.put("unit", command.unit());
+        change.put("unit", membership);
         change.put("userIds", ids);
         audit.changed("USERS_BULK_ASSIGNED", UserChangeLog.ENTITY, null, null, change);
         return new BulkAssignCommand.Result(ids.size());
+    }
+
+    /** The unit as the log shows it, with its name; a unit that is not active is refused. */
+    private Membership membership(BulkAssignCommand.UnitAssignment unit) {
+        if (unit == null) {
+            return null;
+        }
+        UnitRef ref = access.activeUnit(unit.unitId());
+        return new Membership(ref.id(), ref.code(), ref.name(), unit.memberRole().name(),
+                unit.title());
     }
 
     private List<UUID> targets(BulkAssignCommand command) {

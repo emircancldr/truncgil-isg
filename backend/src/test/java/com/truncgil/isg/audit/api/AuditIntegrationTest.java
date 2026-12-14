@@ -2,6 +2,7 @@ package com.truncgil.isg.audit.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -58,6 +59,7 @@ class AuditIntegrationTest extends WorkflowTestSupport {
                 .andExpect(jsonPath("$.items.length()").value(2))
                 .andExpect(jsonPath("$.items[1].action").value("ACCESS_DENIED"))
                 .andExpect(jsonPath("$.items[1].actorId").value(other.getId().toString()))
+                .andExpect(jsonPath("$.items[1].entityName").value(startsWith("BLD-")))
                 .andExpect(jsonPath("$.items[1].ipAddress").value("127.0.0.1"))
                 .andExpect(jsonPath("$.items[1].userAgent").value("IsgMobile/1.0"));
     }
@@ -107,6 +109,7 @@ class AuditIntegrationTest extends WorkflowTestSupport {
                         .param("entityType", "USER").param("entityId", staff.getId().toString()))
                 .andExpect(jsonPath("$.items[*].action").value(org.hamcrest.Matchers.contains(
                         "USER_ROLES_CHANGED", "USER_UPDATED", "PERSONAL_DATA_VIEWED")))
+                .andExpect(jsonPath("$.items[2].entityName").value("Yeni Ad"))
                 .andExpect(jsonPath("$.items[0].after.roles").value(
                         org.hamcrest.Matchers.hasItem("EXECUTIVE")))
                 .andExpect(jsonPath("$.items[1].before.fullName").value("Test Kullanıcı"))

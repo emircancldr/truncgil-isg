@@ -52,6 +52,8 @@ class SettingsIntegrationTest extends WorkflowTestSupport {
                 UPDATE system_setting SET value = CASE key
                     WHEN 'notification.push.enabled' THEN 'true'::jsonb
                     WHEN 'notification.email.enabled' THEN 'false'::jsonb
+                    WHEN 'company.name' THEN '""'::jsonb
+                    WHEN 'ai.mode' THEN '"OFF"'::jsonb
                     ELSE '1825'::jsonb END""").update();
     }
 

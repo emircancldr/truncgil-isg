@@ -63,6 +63,17 @@ public class UnitAdminService {
         return UnitView.of(units.saveAndFlush(unit));
     }
 
+    /** A sub unit comes back only under an active parent; activate the parent first. */
+    public UnitView activate(UUID id, int version) {
+        Unit unit = load(id);
+        unit.checkVersion(version);
+        if (unit.getParentId() != null) {
+            activeParent(unit.getParentId());
+        }
+        unit.activate();
+        return UnitView.of(units.saveAndFlush(unit));
+    }
+
     private Unit activeParent(UUID parentId) {
         Unit parent = load(parentId);
         if (!parent.isActive()) {

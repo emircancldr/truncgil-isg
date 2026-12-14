@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { ifMatch } from "../command-error";
 import { CommandAlert } from "../components/command-alert";
 import { reportKeys } from "../review/keys";
+import { wholeUnits } from "../duration";
 import { useCommand } from "../use-command";
 
 import { Field, input, SubmitButton } from "./form-parts";
@@ -87,8 +88,10 @@ export function ConvertForm({ report }: { report: TriageTarget }) {
     if (valid) void convert.run(undefined);
   };
   const show = (error: string | null) => (touched ? error : null);
-  const hours = (minutes: number) =>
-    minutes < 1440 ? t("hours", { count: minutes / 60 }) : t("days", { count: minutes / 1440 });
+  const duration = (minutes: number) => {
+    const { count, unit } = wholeUnits(minutes);
+    return t(unit, { count });
+  };
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
@@ -176,7 +179,7 @@ export function ConvertForm({ report }: { report: TriageTarget }) {
                 </span>
                 {terms?.resolutionMinutes !== undefined ? (
                   <span className="text-xs text-muted-foreground">
-                    {t("resolveIn", { time: hours(terms.resolutionMinutes) })}
+                    {t("resolveIn", { time: duration(terms.resolutionMinutes) })}
                   </span>
                 ) : null}
               </label>
@@ -218,13 +221,13 @@ export function ConvertForm({ report }: { report: TriageTarget }) {
           <p className="text-muted-foreground">
             {t("responseDue", {
               at: format.dateTime(due.response, { dateStyle: "medium", timeStyle: "short" }),
-              time: hours(due.responseMinutes),
+              time: duration(due.responseMinutes),
             })}
           </p>
           <p className="text-muted-foreground">
             {t("resolutionDue", {
               at: format.dateTime(due.resolution, { dateStyle: "medium", timeStyle: "short" }),
-              time: hours(due.resolutionMinutes),
+              time: duration(due.resolutionMinutes),
             })}
           </p>
         </div>

@@ -446,6 +446,89 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getUpdateCategoryMutationOptions(options), queryClient);
     }
+    export type activateCategoryResponse200 = {
+  data: CategoryView
+  status: 200
+}
+
+export type activateCategoryResponseSuccess = (activateCategoryResponse200) & {
+  headers: Headers;
+};
+;
+
+export type activateCategoryResponse = (activateCategoryResponseSuccess)
+
+export const getActivateCategoryUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/categories/${id}/activate`
+}
+
+/**
+ * @summary Reactivate a category
+ */
+export const activateCategory = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<activateCategoryResponse> => {
+
+  return apiFetch<activateCategoryResponse>(getActivateCategoryUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getActivateCategoryMutationKey = () => ['activateCategory'] as const;
+
+export const getActivateCategoryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateCategory>>, TError,ActivateCategoryMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof activateCategory>>, TError,ActivateCategoryMutationVariables, TContext> => {
+
+const mutationKey = getActivateCategoryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activateCategory>>, ActivateCategoryMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  activateCategory(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActivateCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof activateCategory>>>
+
+    export type ActivateCategoryMutationError = ErrorType<unknown>
+    export type ActivateCategoryMutationVariables = {id: string}
+
+    /** @summary Reactivate a category */
+export const useActivateCategory = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateCategory>>, TError,ActivateCategoryMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof activateCategory>>,
+        TError,
+        ActivateCategoryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActivateCategoryMutationOptions(options), queryClient);
+    }
     export type deactivateCategoryResponse200 = {
   data: CategoryView
   status: 200

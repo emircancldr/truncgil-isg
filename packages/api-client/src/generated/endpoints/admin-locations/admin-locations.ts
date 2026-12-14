@@ -461,6 +461,89 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getUpdateLocationMutationOptions(options), queryClient);
     }
+    export type activateLocationResponse200 = {
+  data: LocationView
+  status: 200
+}
+
+export type activateLocationResponseSuccess = (activateLocationResponse200) & {
+  headers: Headers;
+};
+;
+
+export type activateLocationResponse = (activateLocationResponseSuccess)
+
+export const getActivateLocationUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/locations/${id}/activate`
+}
+
+/**
+ * @summary Reactivate a location under an active parent
+ */
+export const activateLocation = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<activateLocationResponse> => {
+
+  return apiFetch<activateLocationResponse>(getActivateLocationUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getActivateLocationMutationKey = () => ['activateLocation'] as const;
+
+export const getActivateLocationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateLocation>>, TError,ActivateLocationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof activateLocation>>, TError,ActivateLocationMutationVariables, TContext> => {
+
+const mutationKey = getActivateLocationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activateLocation>>, ActivateLocationMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  activateLocation(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActivateLocationMutationResult = NonNullable<Awaited<ReturnType<typeof activateLocation>>>
+
+    export type ActivateLocationMutationError = ErrorType<unknown>
+    export type ActivateLocationMutationVariables = {id: string}
+
+    /** @summary Reactivate a location under an active parent */
+export const useActivateLocation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateLocation>>, TError,ActivateLocationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof activateLocation>>,
+        TError,
+        ActivateLocationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActivateLocationMutationOptions(options), queryClient);
+    }
     export type deactivateLocationResponse200 = {
   data: LocationView
   status: 200

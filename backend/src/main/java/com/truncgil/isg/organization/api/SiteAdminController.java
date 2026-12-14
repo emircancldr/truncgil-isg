@@ -72,4 +72,12 @@ class SiteAdminController {
         SiteView view = service.deactivate(id, ETags.version(ifMatch));
         return ETags.ok(view, view.version());
     }
+
+    @PostMapping("/{id}/activate")
+    @Operation(operationId = "activateSite", summary = "Reactivate a site")
+    ResponseEntity<SiteView> activate(@PathVariable UUID id,
+            @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
+        SiteView view = service.activate(id, ETags.version(ifMatch));
+        return ETags.ok(view, view.version());
+    }
 }

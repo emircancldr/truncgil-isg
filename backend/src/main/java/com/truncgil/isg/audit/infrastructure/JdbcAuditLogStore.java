@@ -26,11 +26,18 @@ class JdbcAuditLogStore implements AuditLogStore {
 
     private static final String SEARCH = """
             SELECT a.id, a.actor_id, u.full_name AS actor_name, a.action, a.entity_type,
-                   a.entity_id, a.before_data::text AS before_data,
+                   a.entity_id, coalesce(s.full_name, r.report_no, w.wo_no) AS entity_name,
+                   a.before_data::text AS before_data,
                    a.after_data::text AS after_data, host(a.ip_address) AS ip_address,
                    a.user_agent, a.occurred_at
             FROM audit_log a
             LEFT JOIN app_user u ON u.id = a.actor_id
+            LEFT JOIN app_user s
+                   ON s.id = CASE a.entity_type WHEN 'USER' THEN a.entity_id::uuid END
+            LEFT JOIN hazard_report r
+                   ON r.id = CASE a.entity_type WHEN 'REPORT' THEN a.entity_id::uuid END
+            LEFT JOIN work_order w
+                   ON w.id = CASE a.entity_type WHEN 'WORK_ORDER' THEN a.entity_id::uuid END
             WHERE (CAST(:before AS bigint) IS NULL OR a.id < CAST(:before AS bigint))
               AND (CAST(:actorId AS uuid) IS NULL OR a.actor_id = CAST(:actorId AS uuid))
               AND (CAST(:action AS varchar) IS NULL OR a.action = CAST(:action AS varchar))
@@ -98,7 +105,8 @@ class JdbcAuditLogStore implements AuditLogStore {
     private AuditLogView row(ResultSet rs, int rowNum) throws SQLException {
         return new AuditLogView(rs.getLong("id"), rs.getObject("actor_id", UUID.class),
                 rs.getString("actor_name"), rs.getString("action"), rs.getString("entity_type"),
-                rs.getString("entity_id"), fromJson(rs.getString("before_data")),
+                rs.getString("entity_id"), rs.getString("entity_name"),
+                fromJson(rs.getString("before_data")),
                 fromJson(rs.getString("after_data")), rs.getString("ip_address"),
                 rs.getString("user_agent"), rs.getTimestamp("occurred_at").toInstant());
     }

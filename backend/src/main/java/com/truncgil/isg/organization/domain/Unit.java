@@ -51,6 +51,10 @@ public class Unit extends BaseEntity {
         this.active = false;
     }
 
+    public void activate() {
+        this.active = true;
+    }
+
     public UUID getParentId() {
         return parentId;
     }

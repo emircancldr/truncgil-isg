@@ -122,13 +122,7 @@
     "units": "Birimleriniz",
     "noUnits": "Herhangi bir birime üye değilsiniz.",
     "reportCta": "Tehlike bildir",
-    "reportCtaHint": "Fotoğraf, konum ve kısa bir açıklama yeterli.",
-    "planned": "Yakında"
-  },
-  "placeholder": {
-    "title": "Bu ekran hazırlanıyor",
-    "body": "Bu ekran yakında tamamlanacak. Menü ve yetki kontrolü şimdiden çalışıyor.",
-    "back": "Ana sayfaya dön"
+    "reportCtaHint": "Fotoğraf, konum ve kısa bir açıklama yeterli."
   },
   "forbidden": {
     "title": "Bu ekrana erişiminiz yok",
@@ -354,7 +348,19 @@
         "PASSWORD_TOO_LONG": "Şifre çok uzun. Daha kısa bir şifre yazın.",
         "UNKNOWN_ROLE": "Seçilen rollerden biri artık yok. Sayfayı yenileyip yeniden seçin.",
         "UNKNOWN_USER": "Seçilen kullanıcılardan biri artık yok. Listeyi yenileyip yeniden seçin.",
-        "TOO_MANY_USERS": "Filtre en fazla 5000 kullanıcıyla eşleşebilir. Filtreyi daraltın."
+        "TOO_MANY_USERS": "Filtre en fazla 5000 kullanıcıyla eşleşebilir. Filtreyi daraltın.",
+        "CODE_ALREADY_USED": "Bu kod başka bir kayıtta kullanılıyor. Pasif kayıtların kodları da sayılır.",
+        "UNIT_HAS_ACTIVE_CHILDREN": "Bu birimin etkin alt birimleri var. Önce onları pasife alın.",
+        "PARENT_INACTIVE": "Üst kayıt pasif. Önce onu etkinleştirin.",
+        "INVALID_LOCATION": "Ekipmanın alanı pasif. Önce alanı etkinleştirin ya da başka bir alan seçin.",
+        "RESOLUTION_BEFORE_RESPONSE": "Çözüm süresi müdahale süresinden kısa olamaz.",
+        "INVALID_GEOMETRY": "Çizim geçersiz: kenarlar birbirini kesmemeli. Köşeleri düzeltin ya da yeniden çizin.",
+        "INVALID_PARENT": "Üst alan pasif. Önce onu etkinleştirin ya da başka bir üst alan seçin.",
+        "LOCATION_IN_USE": "Bu alanın etkin alt alanları ya da ekipmanları var. Önce onları pasife alın.",
+        "UNKNOWN_PERMISSION": "Seçilen izinlerden biri artık yok. Sayfayı yenileyip yeniden seçin.",
+        "SYSTEM_ROLE_READ_ONLY": "Hazır roller değiştirilemez.",
+        "INVALID_LOGO": "Logo okunamadı. PNG ya da JPEG biçiminde, kenarları en fazla 6.000 piksel olan bir resim yükleyin.",
+        "INVALID_SETTING_VALUE": "Bu değer kullanılamıyor. Kontrol edip yeniden deneyin."
       }
     },
     "queue": {
@@ -483,6 +489,7 @@
         "dueTitle": "Hesaplanan terminler",
         "responseDue": "Müdahale: {at} ({time})",
         "resolutionDue": "Çözüm: {at} ({time})",
+        "minutes": "{count} dakika",
         "hours": "{count} saat",
         "days": "{count} gün",
         "submit": "İş emri aç"
@@ -853,14 +860,14 @@
       "pages": "Sayfalar",
       "previous": "Önceki sayfa",
       "next": "Sonraki sayfa",
-      "page": "Sayfa {page} / {pages}"
+      "page": "Sayfa {page} / {pages}",
+      "clearSearch": "Aramayı temizle"
     },
     "users": {
       "title": "Kullanıcılar",
       "count": "{count, plural, =0 {Kayıt yok} other {# kullanıcı}}",
       "search": "Kullanıcı ara",
       "searchPlaceholder": "Ad, sicil no veya e-posta",
-      "clearSearch": "Aramayı temizle",
       "filters": {
         "status": "Durum",
         "role": "Rol",
@@ -1031,6 +1038,404 @@
         "report": "Hata raporunu indir",
         "again": "Yeni dosya yükle"
       }
+    },
+    "organization": {
+      "title": "Birim ve kategoriler",
+      "tabs": {
+        "units": "Birimler",
+        "categories": "Kategoriler",
+        "equipment": "Ekipmanlar"
+      },
+      "intro": {
+        "units": "İş emirlerinin yönlendirildiği birimler ve alt birimleri.",
+        "categories": "Bildirimde seçilen tehlike türleri; her birine önerilecek birim ve öncelik verilebilir.",
+        "equipment": "Makine, pano ve yangın ekipmanı gibi bildirimde seçilebilen varlıklar. Her birinin QR kodu otomatik oluşur."
+      },
+      "count": "{count, plural, =0 {Etkin kayıt yok} other {# etkin kayıt}}",
+      "showInactive": "Pasifleri göster ({count})",
+      "inactive": "Pasif",
+      "inactiveOption": "{name} (pasif)",
+      "loadError": "Kayıtlar yüklenemedi. Sayfayı yenileyip yeniden deneyin.",
+      "open": "{name} kaydını aç",
+      "addUnder": "{name} altına ekle",
+      "actions": "İşlemler",
+      "under": "{name} altında",
+      "cancel": "Vazgeç",
+      "back": "Geri",
+      "create": "Oluştur",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "activate": "Etkinleştir",
+      "deactivate": "Pasife al",
+      "deactivateConfirm": "Evet, pasife al",
+      "fields": {
+        "code": "Kod",
+        "codeHint": "Kısa ve benzersiz olmalı, sonradan değişmez. Harf, rakam, nokta, tire ve alt çizgi kullanılabilir; Türkçe karakter kullanılamaz.",
+        "codeInvalid": "Geçerli bir kod yazın. Örnek: ELK-01",
+        "name": "Ad",
+        "nameInvalid": "Ad yazın.",
+        "parentHint": "Sonradan değiştirilemez."
+      },
+      "units": {
+        "new": "Yeni birim",
+        "edit": "Birimi düzenle",
+        "description": "İş emirleri birimlere atanır; personel birime Kullanıcılar sayfasından eklenir.",
+        "type": "Tür",
+        "types": {
+          "DEPARTMENT": "Müdürlük",
+          "UNIT": "Birim",
+          "TEAM": "Ekip"
+        },
+        "parent": "Üst birim",
+        "noParent": "Yok, en üst düzeyde",
+        "empty": "Henüz birim yok. İlk birimi ekleyin.",
+        "deactivateWarning": "Bu birime artık yeni iş yönlendirilemez. Kayıtları silinmez, istediğinizde yeniden etkinleştirebilirsiniz."
+      },
+      "categories": {
+        "new": "Yeni kategori",
+        "edit": "Kategoriyi düzenle",
+        "description": "Çalışanlar bildirim yaparken tehlikenin türünü bu listeden seçer.",
+        "parent": "Üst kategori",
+        "noParent": "Yok, ana kategori",
+        "unit": "Önerilen birim",
+        "priority": "Önerilen öncelik",
+        "noDefault": "Öneri yok",
+        "defaultsHint": "Uzman bildirimi iş emrine çevirirken hazır gelir, isterse değiştirir.",
+        "empty": "Henüz kategori yok. İlk kategoriyi ekleyin.",
+        "deactivateWarning": "Bu kategori yeni bildirimlerde artık seçilemez. Eski bildirimlerde görünmeye devam eder, istediğinizde yeniden etkinleştirebilirsiniz."
+      },
+      "equipment": {
+        "new": "Yeni ekipman",
+        "edit": "Ekipmanı düzenle",
+        "description": "Çalışan bildirim yaparken bu ekipmanı listeden ya da QR etiketinden seçebilir.",
+        "search": "Ekipman ara",
+        "searchPlaceholder": "Ad ya da kod",
+        "location": "Bulunduğu alan",
+        "chooseLocation": "Alan seçin",
+        "locationInvalid": "Ekipmanın bulunduğu alanı seçin.",
+        "noLocations": "Henüz alan yok. Önce Tesis haritası sayfasından bir alan ekleyin.",
+        "type": "Tür (isteğe bağlı)",
+        "typeHint": "Örnek: Pres, Kompresör, Elektrik panosu",
+        "criticality": "Kritiklik",
+        "levels": {
+          "LOW": "Düşük",
+          "MEDIUM": "Orta",
+          "HIGH": "Yüksek",
+          "CRITICAL": "Kritik"
+        },
+        "unit": "Bakımından sorumlu birim",
+        "noUnit": "Belirtilmedi",
+        "empty": "Henüz ekipman yok. İlk ekipmanı ekleyin.",
+        "noMatch": "Aramaya uyan ekipman yok.",
+        "deactivateWarning": "Bu ekipman yeni bildirimlerde artık seçilemez ve QR etiketi çalışmaz. Kayıtları silinmez, istediğinizde yeniden etkinleştirebilirsiniz."
+      }
+    },
+    "settings": {
+      "title": "Sistem ayarları",
+      "loadError": "Ayarlar yüklenemedi. Sayfayı yenileyip yeniden deneyin.",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "saved": "Kaydedildi",
+      "sla": {
+        "title": "Termin süreleri",
+        "description": "İş emri açıldığında süreler önceliğe göre işlemeye başlar. Değişiklik yalnızca bundan sonra açılan işlere uygulanır; açık işlerin termini değişmez.",
+        "response": "Müdahale süresi",
+        "resolution": "Çözüm süresi",
+        "amount": "{priority} {what}",
+        "unit": "{priority} {what} birimi",
+        "units": {
+          "minutes": "dakika",
+          "hours": "saat",
+          "days": "gün"
+        },
+        "invalid": {
+          "amount": "Süreleri 1 veya daha büyük tam sayı olarak yazın.",
+          "order": "Çözüm süresi müdahale süresinden kısa olamaz.",
+          "response": "Müdahale süresi en fazla 30 gün olabilir.",
+          "resolution": "Çözüm süresi en fazla 365 gün olabilir."
+        }
+      },
+      "company": {
+        "title": "Firma",
+        "description": "Firma adı ve logosu menüde ve iş emri kapanış formlarında görünür.",
+        "name": "Firma adı",
+        "namePlaceholder": "Örnek: Örnek Çelik Sanayi A.Ş.",
+        "logo": "Logo",
+        "logoHint": "PNG ya da JPEG, en fazla 5 MB. Saydam zeminli PNG en iyi sonucu verir.",
+        "noLogo": "Henüz logo yüklenmedi.",
+        "upload": "Logo yükle",
+        "replace": "Logoyu değiştir",
+        "uploading": "Yükleniyor…",
+        "remove": "Logoyu kaldır",
+        "refused": {
+          "type": "Bu dosya türü kullanılamaz. PNG ya da JPEG seçin.",
+          "size": "Dosya 5 MB'tan büyük. Daha küçük bir resim seçin."
+        }
+      },
+      "channels": {
+        "title": "Bildirim kanalları",
+        "description": "Uygulama içi bildirimler her zaman açıktır. Aşağıdakiler bunlara ek olarak gönderilir.",
+        "push": "Telefon bildirimleri",
+        "pushHint": "Mobil uygulamayı kullananların telefonuna anında gider.",
+        "email": "E-posta bildirimleri",
+        "emailHint": "E-posta adresi kayıtlı kullanıcılara gider. Sunucuda e-posta hesabı tanımlı olmalıdır; tanımlı değilse hiçbir e-posta gönderilmez."
+      },
+      "ai": {
+        "title": "Yapay zekâ",
+        "description": "Bildirimler için birim, öncelik ve risk önerisi. Öneriler yalnızca yardımcıdır, kararı her zaman İSG uzmanı verir.",
+        "mode": "Çalışma modu",
+        "modes": {
+          "OFF": "Kapalı"
+        },
+        "onlyOff": "Bu sürümde yapay zekâ henüz yok; hazır olduğunda buradan açılacak."
+      }
+    },
+    "site": {
+      "title": "Tesis haritası",
+      "intro": "Tesisin sınırını ve içindeki alanları haritada çizin. Bir bildirimin hangi alana ait olduğu bu çizimlerden bulunur.",
+      "loadError": "Tesis bilgileri yüklenemedi. Sayfayı yenileyip yeniden deneyin.",
+      "loading": "Yükleniyor…",
+      "map": {
+        "label": "Tesis haritası",
+        "zoomIn": "Yakınlaştır",
+        "zoomOut": "Uzaklaştır",
+        "locate": "Konumuma git",
+        "locateFailed": "Konum alınamadı",
+        "draw": "Köşelere sırayla tıklayın. Bitirmek için ilk köşeye yeniden tıklayın."
+      },
+      "sites": {
+        "label": "Tesis",
+        "new": "Yeni tesis",
+        "edit": "Tesisi düzenle",
+        "description": "Her tesisin bir sınırı ve sınırın içinde alanları olur.",
+        "address": "Adres (isteğe bağlı)",
+        "outline": "Tesis sınırı",
+        "empty": "Henüz tesis yok. Haritada fabrikanızı bulun, sonra ilk tesisi ekleyip sınırını çizin.",
+        "inactive": "{name} (pasif)",
+        "deactivateWarning": "Bu tesis ve alanları bildirimlerde artık seçilemez. Kayıtları silinmez, istediğinizde yeniden etkinleştirebilirsiniz."
+      },
+      "locations": {
+        "title": "Alanlar",
+        "new": "Yeni alan",
+        "edit": "Alanı düzenle",
+        "description": "Bina, kat, hat ya da oda. QR kodu otomatik oluşur.",
+        "type": "Tür",
+        "types": {
+          "BUILDING": "Bina",
+          "FLOOR": "Kat",
+          "ZONE": "Bölge",
+          "ROOM": "Oda",
+          "LINE": "Üretim hattı",
+          "OUTDOOR": "Açık alan"
+        },
+        "parent": "Üst alan",
+        "noParent": "Yok, doğrudan tesiste",
+        "outline": "Haritadaki yeri (isteğe bağlı)",
+        "notDrawn": "çizilmedi",
+        "empty": "Bu tesiste henüz alan yok. Önce binaları, sonra içindeki kat ve odaları ekleyin.",
+        "deactivateWarning": "Bu alan bildirimlerde artık seçilemez ve QR etiketi çalışmaz. Kayıtları silinmez, istediğinizde yeniden etkinleştirebilirsiniz."
+      },
+      "outline": {
+        "none": "Henüz çizilmedi.",
+        "drawing": "Haritada çizim bekleniyor. Köşelere sırayla tıklayın, bitirmek için ilk köşeye yeniden tıklayın.",
+        "edit": "Köşeleri haritada sürükleyebilir, kenar ortasındaki noktadan yeni köşe ekleyebilir, köşeye sağ tıklayıp silebilirsiniz.",
+        "hole": "Ortası boş olan bir şeklin köşeleri tek tek düzenlenemez; gerekirse yeniden çizin.",
+        "draw": "Haritada çiz",
+        "redraw": "Yeniden çiz",
+        "addPart": "Parça ekle",
+        "remove": "Çizimi kaldır",
+        "cancel": "Çizimden vazgeç"
+      }
+    },
+    "qr": {
+      "title": "QR etiketleri",
+      "intro": "Etiketini basmak istediğiniz alanları ve ekipmanları seçin. Çalışan etiketi telefonuyla okuttuğunda bildirimin yeri kendiliğinden dolar.",
+      "locations": {
+        "title": "Alanlar",
+        "all": "{site}: tüm alanlar",
+        "empty": "Etiketi basılabilecek alan yok. Alanları Tesis haritası sayfasından ekleyebilirsiniz.",
+        "loadError": "Alanlar yüklenemedi. Sayfayı yenileyip yeniden deneyin."
+      },
+      "equipment": {
+        "title": "Ekipmanlar",
+        "one": "{name} etiketini seç",
+        "page": "Sayfadaki ekipmanların hepsini seç",
+        "empty": "Henüz ekipman yok. Ekipmanları Birim ve kategoriler sayfasından ekleyebilirsiniz."
+      },
+      "none": "Henüz seçim yapılmadı.",
+      "count": "{count} etiket, {pages} sayfa",
+      "tooMany": "{count} etiket seçildi. Bir dosyada en fazla {max} etiket olabilir; kalanını ayrı bir dosyada basın.",
+      "clear": "Seçimi temizle",
+      "download": "Etiketleri indir (PDF)"
+    },
+    "audit": {
+      "title": "Denetim kaydı",
+      "intro": "Kullanıcı, yetki ve ayar değişiklikleri, kişisel veri görüntülemeleri ve yetkisiz erişim denemeleri. Kayıtlar değiştirilemez ve silinemez.",
+      "loadError": "Denetim kaydı yüklenemedi. Sayfayı yenileyip yeniden deneyin.",
+      "empty": "Henüz kayıt yok.",
+      "noMatch": "Bu filtrelere uyan kayıt yok.",
+      "older": "Daha eski kayıtlar",
+      "system": "Sistem",
+      "columns": {
+        "time": "Zaman",
+        "actor": "Yapan",
+        "action": "İşlem",
+        "record": "Kayıt"
+      },
+      "filters": {
+        "entityType": "Kayıt türü",
+        "allTypes": "Tüm türler",
+        "action": "İşlem",
+        "allActions": "Tüm işlemler",
+        "from": "Başlangıç",
+        "to": "Bitiş",
+        "picked": "seçilen",
+        "onlyActor": "Yapan: {name}",
+        "clearActor": "Kişi filtresini kaldır",
+        "onlyRecord": "Kayıt: {name}",
+        "clearRecord": "Kayıt filtresini kaldır"
+      },
+      "details": {
+        "ipAddress": "IP adresi",
+        "userAgent": "Tarayıcı ya da uygulama",
+        "changes": "Değişiklikler",
+        "field": "Alan",
+        "before": "Önce",
+        "after": "Sonra",
+        "value": "Değer",
+        "unchanged": "Kaydedilen bilgilerde değişiklik yok.",
+        "noValues": "Bu işlemde değişen bilgi yok.",
+        "history": "Bu kaydın geçmişi",
+        "byActor": "Bu kişinin işlemleri",
+        "close": "Kapat",
+        "added": "Eklendi:",
+        "removed": "Kaldırıldı:"
+      },
+      "values": {
+        "answer": {
+          "yes": "Evet",
+          "no": "Hayır"
+        },
+        "switch": {
+          "yes": "Açık",
+          "no": "Kapalı"
+        }
+      },
+      "entities": {
+        "USER": "Kullanıcı",
+        "IMPORT_JOB": "İçe aktarma",
+        "ROLE": "Rol",
+        "SYSTEM_SETTING": "Sistem ayarı",
+        "SLA_POLICY": "Termin süresi",
+        "REPORT": "Bildirim",
+        "WORK_ORDER": "İş emri"
+      },
+      "actions": {
+        "USER_CREATED": "Kullanıcı oluşturuldu",
+        "USER_UPDATED": "Kullanıcı bilgileri değişti",
+        "USER_DEACTIVATED": "Kullanıcı pasife alındı",
+        "USER_ACTIVATED": "Kullanıcı etkinleştirildi",
+        "USER_PASSWORD_RESET": "Şifre sıfırlandı",
+        "USER_ROLES_CHANGED": "Rolleri değişti",
+        "USER_MEMBERSHIP_CHANGED": "Birim üyeliği değişti",
+        "USER_MEMBERSHIP_REMOVED": "Birimden çıkarıldı",
+        "USERS_BULK_ASSIGNED": "Toplu rol ve birim atandı",
+        "USERS_IMPORTED": "Çalışanlar içe aktarıldı",
+        "ROLE_CREATED": "Rol oluşturuldu",
+        "ROLE_UPDATED": "Rol değişti",
+        "SETTING_CHANGED": "Sistem ayarı değişti",
+        "SLA_POLICY_CHANGED": "Termin süresi değişti",
+        "ACCESS_DENIED": "Yetkisiz erişim denemesi",
+        "PERSONAL_DATA_VIEWED": "Kişisel veri görüntülendi"
+      },
+      "fields": {
+        "employeeNo": "Sicil no",
+        "fullName": "Ad soyad",
+        "email": "E-posta",
+        "phone": "Telefon",
+        "jobTitle": "Unvan",
+        "status": "Durum",
+        "mustChangePassword": "Şifresini değiştirmeli",
+        "lockedUntil": "Kilidin bitişi",
+        "lastLoginAt": "Son giriş",
+        "roles": "Roller",
+        "units": "Birimler",
+        "addRoles": "Verilen roller",
+        "removeRoles": "Kaldırılan roller",
+        "unit": "Birim",
+        "userIds": "Kullanıcılar",
+        "fileName": "Dosya",
+        "totalRows": "Satır",
+        "createdRows": "Eklenen",
+        "updatedRows": "Güncellenen",
+        "errorRows": "Hatalı satır",
+        "code": "Kod",
+        "name": "Ad",
+        "permissions": "İzinler",
+        "system": "Hazır rol",
+        "value": "Değer",
+        "priority": "Öncelik",
+        "responseMinutes": "Müdahale süresi",
+        "resolutionMinutes": "Çözüm süresi",
+        "uploadedAt": "Yüklenme zamanı"
+      },
+      "settings": {
+        "notification": {
+          "push": {
+            "enabled": "Telefon bildirimleri"
+          },
+          "email": {
+            "enabled": "E-posta bildirimleri"
+          }
+        },
+        "privacy": {
+          "retention-days": "Kişisel veri saklama süresi (gün)"
+        },
+        "company": {
+          "name": "Firma adı",
+          "logo": "Logo"
+        },
+        "ai": {
+          "mode": "Yapay zekâ modu"
+        }
+      }
+    },
+    "roles": {
+      "title": "Roller ve izinler",
+      "intro": "Bir rol, kullanıcının neleri görüp yapabileceğini belirler. Hazır roller değiştirilemez; kendi rollerinizi oluşturup Kullanıcılar sayfasından atayabilirsiniz.",
+      "loadError": "Roller yüklenemedi. Sayfayı yenileyip yeniden deneyin.",
+      "new": "Yeni rol",
+      "edit": "Rolü düzenle",
+      "empty": "Henüz rol yok.",
+      "columns": {
+        "kind": "Tür",
+        "permissions": "İzin"
+      },
+      "builtIn": "Hazır",
+      "custom": "Özel",
+      "open": "{name} rolünü aç",
+      "description": "Çalışan rolünün izinleri herkeste zaten vardır; burada yalnızca fazlasını seçin.",
+      "code": "Kod",
+      "codeHint": "Ada göre oluşur, isterseniz değiştirin. Büyük İngilizce harf, rakam ve alt çizgi kullanılabilir; sonradan değişmez.",
+      "codeInvalid": "Geçerli bir kod yazın. Örnek: VARDIYA_AMIRI",
+      "permissions": "İzinler",
+      "permissionsInvalid": "En az bir izin seçin.",
+      "permissionsError": "İzinler yüklenemedi. Sayfayı yenileyip yeniden deneyin.",
+      "delay": "Değişiklik, bu rolü taşıyan ve o sırada açık oturumu olan kullanıcılara en geç 15 dakika içinde yansır.",
+      "groups": {
+        "report": "Bildirimler",
+        "workorder": "İş emirleri",
+        "analytics": "Dashboard, harita ve raporlar",
+        "admin": "Yönetim",
+        "other": "Diğer"
+      },
+      "readOnly": "Hazır rol. İzinleri değiştirilemez, ama yeni bir role örnek olabilir.",
+      "copy": "Örnek alıp yeni rol oluştur",
+      "close": "Kapat"
     }
+  },
+  "company": {
+    "logo": "{name} logosu",
+    "unnamed": "Firma"
   }
 }

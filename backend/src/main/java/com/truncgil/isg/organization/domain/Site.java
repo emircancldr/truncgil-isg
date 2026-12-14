@@ -45,6 +45,10 @@ public class Site extends BaseEntity {
         this.active = false;
     }
 
+    public void activate() {
+        this.active = true;
+    }
+
     public String getCode() {
         return code;
     }

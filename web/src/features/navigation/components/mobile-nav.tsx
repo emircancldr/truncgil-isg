@@ -2,16 +2,16 @@
 
 import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { Logo } from "@/components/brand/logo";
+import { CompanyBadge } from "@/features/company/company-badge";
+import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 
 import type { MenuSection } from "../menu";
 import { SidebarNav } from "./sidebar-nav";
-
-const subscribe = () => () => {};
 
 /** The menu as a drawer on phones and tablets; the desktop sidebar is hidden there. */
 export function MobileNav({ sections }: { sections: MenuSection[] }) {
@@ -19,11 +19,7 @@ export function MobileNav({ sections }: { sections: MenuSection[] }) {
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   // The drawer goes to <body>: the header's backdrop blur would otherwise trap a fixed element.
-  const mounted = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const mounted = useHydrated();
 
   useEffect(() => {
     if (!open) {
@@ -75,7 +71,12 @@ export function MobileNav({ sections }: { sections: MenuSection[] }) {
             <X className="size-5" aria-hidden />
           </button>
         </div>
-        {open ? <SidebarNav sections={sections} onNavigate={() => setOpen(false)} /> : null}
+        {open ? (
+          <>
+            <CompanyBadge />
+            <SidebarNav sections={sections} onNavigate={() => setOpen(false)} />
+          </>
+        ) : null}
       </div>
     </div>
   );

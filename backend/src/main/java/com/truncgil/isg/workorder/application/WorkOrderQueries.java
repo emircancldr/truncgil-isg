@@ -25,5 +25,5 @@ public interface WorkOrderQueries {
             UUID assigneeId, boolean overdue, String pattern, Instant now, Pageable pageable);
 
     /** See {@link com.truncgil.isg.workorder.WorkOrderDeadlines#candidates}. */
-    List<WorkOrder> deadlineCandidates(Instant responseHorizon, Instant now);
+    List<WorkOrder> deadlineCandidates(Instant now);
 }

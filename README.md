@@ -246,7 +246,7 @@ flowchart TB
 | API | Java 25, Spring Boot 4, Spring Modulith, JPA, Flyway | Modüller arası sınırlar testle korunur; olaylar aynı işlemde kaydedilir, kaybolmaz ([ADR-0001](docs/adr/0001-modular-monolith.md)) |
 | Veri | PostgreSQL 18, PostGIS, JTS | Konum, alan ve ısı haritası sorguları veritabanında, Türkçe tam metin arama |
 | Dosya | SeaweedFS (S3), imzalı yükleme adresleri | Fotoğraf ve video sunucudan geçmez; konum bilgisi silinir, SHA-256 özeti saklanır |
-| Web | Next.js 16 (Cache Components), React 19, TanStack Query, MapLibre GL, Recharts | Anında açılan sayfalar, çevrimdışı bildirim kuyruğu, kampüse kilitli harita ([ADR-0002](docs/adr/0002-web-bff-and-liquid-glass.md)) |
+| Web | Next.js 16 (Cache Components), React 19, TanStack Query, MapLibre GL, Terra Draw, Recharts | Anında açılan sayfalar, çevrimdışı bildirim kuyruğu, kampüse kilitli harita ([ADR-0002](docs/adr/0002-web-bff-and-liquid-glass.md)) |
 | Sözleşme | OpenAPI 3, orval ile üretilen istemci | API değişince test kırılır, istemci yeniden üretilir |
 | İzleme | Actuator, Prometheus, Grafana, alarm kuralları | İstek hızı, hata oranı, p95, açık ve geciken iş sayıları |
 
@@ -446,12 +446,14 @@ değiştiyse `409` döner.
 
 | Uç nokta | Açıklama |
 | --- | --- |
-| `/api/v1/admin/sites`, `/locations`, `/units`, `/categories`, `/equipment` | Tesis, alan ağacı (GeoJSON alan çizimi), birim, kategori, ekipman |
+| `/api/v1/admin/sites`, `/locations`, `/units`, `/categories`, `/equipment` | Tesis, alan ağacı (GeoJSON alan çizimi), birim, kategori, ekipman; pasife alma ve geri etkinleştirme |
 | `/api/v1/admin/users` | Kullanıcı listeleme, oluşturma (geçici şifre), pasife alma, şifre sıfırlama, rol ve birim atama |
 | `/api/v1/admin/users/bulk-assign` | Filtre veya id listesiyle toplu rol ve birim atama |
 | `/api/v1/admin/users/import` | Excel/CSV ile personel aktarma, önizleme, hata raporu, şablon |
 | `/api/v1/admin/roles`, `/permissions` | Özel roller (izin setleri); sistem rolleri salt okunur |
-| `/api/v1/admin/settings` | Sistem ayarları (push, e-posta, saklama süresi); değişiklikler denetim kaydına yazılır |
+| `/api/v1/admin/settings` | Sistem ayarları (firma adı, push, e-posta, yapay zekâ modu, saklama süresi); değişiklikler denetim kaydına yazılır |
+| `GET /api/v1/company`, `/company/logo.png`, `PUT`, `DELETE /api/v1/admin/company/logo` | Firma adı ve logosu; menüde ve kapanış formunda görünür |
+| `/api/v1/admin/sla-policies` | Önceliklerin müdahale ve çözüm süreleri; değişiklik açık işlerin terminini değiştirmez |
 | `GET /api/v1/admin/audit-logs` | Denetim kaydı: yönetim işlemleri, başkasının kaydına erişim denemeleri, kişisel veri okumaları |
 | `GET /api/v1/qr/{code}` | QR etiketinden alan, ekipman ve harita merkezi (tüm kullanıcılar) |
 

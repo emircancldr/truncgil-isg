@@ -32,7 +32,7 @@ class SettingsAdminController {
         this.service = service;
     }
 
-    /** A new value: true or false, or a whole number, depending on the setting. */
+    /** A new value: true or false, a whole number or a text, depending on the setting. */
     record UpdateSetting(@NotNull Object value) {
     }
 

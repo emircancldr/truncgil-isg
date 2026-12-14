@@ -5,7 +5,7 @@ import Link from "next/link";
 import { GlassCard } from "@/components/liquid-glass";
 import { getCurrentUser } from "@/features/auth/server/session";
 import { NavIcon } from "@/features/navigation/components/nav-icon";
-import { isPlanned, menuFor } from "@/features/navigation/menu";
+import { menuFor } from "@/features/navigation/menu";
 
 import { greetingKey } from "./greeting";
 
@@ -85,13 +85,8 @@ export async function Welcome() {
                   <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent text-accent-foreground transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
                     <NavIcon name={item.icon} className="size-5" />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">
-                      {t(`nav.items.${item.label}`)}
-                    </span>
-                    {isPlanned(item) ? (
-                      <span className="text-xs text-muted-foreground">{t("home.planned")}</span>
-                    ) : null}
+                  <span className="min-w-0 flex-1 truncate font-medium">
+                    {t(`nav.items.${item.label}`)}
                   </span>
                   <ArrowRight
                     className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-primary"
