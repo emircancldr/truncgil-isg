@@ -972,15 +972,35 @@ paths:
   /api/v1/admin/users/import:
     post:
       description: "Columns: Sicil No and Ad Soyad (required), E-posta, Telefon, Unvan,\
-        \ Birim Kodu, Birim Rolü. New users get initialPassword and must change it\
-        \ at first login."
+        \ Birim Kodu, Birim Rolü. New users get initialPassword, required when the\
+        \ file has any, and must change it at first login."
       operationId: importEmployees
-      parameters:
-      - in: query
-        name: initialPassword
-        required: true
-        schema:
-          type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                initialPassword:
+                  type: string
+              required:
+              - file
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportResult"
+          description: OK
+      summary: Import employees
+      tags:
+      - "Admin: users"
+  /api/v1/admin/users/import/preview:
+    post:
+      operationId: previewEmployeeImport
       requestBody:
         content:
           multipart/form-data:
@@ -997,9 +1017,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ImportResult"
+                $ref: "#/components/schemas/ImportPreview"
           description: OK
-      summary: Import employees
+      summary: Check an import file without saving anything
       tags:
       - "Admin: users"
   /api/v1/admin/users/import/template.xlsx:
@@ -3609,6 +3629,29 @@ components:
         totalRows:
           type: integer
           format: int32
+    ImportPreview:
+      type: object
+      properties:
+        errorRows:
+          type: integer
+          format: int32
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/RowError"
+        existingRows:
+          type: integer
+          format: int32
+        newRows:
+          type: integer
+          format: int32
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/PreviewRow"
+        totalRows:
+          type: integer
+          format: int32
     ImportResult:
       type: object
       properties:
@@ -3910,6 +3953,31 @@ components:
                 type: number
                 format: double
         type:
+          type: string
+    PreviewRow:
+      type: object
+      properties:
+        email:
+          type: string
+        employeeNo:
+          type: string
+        existing:
+          type: boolean
+        fullName:
+          type: string
+        jobTitle:
+          type: string
+        memberRole:
+          type: string
+          enum:
+          - MANAGER
+          - STAFF
+        phone:
+          type: string
+        row:
+          type: integer
+          format: int32
+        unitName:
           type: string
     QrResolution:
       type: object

@@ -1,0 +1,31 @@
+meta {
+  name: 16 Preview import
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/api/v1/admin/users/import/preview
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:multipart-form {
+  file: @file(../../samples/personel-ornek.csv)
+}
+
+tests {
+  test("reads the 50 sample employees", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.totalRows).to.equal(50);
+  });
+}
+
+docs {
+  docs/samples/personel-ornek.csv dosyasını kontrol eder, hiçbir şey kaydetmez: kaç kişi
+  eklenecek, kaç kişi güncellenecek ve hangi satırlar atlanacak.
+}

@@ -8,4 +8,5 @@
 
 export type ImportEmployeesBody = {
   file: Blob | File;
+  initialPassword?: string;
 };

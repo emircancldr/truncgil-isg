@@ -29,13 +29,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.mock.web.MockPart;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 
 @IntegrationTest
 class UserImportIntegrationTest extends ApiTestSupport {
 
-    private static final String INITIAL_PASSWORD = "Ilk-Sifre-2026";
+    private static final String INITIAL_PASSWORD = "İlk-Şifre-2026";
 
     @Autowired private UnitMemberRepository unitMembers;
 
@@ -131,6 +132,64 @@ class UserImportIntegrationTest extends ApiTestSupport {
     }
 
     @Test
+    void previewShowsWhatTheImportWouldDoWithoutSavingIt() throws Exception {
+        AppUser known = createUser("EMPLOYEE");
+        String prefix = unique("P");
+        String csv = String.join("\r\n",
+                "Sicil No;Ad Soyad;E-posta;Birim Kodu;Birim Rolü",
+                prefix + "-1;Gül Çelik;;" + unit.getCode() + ";Sorumlu",
+                known.getEmployeeNo() + ";Yeni Ad;;;",
+                prefix + "-2;;;;",
+                prefix + "-3;Can Demir;;YOK-BIRIM;");
+
+        mvc.perform(multipart("/api/v1/admin/users/import/preview")
+                        .file(new MockMultipartFile("file", "personel.csv", "text/csv",
+                                csv.getBytes(StandardCharsets.UTF_8)))
+                        .with(as(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalRows").value(4))
+                .andExpect(jsonPath("$.newRows").value(1))
+                .andExpect(jsonPath("$.existingRows").value(1))
+                .andExpect(jsonPath("$.errorRows").value(2))
+                .andExpect(jsonPath("$.rows.length()").value(2))
+                .andExpect(jsonPath("$.rows[0].unitName").value(unit.getName()))
+                .andExpect(jsonPath("$.rows[0].memberRole").value("MANAGER"))
+                .andExpect(jsonPath("$.rows[0].existing").value(false))
+                .andExpect(jsonPath("$.rows[1].existing").value(true))
+                .andExpect(jsonPath("$.errors[0].row").value(4))
+                .andExpect(jsonPath("$.errors[1].message")
+                        .value("Birim kodu bulunamadı veya pasif: YOK-BIRIM"));
+
+        assertThat(users.findByEmployeeNo(prefix + "-1")).isEmpty();
+        assertThat(users.findByEmployeeNo(known.getEmployeeNo()).orElseThrow().getFullName())
+                .isEqualTo(known.getFullName());
+    }
+
+    @Test
+    void updatingKnownEmployeesNeedsNoInitialPassword() throws Exception {
+        AppUser known = createUser("EMPLOYEE");
+        String csv = "Sicil No;Ad Soyad\r\n" + known.getEmployeeNo() + ";Yeni Ad";
+
+        mvc.perform(multipart("/api/v1/admin/users/import")
+                        .file(new MockMultipartFile("file", "personel.csv", "text/csv",
+                                csv.getBytes(StandardCharsets.UTF_8)))
+                        .with(as(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.updatedRows").value(1));
+    }
+
+    @Test
+    void initialPasswordInTheUrlIsIgnored() throws Exception {
+        mvc.perform(multipart("/api/v1/admin/users/import")
+                        .file(new MockMultipartFile("file", "personel.xlsx", null,
+                                excel(unique("U"), 1)))
+                        .queryParam("initialPassword", INITIAL_PASSWORD)
+                        .with(as(admin)))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("PASSWORD_TOO_SHORT"));
+    }
+
+    @Test
     void badFilesAndWeakPasswordsAreRejected() throws Exception {
         upload("x.csv", "Ad Soyad;Unvan\r\nAli;Usta".getBytes(StandardCharsets.UTF_8),
                 INITIAL_PASSWORD)
@@ -185,7 +244,8 @@ class UserImportIntegrationTest extends ApiTestSupport {
             throws Exception {
         return mvc.perform(multipart("/api/v1/admin/users/import")
                 .file(new MockMultipartFile("file", name, "application/octet-stream", content))
-                .param("initialPassword", initialPassword)
+                .part(new MockPart("initialPassword",
+                        initialPassword.getBytes(StandardCharsets.UTF_8)))
                 .with(as(admin)));
     }
 }
