@@ -342,7 +342,13 @@
         "SAME_ASSIGNEE": "İş zaten bu kişiye atanmış. Başka bir personel seçin.",
         "INVALID_ASSIGNEE": "İş yalnızca birimin aktif bir üyesine atanabilir. Listeyi yenileyip yeniden seçin.",
         "RESOLUTION_NOTE_REQUIRED": "Yapılan işi yazın.",
-        "INVALID_ATTACHMENT": "Fotoğraflardan biri kullanılamıyor (süresi dolmuş ya da başka bir işe ait). Kaldırıp yeniden ekleyin."
+        "INVALID_ATTACHMENT": "Fotoğraflardan biri kullanılamıyor (süresi dolmuş ya da başka bir işe ait). Kaldırıp yeniden ekleyin.",
+        "EMPLOYEE_NO_ALREADY_USED": "Bu sicil no başka bir kullanıcıda kayıtlı.",
+        "EMAIL_ALREADY_USED": "Bu e-posta başka bir kullanıcıda kayıtlı.",
+        "CANNOT_CHANGE_OWN_ACCESS": "Kendi hesabınızı pasife alamaz ve yönetici rolünüzü kaldıramazsınız.",
+        "UNKNOWN_ROLE": "Seçilen rollerden biri artık yok. Sayfayı yenileyip yeniden seçin.",
+        "UNKNOWN_USER": "Seçilen kullanıcılardan biri artık yok. Listeyi yenileyip yeniden seçin.",
+        "TOO_MANY_USERS": "Filtre en fazla 5000 kullanıcıyla eşleşebilir. Filtreyi daraltın."
       }
     },
     "queue": {
@@ -872,7 +878,83 @@
       "neverLoggedIn": "Hiç girmedi",
       "mustChangePassword": "İlk şifresini değiştirmedi",
       "loadError": "Kullanıcılar yüklenemedi.",
-      "empty": "Bu filtrelere uyan kullanıcı yok."
+      "empty": "Bu filtrelere uyan kullanıcı yok.",
+      "new": "Yeni kullanıcı",
+      "cancel": "Vazgeç",
+      "close": "Kapat",
+      "sending": "Kaydediliyor…",
+      "open": "{name} ayrıntılarını aç",
+      "fields": {
+        "employeeNo": "Sicil no",
+        "fullName": "Ad soyad",
+        "email": "E-posta (isteğe bağlı)",
+        "phone": "Telefon (isteğe bağlı)",
+        "jobTitle": "Unvan (isteğe bağlı)",
+        "roles": "Ek roller",
+        "employeeNoHint": "Kullanıcı bununla giriş yapar. Harf, rakam, nokta, tire ve alt çizgi kullanılabilir.",
+        "rolesHint": "Çalışan rolü herkese verilir. Birim rolleri birim atamasıyla gelir.",
+        "rolesError": "Roller yüklenemedi; bunun için rol yönetimi yetkisi gerekir."
+      },
+      "invalid": {
+        "employeeNo": "Geçerli bir sicil no yazın.",
+        "fullName": "Ad soyad yazın.",
+        "email": "Geçerli bir e-posta yazın."
+      },
+      "create": {
+        "title": "Yeni kullanıcı",
+        "description": "Geçici şifre oluşturulur; kullanıcı ilk girişte kendi şifresini belirler.",
+        "submit": "Oluştur"
+      },
+      "password": {
+        "createdTitle": "Kullanıcı oluşturuldu",
+        "resetTitle": "Şifre sıfırlandı",
+        "description": "{name} için geçici şifre. Bir daha gösterilmez; şimdi kopyalayıp kişiye iletin.",
+        "label": "Geçici şifre",
+        "copy": "Kopyala",
+        "copied": "Kopyalandı"
+      },
+      "details": {
+        "loading": "Kullanıcı yükleniyor…",
+        "roles": "Roller",
+        "units": "Birimler",
+        "noUnits": "Birim üyeliği yok",
+        "phone": "Telefon",
+        "lockedUntil": "{time} saatine kadar kilitli",
+        "reset": "Şifreyi sıfırla",
+        "deactivate": "Pasife al",
+        "activate": "Etkinleştir",
+        "unlock": "Kilidi aç",
+        "confirm": {
+          "reset": "Yeni bir geçici şifre oluşturulur ve kullanıcının açık oturumları kapanır.",
+          "deactivate": "Kullanıcı artık giriş yapamaz ve açık oturumları kapanır. Kayıtları silinmez, istediğinizde yeniden etkinleştirebilirsiniz.",
+          "yes": "Evet, {action, select, reset {sıfırla} other {pasife al}}"
+        }
+      },
+      "memberRoles": {
+        "MANAGER": "Sorumlu",
+        "STAFF": "Personel"
+      },
+      "select": {
+        "one": "{name} kullanıcısını seç",
+        "page": "Sayfadaki herkesi seç",
+        "count": "{count} kullanıcı seçildi",
+        "all": "Filtreye uyan {count} kullanıcının hepsini seç",
+        "clear": "Seçimi kaldır",
+        "assign": "Rol ve birim ata"
+      },
+      "assign": {
+        "title": "Rol ve birim ata",
+        "description": "Değişiklik {count} kullanıcıya uygulanır.",
+        "add": "Verilecek roller",
+        "remove": "Kaldırılacak roller",
+        "unit": "Birim",
+        "noUnit": "Birim atama",
+        "memberRole": "Birimdeki görevi",
+        "memberTitle": "Birimdeki unvanı (isteğe bağlı)",
+        "submit": "Uygula",
+        "nothing": "En az bir rol ya da birim seçin.",
+        "done": "{count} kullanıcı güncellendi."
+      }
     }
   }
 }

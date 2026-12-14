@@ -13,7 +13,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 const api = vi.hoisted(() => ({ searchUsers: vi.fn(), listRoles: vi.fn(), listUnits: vi.fn() }));
-vi.mock("@isg/api-client", () => ({
+vi.mock("@isg/api-client", async (original) => ({
+  ...(await original<typeof import("@isg/api-client")>()),
   useSearchUsers: (params: unknown) => api.searchUsers(params),
   useListRoles: () => api.listRoles(),
   useListUnits: () => api.listUnits(),

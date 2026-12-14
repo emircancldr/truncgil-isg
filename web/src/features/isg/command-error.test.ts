@@ -28,6 +28,13 @@ describe("describeError", () => {
     expect(describeError(api(422, "SOMETHING_NEW"))).toEqual({ kind: "rule", key: "rule" });
   });
 
+  it("does not call a value someone else already uses a stale record", () => {
+    expect(describeError(api(409, "EMPLOYEE_NO_ALREADY_USED"))).toEqual({
+      kind: "rule",
+      key: "rules.EMPLOYEE_NO_ALREADY_USED",
+    });
+  });
+
   it("keeps the field errors of a rejected form", () => {
     expect(describeError(api(400, "VALIDATION_FAILED", { title: "must not be blank" }))).toEqual({
       kind: "validation",

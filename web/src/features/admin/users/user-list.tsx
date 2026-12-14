@@ -1,15 +1,20 @@
 "use client";
 
-import { useSearchUsers, type UserSummary } from "@isg/api-client";
+import { useSearchUsers } from "@isg/api-client";
 import { keepPreviousData } from "@tanstack/react-query";
-import { KeyRound } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { UserPlus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 
-import { DataTable, type Column } from "@/components/data-table";
+import { DataTable } from "@/components/data-table";
+import { GlassButton } from "@/components/liquid-glass";
 import { Pager } from "@/components/pager";
 
+import { SelectionBar } from "./selection-bar";
+import { useSelection } from "./use-selection";
+import { useUserColumns } from "./user-columns";
+import { UserDialog, useUserDialog } from "./user-dialog";
 import {
   isUserSort,
   readFilters,
@@ -17,7 +22,6 @@ import {
   writeFilters,
   type UserFilters,
 } from "./user-filters";
-import { UserStatusChip } from "./user-status-chip";
 import { UserToolbar } from "./user-toolbar";
 
 /** Every user account, searched, filtered and sorted on the server. */
@@ -27,7 +31,10 @@ export function UserList() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const filters = useMemo(() => readFilters(new URLSearchParams(searchParams)), [searchParams]);
-  const columns = useColumns();
+  const selection = useSelection();
+  const { clear } = selection;
+  const dialog = useUserDialog();
+  const [affected, setAffected] = useState<number | null>(null);
 
   const update = useCallback(
     (next: Partial<UserFilters>) => {
@@ -42,17 +49,73 @@ export function UserList() {
     query: { placeholderData: keepPreviousData },
   });
   const page = result.data?.data;
+  const rows = page?.content ?? [];
+  const total = page?.totalElements ?? 0;
+
+  const columns = useUserColumns({
+    visible: rows.flatMap((user) => user.id ?? []),
+    selection,
+    onOpen: (id) => dialog.show({ kind: "details", id }),
+  });
+
+  const picked = selection.selection;
+  const count = picked.kind === "filter" ? total : picked.ids.size;
+  const assign = () => {
+    const { q, status, roleCode, unitId } = filters;
+    setAffected(null);
+    dialog.show({
+      kind: "assign",
+      target:
+        picked.kind === "filter"
+          ? { count, filter: { q, status, roleCode, unitId } }
+          : { count, userIds: [...picked.ids] },
+    });
+  };
+  // A selection made under one filter must not silently apply to what another one shows.
+  const changeFilters = useCallback(
+    (next: Partial<UserFilters>) => {
+      clear();
+      update(next);
+    },
+    [clear, update],
+  );
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-      <header className="animate-rise-in">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1>
-        <p className="text-sm text-muted-foreground">
-          {page ? t("count", { count: page.totalElements ?? 0 }) : " "}
-        </p>
+      <header className="flex animate-rise-in flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1>
+          <p className="text-sm text-muted-foreground">
+            {page ? t("count", { count: total }) : " "}
+          </p>
+        </div>
+        <GlassButton
+          type="button"
+          size="md"
+          material="tinted"
+          className="bg-primary text-primary-foreground"
+          icon={<UserPlus aria-hidden />}
+          onClick={() => dialog.show({ kind: "create" })}
+        >
+          {t("new")}
+        </GlassButton>
       </header>
 
-      <UserToolbar filters={filters} onChange={update} />
+      <UserToolbar filters={filters} onChange={changeFilters} />
+
+      {count > 0 ? (
+        <SelectionBar
+          count={count}
+          total={total}
+          onSelectAll={selection.selectAll}
+          onClear={clear}
+          onAssign={assign}
+        />
+      ) : affected !== null ? (
+        <p role="status" className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
+          {t("assign.done", { count: affected })}
+        </p>
+      ) : null}
 
       {result.isError ? (
         <p role="alert" className="text-sm text-destructive">
@@ -62,7 +125,7 @@ export function UserList() {
         <DataTable
           label={t("title")}
           columns={columns}
-          rows={page?.content ?? []}
+          rows={rows}
           rowKey={(user) => user.id ?? ""}
           sort={{ id: filters.sort, desc: filters.desc }}
           onSort={({ id, desc }) => isUserSort(id) && update({ sort: id, desc })}
@@ -77,71 +140,14 @@ export function UserList() {
         pages={page?.totalPages ?? 0}
         onChange={(next) => update({ page: next })}
       />
-    </div>
-  );
-}
 
-function useColumns(): Column<UserSummary>[] {
-  const t = useTranslations("admin.users");
-  const format = useFormatter();
-  return useMemo(
-    () => [
-      {
-        id: "fullName",
-        header: t("columns.fullName"),
-        sortable: true,
-        className: "min-w-52",
-        cell: (user) => (
-          <div className="flex min-w-0 flex-col">
-            <span className="font-medium">{user.fullName}</span>
-            <span className="truncate text-xs text-muted-foreground">{user.email}</span>
-          </div>
-        ),
-      },
-      {
-        id: "employeeNo",
-        header: t("columns.employeeNo"),
-        sortable: true,
-        className: "hidden whitespace-nowrap sm:table-cell",
-        cell: (user) => <span className="font-mono text-xs">{user.employeeNo}</span>,
-      },
-      {
-        id: "jobTitle",
-        header: t("columns.jobTitle"),
-        className: "hidden lg:table-cell",
-        cell: (user) => user.jobTitle ?? <span className="text-muted-foreground">—</span>,
-      },
-      {
-        id: "status",
-        header: t("columns.status"),
-        sortable: true,
-        className: "whitespace-nowrap",
-        cell: (user) => (
-          <span className="inline-flex items-center gap-2">
-            <UserStatusChip status={user.status} />
-            {user.mustChangePassword ? (
-              <KeyRound
-                className="size-4 text-muted-foreground"
-                role="img"
-                aria-label={t("mustChangePassword")}
-              />
-            ) : null}
-          </span>
-        ),
-      },
-      {
-        id: "lastLoginAt",
-        header: t("columns.lastLoginAt"),
-        sortable: true,
-        className: "hidden whitespace-nowrap md:table-cell",
-        cell: (user) =>
-          user.lastLoginAt ? (
-            format.dateTime(new Date(user.lastLoginAt), { dateStyle: "medium", timeStyle: "short" })
-          ) : (
-            <span className="text-muted-foreground">{t("neverLoggedIn")}</span>
-          ),
-      },
-    ],
-    [t, format],
+      <UserDialog
+        dialog={dialog}
+        onAssigned={(changed) => {
+          clear();
+          setAffected(changed);
+        }}
+      />
+    </div>
   );
 }
