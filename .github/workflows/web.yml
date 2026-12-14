@@ -12,16 +12,8 @@ on:
       - "pnpm-workspace.yaml"
       - ".nvmrc"
       - ".github/workflows/web.yml"
+  # Every pull request, whatever it changes: this check is required before merging to main.
   pull_request:
-    paths:
-      - "web/**"
-      - "packages/**"
-      - "docs/api/openapi.yaml"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - ".nvmrc"
-      - ".github/workflows/web.yml"
 
 permissions:
   contents: read
@@ -32,6 +24,7 @@ concurrency:
 
 jobs:
   build:
+    name: web
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
