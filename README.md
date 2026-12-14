@@ -452,6 +452,7 @@ değiştiyse `409` döner.
 | `/api/v1/admin/users/import` | Excel/CSV ile personel aktarma, önizleme, hata raporu, şablon |
 | `/api/v1/admin/roles`, `/permissions` | Özel roller (izin setleri); sistem rolleri salt okunur |
 | `/api/v1/admin/settings` | Sistem ayarları (push, e-posta, saklama süresi); değişiklikler denetim kaydına yazılır |
+| `/api/v1/admin/sla-policies` | Önceliklerin müdahale ve çözüm süreleri; değişiklik açık işlerin terminini değiştirmez |
 | `GET /api/v1/admin/audit-logs` | Denetim kaydı: yönetim işlemleri, başkasının kaydına erişim denemeleri, kişisel veri okumaları |
 | `GET /api/v1/qr/{code}` | QR etiketinden alan, ekipman ve harita merkezi (tüm kullanıcılar) |
 

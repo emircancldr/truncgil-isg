@@ -41,11 +41,10 @@ interface WorkOrderJpaRepository
             @Param("assigneeId") UUID assigneeId, @Param("overdue") boolean overdue,
             @Param("pattern") String pattern, @Param("now") Instant now, Pageable pageable);
 
-    /** Both branches match a partial due date index (status not closed or cancelled). */
+    /** The partial due date indexes hold only these rows (status not closed or cancelled). */
     @Override
     @Query("select w from WorkOrder w where " + OPEN + """
-              and ((w.startedAt is null and w.responseDueAt <= :horizon)
+              and (w.startedAt is null
                 or (w.resolvedAt is null and w.resolutionDueAt <= :now))""")
-    List<WorkOrder> deadlineCandidates(@Param("horizon") Instant responseHorizon,
-            @Param("now") Instant now);
+    List<WorkOrder> deadlineCandidates(@Param("now") Instant now);
 }

@@ -7,6 +7,7 @@ export * from './admin-qr-labels/admin-qr-labels.zod';
 export * from './admin-roles/admin-roles.zod';
 export * from './admin-settings/admin-settings.zod';
 export * from './admin-sites/admin-sites.zod';
+export * from './admin-sla-policies/admin-sla-policies.zod';
 export * from './admin-units/admin-units.zod';
 export * from './admin-users/admin-users.zod';
 export * from './attachments/attachments.zod';

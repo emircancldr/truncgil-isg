@@ -859,6 +859,52 @@ paths:
       summary: Deactivate a site
       tags:
       - "Admin: sites"
+  /api/v1/admin/sla-policies:
+    get:
+      operationId: listAdminSlaPolicies
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SlaPolicyView"
+          description: OK
+      summary: "The SLA policy of every priority with its version, P1 first"
+      tags:
+      - "Admin: SLA policies"
+  /api/v1/admin/sla-policies/{id}:
+    put:
+      operationId: updateSlaPolicy
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSlaPolicy"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SlaPolicyView"
+          description: OK
+      summary: Change the times for work orders opened from now on
+      tags:
+      - "Admin: SLA policies"
   /api/v1/admin/units:
     get:
       operationId: listUnits
@@ -4488,6 +4534,30 @@ components:
         version:
           type: integer
           format: int32
+    SlaPolicyView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        priority:
+          type: string
+          enum:
+          - P1
+          - P2
+          - P3
+          - P4
+        resolutionMinutes:
+          type: integer
+          format: int32
+        responseMinutes:
+          type: integer
+          format: int32
+        version:
+          type: integer
+          format: int32
     SlaTerms:
       type: object
       properties:
@@ -4875,6 +4945,22 @@ components:
           minLength: 0
       required:
       - name
+    UpdateSlaPolicy:
+      type: object
+      properties:
+        resolutionMinutes:
+          type: integer
+          format: int32
+          maximum: 525600
+          minimum: 1
+        responseMinutes:
+          type: integer
+          format: int32
+          maximum: 43200
+          minimum: 1
+      required:
+      - resolutionMinutes
+      - responseMinutes
     UpdateUser:
       type: object
       properties:

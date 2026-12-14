@@ -1,0 +1,27 @@
+meta {
+  name: 18 SLA policies
+  type: http
+  seq: 18
+}
+
+get {
+  url: {{baseUrl}}/api/v1/admin/sla-policies
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("one policy per priority", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.map((policy) => policy.priority)).to.eql(["P1", "P2", "P3", "P4"]);
+  });
+}
+
+docs {
+  Süreleri değiştirmek için aynı adrese `/{id}` ekleyip PUT gönder: `If-Match` başlığında
+  listedeki `version`, gövdede `responseMinutes` ve `resolutionMinutes`.
+}

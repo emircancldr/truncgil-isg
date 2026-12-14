@@ -97,6 +97,8 @@ doğrulanır. Önce rol, sonra durum kontrol edilir: yanlış rol `403`, yanlı�
   `workorder` modülünde tanımlı `DueDateCalculator` arayüzü üzerinden `sla` modülünde yapılır; böylece
   `sla` modülü iş emri olaylarını döngü oluşturmadan dinleyebilir
   (P1: 1 sa / 8 sa, P2: 4 sa / 2 gün, P3: 1 gün / 7 gün, P4: 3 gün / 30 gün). Beklemede sayaç durmaz.
+  Süreler `PUT /api/v1/admin/sla-policies/{id}` ile değişir (`admin.settings` izni). Değişiklik
+  yalnızca sonra açılan iş emirlerine uygulanır; açık işler açılıştaki terminlerini korur.
 - **Bildirimler:** bir bildirim aynı anda yalnızca bir iş emrine bağlanabilir (koşullu benzersiz indeks).
   İş emri kapanınca bağlı bildirimler kapanır, iptal edilince bağlantılar sona erer ve bildirimler
   yeniden incelemeye döner. Bu güncellemeler olaylarla, işlem tamamlandıktan sonra yapılır.

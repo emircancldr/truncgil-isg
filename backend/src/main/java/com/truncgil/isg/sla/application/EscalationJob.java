@@ -1,12 +1,10 @@
 package com.truncgil.isg.sla.application;
 
 import com.truncgil.isg.sla.SlaThresholdReached;
-import com.truncgil.isg.sla.domain.SlaPolicyRepository;
 import com.truncgil.isg.sla.domain.SlaThreshold;
 import com.truncgil.isg.workorder.Deadline;
 import com.truncgil.isg.workorder.WorkOrderDeadlines;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
@@ -28,16 +26,14 @@ public class EscalationJob {
     private static final Logger LOG = LoggerFactory.getLogger(EscalationJob.class);
 
     private final WorkOrderDeadlines deadlines;
-    private final SlaPolicyRepository policies;
     private final SlaEventLog eventLog;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transactions;
     private final Clock clock;
 
-    EscalationJob(WorkOrderDeadlines deadlines, SlaPolicyRepository policies, SlaEventLog eventLog,
+    EscalationJob(WorkOrderDeadlines deadlines, SlaEventLog eventLog,
             ApplicationEventPublisher events, TransactionTemplate transactions, Clock clock) {
         this.deadlines = deadlines;
-        this.policies = policies;
         this.eventLog = eventLog;
         this.events = events;
         this.transactions = transactions;
@@ -56,11 +52,10 @@ public class EscalationJob {
      * @return how many thresholds were newly recorded
      */
     public int scan(Instant now) {
-        // Level 1 comes when a quarter of the response time is left, so work orders whose
-        // response is due within a quarter of the longest response time are candidates.
-        Duration quarter = Duration.ofMinutes(policies.findLongestResponseMinutes()).dividedBy(4);
+        // Each work order keeps the due dates it was opened with, so the thresholds come from the
+        // work order itself and never from today's policies, which may have changed since.
         int recorded = 0;
-        for (Deadline deadline : deadlines.candidates(now.plus(quarter), now)) {
+        for (Deadline deadline : deadlines.candidates(now)) {
             for (SlaThreshold threshold : SlaThreshold.values()) {
                 Optional<Instant> crossedAt = threshold.crossed(deadline, now);
                 if (crossedAt.isPresent() && record(deadline, threshold, crossedAt.get(), now)) {

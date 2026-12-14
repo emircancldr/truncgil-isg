@@ -7,6 +7,7 @@ export * from './admin-qr-labels/admin-qr-labels';
 export * from './admin-roles/admin-roles';
 export * from './admin-settings/admin-settings';
 export * from './admin-sites/admin-sites';
+export * from './admin-sla-policies/admin-sla-policies';
 export * from './admin-units/admin-units';
 export * from './admin-users/admin-users';
 export * from './attachments/attachments';

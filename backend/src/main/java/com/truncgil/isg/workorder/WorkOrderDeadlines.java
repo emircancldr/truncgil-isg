@@ -7,9 +7,8 @@ import java.util.List;
 public interface WorkOrderDeadlines {
 
     /**
-     * Work orders that are not closed or cancelled and either not started with a response due
-     * date before {@code responseHorizon}, or not resolved with a resolution due date before
-     * {@code now}. Uses the partial due date indexes.
+     * Work orders that are not closed or cancelled and either not started yet, or not resolved
+     * with a resolution due date before {@code now}.
      */
-    List<Deadline> candidates(Instant responseHorizon, Instant now);
+    List<Deadline> candidates(Instant now);
 }
