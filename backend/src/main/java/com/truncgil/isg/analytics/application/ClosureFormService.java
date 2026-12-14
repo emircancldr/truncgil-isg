@@ -6,6 +6,7 @@ import com.truncgil.isg.analytics.application.ClosureForm.Photo;
 import com.truncgil.isg.analytics.application.ClosureFormQueries.PhotoRef;
 import com.truncgil.isg.analytics.application.ClosureFormQueries.TimelineRow;
 import com.truncgil.isg.media.Attachments;
+import com.truncgil.isg.settings.CompanyProfile;
 import com.truncgil.isg.shared.domain.NotFoundException;
 import java.time.Clock;
 import java.time.Instant;
@@ -35,16 +36,18 @@ public class ClosureFormService {
     private final Attachments attachments;
     private final AnalyticsAccess access;
     private final AnalyticsSettings settings;
+    private final CompanyProfile company;
     private final Clock clock;
 
     ClosureFormService(ClosureFormQueries queries, ClosureFormRenderer renderer,
             Attachments attachments, AnalyticsAccess access, AnalyticsSettings settings,
-            Clock clock) {
+            CompanyProfile company, Clock clock) {
         this.queries = queries;
         this.renderer = renderer;
         this.attachments = attachments;
         this.access = access;
         this.settings = settings;
+        this.company = company;
         this.clock = clock;
     }
 
@@ -57,7 +60,7 @@ public class ClosureFormService {
         ClosureForm form = new ClosureForm(header, photos(photos, false), photos(photos, true),
                 queries.timeline(workOrderId, MAX_EVENTS).stream()
                         .map(ClosureFormService::event).toList(), now);
-        return new PrintedForm(header.woNo(), renderer.render(form, settings.zone()));
+        return new PrintedForm(header.woNo(), renderer.render(form, company, settings.zone()));
     }
 
     /** @param woNo used for the file name */

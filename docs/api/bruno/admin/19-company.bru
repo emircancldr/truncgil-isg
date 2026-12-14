@@ -1,0 +1,27 @@
+meta {
+  name: 19 Company
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/api/v1/company
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("answers for every signed-in user", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  Firma adı `company.name` ayarıyla değişir (13 Change setting). Logo için
+  `PUT /api/v1/admin/company/logo` adresine `file` alanıyla PNG ya da JPEG gönder, kaldırmak için
+  aynı adrese `DELETE`. Logonun kendisi `GET /api/v1/company/logo.png` adresindedir.
+}

@@ -13,6 +13,7 @@ export * from './admin-users/admin-users.zod';
 export * from './attachments/attachments.zod';
 export * from './auth/auth.zod';
 export * from './catalog/catalog.zod';
+export * from './company/company.zod';
 export * from './dashboard/dashboard.zod';
 export * from './exports/exports.zod';
 export * from './map/map.zod';

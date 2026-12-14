@@ -13,6 +13,7 @@ export * from './admin-users/admin-users';
 export * from './attachments/attachments';
 export * from './auth/auth';
 export * from './catalog/catalog';
+export * from './company/company';
 export * from './dashboard/dashboard';
 export * from './exports/exports';
 export * from './map/map';

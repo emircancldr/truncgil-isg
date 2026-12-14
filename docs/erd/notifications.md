@@ -13,6 +13,7 @@ erDiagram
     app_user ||--o{ user_device : "cihazlar"
     app_user |o--o{ audit_log : "yapan"
     app_user |o--o{ system_setting : "günceller"
+    app_user |o--o| company_logo : "yükler"
 
     notification {
         uuid id PK
@@ -63,6 +64,12 @@ erDiagram
         uuid updated_by FK
         timestamptz updated_at
         integer version
+    }
+    company_logo {
+        boolean only_row PK
+        bytea png
+        uuid updated_by FK
+        timestamptz updated_at
     }
 ```
 
@@ -152,6 +159,8 @@ erDiagram
 
 | Anahtar | Tür | Varsayılan | Açıklama |
 | --- | --- | --- | --- |
+| `company.name` | text (en çok 100) | `""` | Firma adı; menüde ve kapanış formunda görünür |
+| `ai.mode` | choice (`OFF`) | `"OFF"` | Yapay zekâ modu; diğer modlar yapay zekâ modülüyle eklenecek |
 | `notification.push.enabled` | boolean | `true` | Push bildirimleri |
 | `notification.email.enabled` | boolean | `false` | E-posta bildirimleri |
 | `privacy.retention-days` | integer (30–3650) | `1825` | Kişisel verilerin anonimleştirilmeden önce saklanacağı gün (KVKK görevi sonra eklenecek) |
@@ -160,6 +169,12 @@ erDiagram
   `{"value": ...}` (`admin.settings`, `If-Match` zorunlu). Bilinmeyen anahtar `404`, kurala uymayan
   değer `422` (`INVALID_SETTING_VALUE`) döner. Her değişiklik eski ve yeni değerle denetim kaydına
   yazılır.
+- Firma logosu `company_logo` tablosunda tek satırdır (`V10__company_logo.sql`).
+  `PUT /admin/company/logo` PNG ya da JPEG alır, resmi yeniden çizip en çok 600 piksellik PNG olarak
+  saklar; okunamayan dosya `422` (`INVALID_LOGO`) döner. `DELETE` logoyu kaldırır. İkisi de
+  `company.logo` anahtarıyla denetim kaydına yazılır.
+- `GET /company` (oturum açmış herkes) firma adını ve `logoVersion` değerini, `GET /company/logo.png`
+  logoyu döner. Logo bir gün önbellekte kaldığı için adresine `?v=<logoVersion>` eklenir.
 
 ## Bilinen sınırlar
 

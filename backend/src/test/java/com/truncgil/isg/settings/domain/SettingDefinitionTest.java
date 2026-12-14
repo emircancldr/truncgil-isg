@@ -37,4 +37,24 @@ class SettingDefinitionTest {
                 .isInstanceOf(BusinessRuleException.class)
                 .extracting("code").isEqualTo("INVALID_SETTING_VALUE");
     }
+
+    @Test
+    void textsAreTrimmedAndLimited() {
+        assertThat(SettingDefinition.COMPANY_NAME.validate("  Trunçgil A.Ş. "))
+                .isEqualTo("Trunçgil A.Ş.");
+        assertThat(SettingDefinition.COMPANY_NAME.validate("")).isEqualTo("");
+        assertThatThrownBy(() -> SettingDefinition.COMPANY_NAME.validate("x".repeat(101)))
+                .isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> SettingDefinition.COMPANY_NAME.validate(5))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void choicesTakeOnlyTheirOptions() {
+        assertThat(SettingDefinition.AI_MODE.options()).containsExactly("OFF");
+        assertThat(SettingDefinition.AI_MODE.validate("OFF")).isEqualTo("OFF");
+        assertThatThrownBy(() -> SettingDefinition.AI_MODE.validate("CLOUD"))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("OFF");
+    }
 }

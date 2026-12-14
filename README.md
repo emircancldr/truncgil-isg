@@ -451,7 +451,8 @@ değiştiyse `409` döner.
 | `/api/v1/admin/users/bulk-assign` | Filtre veya id listesiyle toplu rol ve birim atama |
 | `/api/v1/admin/users/import` | Excel/CSV ile personel aktarma, önizleme, hata raporu, şablon |
 | `/api/v1/admin/roles`, `/permissions` | Özel roller (izin setleri); sistem rolleri salt okunur |
-| `/api/v1/admin/settings` | Sistem ayarları (push, e-posta, saklama süresi); değişiklikler denetim kaydına yazılır |
+| `/api/v1/admin/settings` | Sistem ayarları (firma adı, push, e-posta, yapay zekâ modu, saklama süresi); değişiklikler denetim kaydına yazılır |
+| `GET /api/v1/company`, `/company/logo.png`, `PUT`, `DELETE /api/v1/admin/company/logo` | Firma adı ve logosu; menüde ve kapanış formunda görünür |
 | `/api/v1/admin/sla-policies` | Önceliklerin müdahale ve çözüm süreleri; değişiklik açık işlerin terminini değiştirmez |
 | `GET /api/v1/admin/audit-logs` | Denetim kaydı: yönetim işlemleri, başkasının kaydına erişim denemeleri, kişisel veri okumaları |
 | `GET /api/v1/qr/{code}` | QR etiketinden alan, ekipman ve harita merkezi (tüm kullanıcılar) |

@@ -232,6 +232,38 @@ paths:
       summary: Deactivate a category
       tags:
       - "Admin: categories"
+  /api/v1/admin/company/logo:
+    delete:
+      operationId: removeCompanyLogo
+      responses:
+        "204":
+          description: No Content
+      summary: Go back to showing no logo
+      tags:
+      - Company
+    put:
+      operationId: changeCompanyLogo
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyView"
+          description: OK
+      summary: "Upload the company's logo, a PNG or JPEG picture of at most 5 MB"
+      tags:
+      - Company
   /api/v1/admin/equipment:
     get:
       operationId: searchEquipment
@@ -1672,6 +1704,35 @@ paths:
       summary: Active units to send work orders to
       tags:
       - Catalog
+  /api/v1/company:
+    get:
+      operationId: getCompany
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyView"
+          description: OK
+      summary: The company's name and logo version
+      tags:
+      - Company
+  /api/v1/company/logo.png:
+    get:
+      description: "Add ?v=<logoVersion> to the address: the answer is cached for\
+        \ a day."
+      operationId: getCompanyLogo
+      responses:
+        "200":
+          content:
+            image/png:
+              schema:
+                type: string
+                format: byte
+          description: OK
+      summary: The company's logo; 404 without one
+      tags:
+      - Company
   /api/v1/dashboard/summary:
     get:
       operationId: getDashboardSummary
@@ -3343,6 +3404,13 @@ components:
         id:
           type: string
           format: uuid
+    CompanyView:
+      type: object
+      properties:
+        logoVersion:
+          type: string
+        name:
+          type: string
     Convert:
       type: object
       properties:
@@ -4507,6 +4575,12 @@ components:
           enum:
           - BOOLEAN
           - INTEGER
+          - TEXT
+          - CHOICE
+        options:
+          type: array
+          items:
+            type: string
         updatedAt:
           type: string
           format: date-time

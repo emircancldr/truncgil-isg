@@ -52,6 +52,8 @@ const RULES = new Set([
   "RESOLUTION_BEFORE_RESPONSE",
   "UNKNOWN_PERMISSION",
   "SYSTEM_ROLE_READ_ONLY",
+  "INVALID_LOGO",
+  "INVALID_SETTING_VALUE",
 ]);
 
 const CONFLICTS: Record<string, string> = {

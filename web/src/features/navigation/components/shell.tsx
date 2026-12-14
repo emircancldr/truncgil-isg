@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { GlassCard } from "@/components/liquid-glass";
 import { KVKK_PATH } from "@/features/auth/redirect";
+import { CompanyBadge } from "@/features/company/company-badge";
 import { getCurrentUser } from "@/features/auth/server/session";
 
 import { menuFor } from "../menu";
@@ -21,8 +22,9 @@ export async function Sidebar() {
   return (
     <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 p-4 lg:block">
       <GlassCard className="flex h-full flex-col gap-7 overflow-y-auto rounded-[28px] p-4">
-        <div className="px-2 pt-2">
-          <Logo size="sm" />
+        <div className="flex flex-col gap-4 pt-2">
+          <Logo size="sm" className="px-2" />
+          <CompanyBadge />
         </div>
         <SidebarNav sections={menuFor(user.permissions)} />
       </GlassCard>

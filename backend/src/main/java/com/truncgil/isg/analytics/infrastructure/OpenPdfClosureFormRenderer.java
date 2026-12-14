@@ -11,6 +11,7 @@ import com.truncgil.isg.analytics.application.ClosureForm.Header;
 import com.truncgil.isg.analytics.application.ClosureForm.Photo;
 import com.truncgil.isg.analytics.application.ClosureFormRenderer;
 import com.truncgil.isg.analytics.application.Labels;
+import com.truncgil.isg.settings.CompanyProfile;
 import com.truncgil.isg.shared.infrastructure.pdf.PdfKit;
 import java.io.IOException;
 import java.time.Instant;
@@ -21,6 +22,7 @@ import org.openpdf.text.Document;
 import org.openpdf.text.Element;
 import org.openpdf.text.Image;
 import org.openpdf.text.Paragraph;
+import org.openpdf.text.Rectangle;
 import org.openpdf.text.pdf.PdfPCell;
 import org.openpdf.text.pdf.PdfPTable;
 import org.springframework.stereotype.Component;
@@ -36,11 +38,12 @@ class OpenPdfClosureFormRenderer implements ClosureFormRenderer {
     private static final String PATTERN = "dd.MM.yyyy HH:mm";
 
     @Override
-    public byte[] render(ClosureForm form, ZoneId zone) {
+    public byte[] render(ClosureForm form, CompanyProfile company, ZoneId zone) {
         DateTimeFormatter time = DateTimeFormatter.ofPattern(PATTERN).withZone(zone);
         Header h = form.header();
         return PdfKit.a4(MARGINS, "Trunçgil İSG · " + h.woNo() + " kapanış formu",
                 (document, writer) -> {
+                    Letterhead.add(document, company);
                     title(document, h, form.generatedAt(), time);
                     document.add(heading("Genel bilgiler"));
                     document.add(general(h));
@@ -125,6 +128,7 @@ class OpenPdfClosureFormRenderer implements ClosureFormRenderer {
         for (Photo photo : photos) {
             table.addCell(photo(photo, time));
         }
+        table.getDefaultCell().setBorder(Rectangle.NO_BORDER);
         table.completeRow();
         return table;
     }

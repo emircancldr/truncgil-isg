@@ -12,4 +12,6 @@ export type SettingViewKind = typeof SettingViewKind[keyof typeof SettingViewKin
 export const SettingViewKind = {
   BOOLEAN: 'BOOLEAN',
   INTEGER: 'INTEGER',
+  TEXT: 'TEXT',
+  CHOICE: 'CHOICE',
 } as const;

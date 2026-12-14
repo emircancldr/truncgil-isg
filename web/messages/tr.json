@@ -358,7 +358,9 @@
         "INVALID_PARENT": "Üst alan pasif. Önce onu etkinleştirin ya da başka bir üst alan seçin.",
         "LOCATION_IN_USE": "Bu alanın etkin alt alanları ya da ekipmanları var. Önce onları pasife alın.",
         "UNKNOWN_PERMISSION": "Seçilen izinlerden biri artık yok. Sayfayı yenileyip yeniden seçin.",
-        "SYSTEM_ROLE_READ_ONLY": "Hazır roller değiştirilemez."
+        "SYSTEM_ROLE_READ_ONLY": "Hazır roller değiştirilemez.",
+        "INVALID_LOGO": "Logo okunamadı. PNG ya da JPEG biçiminde, kenarları en fazla 6.000 piksel olan bir resim yükleyin.",
+        "INVALID_SETTING_VALUE": "Bu değer kullanılamıyor. Kontrol edip yeniden deneyin."
       }
     },
     "queue": {
@@ -1152,6 +1154,40 @@
           "response": "Müdahale süresi en fazla 30 gün olabilir.",
           "resolution": "Çözüm süresi en fazla 365 gün olabilir."
         }
+      },
+      "company": {
+        "title": "Firma",
+        "description": "Firma adı ve logosu menüde ve iş emri kapanış formlarında görünür.",
+        "name": "Firma adı",
+        "namePlaceholder": "Örnek: Örnek Çelik Sanayi A.Ş.",
+        "logo": "Logo",
+        "logoHint": "PNG ya da JPEG, en fazla 5 MB. Saydam zeminli PNG en iyi sonucu verir.",
+        "noLogo": "Henüz logo yüklenmedi.",
+        "upload": "Logo yükle",
+        "replace": "Logoyu değiştir",
+        "uploading": "Yükleniyor…",
+        "remove": "Logoyu kaldır",
+        "refused": {
+          "type": "Bu dosya türü kullanılamaz. PNG ya da JPEG seçin.",
+          "size": "Dosya 5 MB'tan büyük. Daha küçük bir resim seçin."
+        }
+      },
+      "channels": {
+        "title": "Bildirim kanalları",
+        "description": "Uygulama içi bildirimler her zaman açıktır. Aşağıdakiler bunlara ek olarak gönderilir.",
+        "push": "Telefon bildirimleri",
+        "pushHint": "Mobil uygulamayı kullananların telefonuna anında gider.",
+        "email": "E-posta bildirimleri",
+        "emailHint": "E-posta adresi kayıtlı kullanıcılara gider. Sunucuda e-posta hesabı tanımlı olmalıdır; tanımlı değilse hiçbir e-posta gönderilmez."
+      },
+      "ai": {
+        "title": "Yapay zekâ",
+        "description": "Bildirimler için birim, öncelik ve risk önerisi. Öneriler yalnızca yardımcıdır, kararı her zaman İSG uzmanı verir.",
+        "mode": "Çalışma modu",
+        "modes": {
+          "OFF": "Kapalı"
+        },
+        "onlyOff": "Bu sürümde yapay zekâ henüz yok; hazır olduğunda buradan açılacak."
       }
     },
     "site": {
@@ -1340,7 +1376,8 @@
         "value": "Değer",
         "priority": "Öncelik",
         "responseMinutes": "Müdahale süresi",
-        "resolutionMinutes": "Çözüm süresi"
+        "resolutionMinutes": "Çözüm süresi",
+        "uploadedAt": "Yüklenme zamanı"
       },
       "settings": {
         "notification": {
@@ -1353,6 +1390,13 @@
         },
         "privacy": {
           "retention-days": "Kişisel veri saklama süresi (gün)"
+        },
+        "company": {
+          "name": "Firma adı",
+          "logo": "Logo"
+        },
+        "ai": {
+          "mode": "Yapay zekâ modu"
         }
       }
     },
@@ -1389,5 +1433,9 @@
       "copy": "Örnek alıp yeni rol oluştur",
       "close": "Kapat"
     }
+  },
+  "company": {
+    "logo": "{name} logosu",
+    "unnamed": "Firma"
   }
 }
