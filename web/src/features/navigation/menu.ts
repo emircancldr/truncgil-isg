@@ -30,8 +30,8 @@ export type MenuItem = {
   icon: IconName;
   /** Any one of these opens the screen; empty means every signed-in user. */
   anyOf: readonly string[];
-  /** Plan day that builds the screen; until then it shows a placeholder. */
-  day: number;
+  /** Set while the screen is not built yet and shows a placeholder. */
+  planned?: true;
 };
 
 export type MenuSection = {
@@ -44,22 +44,20 @@ export const MENU: readonly MenuSection[] = [
   {
     id: "general",
     items: [
-      { href: "/", label: "home", icon: "home", anyOf: [], day: 11 },
+      { href: "/", label: "home", icon: "home", anyOf: [] },
       {
         href: "/bildirimler/yeni",
         label: "newReport",
         icon: "report-new",
         anyOf: ["report.create"],
-        day: 12,
       },
       {
         href: "/bildirimlerim",
         label: "myReports",
         icon: "reports",
         anyOf: ["report.read.own"],
-        day: 12,
       },
-      { href: "/bildirim-merkezi", label: "inbox", icon: "inbox", anyOf: [], day: 13 },
+      { href: "/bildirim-merkezi", label: "inbox", icon: "inbox", anyOf: [] },
     ],
   },
   {
@@ -70,14 +68,12 @@ export const MENU: readonly MenuSection[] = [
         label: "review",
         icon: "review",
         anyOf: ["report.review"],
-        day: 13,
       },
       {
         href: "/isg/dogrulama",
         label: "verify",
         icon: "verify",
         anyOf: ["workorder.verify"],
-        day: 13,
       },
     ],
   },
@@ -89,9 +85,8 @@ export const MENU: readonly MenuSection[] = [
         label: "unitWork",
         icon: "unit",
         anyOf: ["workorder.assign"],
-        day: 14,
       },
-      { href: "/gorevlerim", label: "myTasks", icon: "tasks", anyOf: ["workorder.work"], day: 14 },
+      { href: "/gorevlerim", label: "myTasks", icon: "tasks", anyOf: ["workorder.work"] },
     ],
   },
   {
@@ -102,14 +97,12 @@ export const MENU: readonly MenuSection[] = [
         label: "dashboard",
         icon: "dashboard",
         anyOf: ["analytics.read.all", "analytics.read.unit"],
-        day: 15,
       },
       {
         href: "/harita",
         label: "map",
         icon: "map",
         anyOf: ["analytics.read.all", "analytics.read.unit"],
-        day: 15,
       },
     ],
   },
@@ -121,43 +114,48 @@ export const MENU: readonly MenuSection[] = [
         label: "users",
         icon: "users",
         anyOf: ["admin.users"],
-        day: 16,
       },
-      { href: "/yonetim/roller", label: "roles", icon: "roles", anyOf: ["admin.roles"], day: 16 },
+      {
+        href: "/yonetim/roller",
+        label: "roles",
+        icon: "roles",
+        anyOf: ["admin.roles"],
+        planned: true,
+      },
       {
         href: "/yonetim/organizasyon",
         label: "organization",
         icon: "organization",
         anyOf: ["admin.organization"],
-        day: 16,
+        planned: true,
       },
       {
         href: "/yonetim/tesis",
         label: "site",
         icon: "site",
         anyOf: ["admin.organization"],
-        day: 17,
+        planned: true,
       },
       {
         href: "/yonetim/qr-etiketleri",
         label: "qrLabels",
         icon: "qr",
         anyOf: ["admin.organization"],
-        day: 17,
+        planned: true,
       },
       {
         href: "/yonetim/ayarlar",
         label: "settings",
         icon: "settings",
         anyOf: ["admin.settings"],
-        day: 17,
+        planned: true,
       },
       {
         href: "/yonetim/denetim-kaydi",
         label: "audit",
         icon: "audit",
         anyOf: ["audit.read"],
-        day: 17,
+        planned: true,
       },
     ],
   },
@@ -165,12 +163,9 @@ export const MENU: readonly MenuSection[] = [
 
 export const ALL_ITEMS: readonly MenuItem[] = MENU.flatMap((section) => section.items);
 
-/** The last plan day whose screens are built; raise it as each day's screens land. */
-export const LAST_BUILT_DAY = 15;
-
-/** Whether the screen is still a placeholder that a later plan day builds. */
-export function isPlanned(item: Pick<MenuItem, "day">): boolean {
-  return item.day > LAST_BUILT_DAY;
+/** Whether the screen is still a placeholder. */
+export function isPlanned(item: Pick<MenuItem, "planned">): boolean {
+  return item.planned === true;
 }
 
 export function canOpen(item: Pick<MenuItem, "anyOf">, perms: readonly string[]): boolean {

@@ -123,11 +123,11 @@
     "noUnits": "Herhangi bir birime üye değilsiniz.",
     "reportCta": "Tehlike bildir",
     "reportCtaHint": "Fotoğraf, konum ve kısa bir açıklama yeterli.",
-    "plannedDay": "{day}. günde geliyor"
+    "planned": "Yakında"
   },
   "placeholder": {
     "title": "Bu ekran hazırlanıyor",
-    "body": "Bu ekran {day}. günde tamamlanacak. Menü ve yetki kontrolü şimdiden çalışıyor.",
+    "body": "Bu ekran yakında tamamlanacak. Menü ve yetki kontrolü şimdiden çalışıyor.",
     "back": "Ana sayfaya dön"
   },
   "forbidden": {
@@ -834,6 +834,45 @@
         "network": "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.",
         "failed": "Dosya hazırlanamadı. Biraz sonra tekrar dene."
       }
+    }
+  },
+  "admin": {
+    "table": {
+      "pages": "Sayfalar",
+      "previous": "Önceki sayfa",
+      "next": "Sonraki sayfa",
+      "page": "Sayfa {page} / {pages}"
+    },
+    "users": {
+      "title": "Kullanıcılar",
+      "count": "{count, plural, =0 {Kayıt yok} other {# kullanıcı}}",
+      "search": "Kullanıcı ara",
+      "searchPlaceholder": "Ad, sicil no veya e-posta",
+      "clearSearch": "Aramayı temizle",
+      "filters": {
+        "status": "Durum",
+        "role": "Rol",
+        "unit": "Birim",
+        "allStatuses": "Tüm durumlar",
+        "allRoles": "Tüm roller",
+        "allUnits": "Tüm birimler"
+      },
+      "status": {
+        "ACTIVE": "Etkin",
+        "LOCKED": "Kilitli",
+        "INACTIVE": "Pasif"
+      },
+      "columns": {
+        "fullName": "Ad soyad",
+        "employeeNo": "Sicil no",
+        "jobTitle": "Unvan",
+        "status": "Durum",
+        "lastLoginAt": "Son giriş"
+      },
+      "neverLoggedIn": "Hiç girmedi",
+      "mustChangePassword": "İlk şifresini değiştirmedi",
+      "loadError": "Kullanıcılar yüklenemedi.",
+      "empty": "Bu filtrelere uyan kullanıcı yok."
     }
   }
 }

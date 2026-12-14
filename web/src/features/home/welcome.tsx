@@ -90,9 +90,7 @@ export async function Welcome() {
                       {t(`nav.items.${item.label}`)}
                     </span>
                     {isPlanned(item) ? (
-                      <span className="text-xs text-muted-foreground">
-                        {t("home.plannedDay", { day: item.day })}
-                      </span>
+                      <span className="text-xs text-muted-foreground">{t("home.planned")}</span>
                     ) : null}
                   </span>
                   <ArrowRight
