@@ -1,0 +1,30 @@
+meta {
+  name: 17 Activate unit
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{baseUrl}}/api/v1/admin/units/{{unitId}}/activate
+  body: none
+  auth: bearer
+}
+
+headers {
+  If-Match: "1"
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("unit is active (409 when its version moved on)", function () {
+    expect([200, 409]).to.include(res.status);
+  });
+}
+
+docs {
+  Önce aynı birimi `If-Match: "0"` ile `/deactivate` ucundan pasife al. Tesis, alan, kategori ve
+  ekipman uçlarında da aynı `/activate` çağrısı vardır.
+}

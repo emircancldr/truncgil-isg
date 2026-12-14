@@ -117,6 +117,30 @@ export const UpdateSiteResponse = zod.object({
 })
 
 /**
+ * @summary Reactivate a site
+ */
+export const ActivateSiteParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ActivateSiteHeader = zod.object({
+  "If-Match": zod.string().optional()
+})
+
+export const ActivateSiteResponse = zod.object({
+  "active": zod.boolean().optional(),
+  "address": zod.string().optional(),
+  "boundary": zod.object({
+  "coordinates": zod.array(zod.array(zod.array(zod.array(zod.number())))).optional(),
+  "type": zod.string().optional()
+}).optional(),
+  "code": zod.string().optional(),
+  "id": zod.uuid().optional(),
+  "name": zod.string().optional(),
+  "version": zod.int().optional()
+})
+
+/**
  * @summary Deactivate a site
  */
 export const DeactivateSiteParams = zod.object({

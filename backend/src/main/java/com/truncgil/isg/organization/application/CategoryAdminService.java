@@ -63,6 +63,13 @@ public class CategoryAdminService {
         return CategoryView.of(categories.saveAndFlush(category));
     }
 
+    public CategoryView activate(UUID id, int version) {
+        Category category = load(id);
+        category.checkVersion(version);
+        category.activate();
+        return CategoryView.of(categories.saveAndFlush(category));
+    }
+
     private Unit activeUnit(UUID unitId) {
         if (unitId == null) {
             return null;

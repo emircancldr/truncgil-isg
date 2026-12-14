@@ -59,6 +59,13 @@ public class SiteAdminService {
         return SiteView.of(sites.saveAndFlush(site));
     }
 
+    public SiteView activate(UUID id, int version) {
+        Site site = load(id);
+        site.checkVersion(version);
+        site.activate();
+        return SiteView.of(sites.saveAndFlush(site));
+    }
+
     private Site load(UUID id) {
         return sites.findById(id).orElseThrow(() -> new NotFoundException("Site", id));
     }

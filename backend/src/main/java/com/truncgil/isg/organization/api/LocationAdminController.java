@@ -78,4 +78,12 @@ class LocationAdminController {
         LocationView view = service.deactivate(id, ETags.version(ifMatch));
         return ETags.ok(view, view.version());
     }
+
+    @PostMapping("/{id}/activate")
+    @Operation(operationId = "activateLocation", summary = "Reactivate a location under an active parent")
+    ResponseEntity<LocationView> activate(@PathVariable UUID id,
+            @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
+        LocationView view = service.activate(id, ETags.version(ifMatch));
+        return ETags.ok(view, view.version());
+    }
 }

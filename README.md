@@ -446,7 +446,7 @@ değiştiyse `409` döner.
 
 | Uç nokta | Açıklama |
 | --- | --- |
-| `/api/v1/admin/sites`, `/locations`, `/units`, `/categories`, `/equipment` | Tesis, alan ağacı (GeoJSON alan çizimi), birim, kategori, ekipman |
+| `/api/v1/admin/sites`, `/locations`, `/units`, `/categories`, `/equipment` | Tesis, alan ağacı (GeoJSON alan çizimi), birim, kategori, ekipman; pasife alma ve geri etkinleştirme |
 | `/api/v1/admin/users` | Kullanıcı listeleme, oluşturma (geçici şifre), pasife alma, şifre sıfırlama, rol ve birim atama |
 | `/api/v1/admin/users/bulk-assign` | Filtre veya id listesiyle toplu rol ve birim atama |
 | `/api/v1/admin/users/import` | Excel/CSV ile personel aktarma, önizleme, hata raporu, şablon |

@@ -446,6 +446,89 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getUpdateSiteMutationOptions(options), queryClient);
     }
+    export type activateSiteResponse200 = {
+  data: SiteView
+  status: 200
+}
+
+export type activateSiteResponseSuccess = (activateSiteResponse200) & {
+  headers: Headers;
+};
+;
+
+export type activateSiteResponse = (activateSiteResponseSuccess)
+
+export const getActivateSiteUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/sites/${id}/activate`
+}
+
+/**
+ * @summary Reactivate a site
+ */
+export const activateSite = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<activateSiteResponse> => {
+
+  return apiFetch<activateSiteResponse>(getActivateSiteUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getActivateSiteMutationKey = () => ['activateSite'] as const;
+
+export const getActivateSiteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateSite>>, TError,ActivateSiteMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof activateSite>>, TError,ActivateSiteMutationVariables, TContext> => {
+
+const mutationKey = getActivateSiteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activateSite>>, ActivateSiteMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  activateSite(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActivateSiteMutationResult = NonNullable<Awaited<ReturnType<typeof activateSite>>>
+
+    export type ActivateSiteMutationError = ErrorType<unknown>
+    export type ActivateSiteMutationVariables = {id: string}
+
+    /** @summary Reactivate a site */
+export const useActivateSite = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateSite>>, TError,ActivateSiteMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof activateSite>>,
+        TError,
+        ActivateSiteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActivateSiteMutationOptions(options), queryClient);
+    }
     export type deactivateSiteResponse200 = {
   data: SiteView
   status: 200

@@ -98,6 +98,28 @@ export const UpdateCategoryResponse = zod.object({
 })
 
 /**
+ * @summary Reactivate a category
+ */
+export const ActivateCategoryParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ActivateCategoryHeader = zod.object({
+  "If-Match": zod.string().optional()
+})
+
+export const ActivateCategoryResponse = zod.object({
+  "active": zod.boolean().optional(),
+  "code": zod.string().optional(),
+  "defaultPriority": zod.enum(['P1', 'P2', 'P3', 'P4']).optional(),
+  "defaultUnitId": zod.uuid().optional(),
+  "id": zod.uuid().optional(),
+  "name": zod.string().optional(),
+  "parentId": zod.uuid().optional(),
+  "version": zod.int().optional()
+})
+
+/**
  * @summary Deactivate a category
  */
 export const DeactivateCategoryParams = zod.object({

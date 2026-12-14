@@ -84,6 +84,18 @@ public class LocationAdminService {
         return LocationView.of(locations.saveAndFlush(location));
     }
 
+    /** A sub location comes back only under an active parent; activate the parent first. */
+    public LocationView activate(UUID id, int version) {
+        Location location = load(id);
+        location.checkVersion(version);
+        if (location.getParentId() != null && !load(location.getParentId()).isActive()) {
+            throw new BusinessRuleException("PARENT_INACTIVE",
+                    "The parent location is not active.");
+        }
+        location.activate();
+        return LocationView.of(locations.saveAndFlush(location));
+    }
+
     private Location parent(UUID parentId, Site site) {
         Location parent = load(parentId);
         if (!parent.getSiteId().equals(site.getId()) || !parent.isActive()) {

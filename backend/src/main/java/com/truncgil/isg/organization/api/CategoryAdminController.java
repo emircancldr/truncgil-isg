@@ -74,4 +74,12 @@ class CategoryAdminController {
         CategoryView view = service.deactivate(id, ETags.version(ifMatch));
         return ETags.ok(view, view.version());
     }
+
+    @PostMapping("/{id}/activate")
+    @Operation(operationId = "activateCategory", summary = "Reactivate a category")
+    ResponseEntity<CategoryView> activate(@PathVariable UUID id,
+            @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
+        CategoryView view = service.activate(id, ETags.version(ifMatch));
+        return ETags.ok(view, view.version());
+    }
 }

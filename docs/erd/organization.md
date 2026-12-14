@@ -104,3 +104,6 @@ SELECT * FROM location WHERE path <@ '<bina-path>'::ltree ORDER BY path;
 - `GET /api/v1/qr/{code}` alanı, ekipmanı, kökten alana uzanan isim yolunu ve harita merkezini döner.
   Merkez, alanın kendisinin ya da çizilmiş en yakın üst alanın ağırlık merkezidir.
 - Alt alanı veya aktif ekipmanı olan bir alan, aktif alt birimi olan bir birim pasife alınamaz.
+- Pasife alınan kayıt `POST …/{id}/activate` ile geri açılır; kod benzersiz olduğu için aynı kayıt
+  yeniden oluşturulamaz. Sıra yukarıdan aşağıyadır: üst birim ya da üst alan pasifse `PARENT_INACTIVE`,
+  ekipmanın alanı pasifse `INVALID_LOCATION` döner.

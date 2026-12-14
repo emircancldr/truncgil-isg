@@ -470,6 +470,89 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getUpdateEquipmentMutationOptions(options), queryClient);
     }
+    export type activateEquipmentResponse200 = {
+  data: EquipmentView
+  status: 200
+}
+
+export type activateEquipmentResponseSuccess = (activateEquipmentResponse200) & {
+  headers: Headers;
+};
+;
+
+export type activateEquipmentResponse = (activateEquipmentResponseSuccess)
+
+export const getActivateEquipmentUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/equipment/${id}/activate`
+}
+
+/**
+ * @summary Reactivate equipment at an active location
+ */
+export const activateEquipment = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<activateEquipmentResponse> => {
+
+  return apiFetch<activateEquipmentResponse>(getActivateEquipmentUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getActivateEquipmentMutationKey = () => ['activateEquipment'] as const;
+
+export const getActivateEquipmentMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateEquipment>>, TError,ActivateEquipmentMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof activateEquipment>>, TError,ActivateEquipmentMutationVariables, TContext> => {
+
+const mutationKey = getActivateEquipmentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activateEquipment>>, ActivateEquipmentMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  activateEquipment(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActivateEquipmentMutationResult = NonNullable<Awaited<ReturnType<typeof activateEquipment>>>
+
+    export type ActivateEquipmentMutationError = ErrorType<unknown>
+    export type ActivateEquipmentMutationVariables = {id: string}
+
+    /** @summary Reactivate equipment at an active location */
+export const useActivateEquipment = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateEquipment>>, TError,ActivateEquipmentMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof activateEquipment>>,
+        TError,
+        ActivateEquipmentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActivateEquipmentMutationOptions(options), queryClient);
+    }
     export type deactivateEquipmentResponse200 = {
   data: EquipmentView
   status: 200

@@ -67,6 +67,10 @@ public class Equipment extends BaseEntity {
         this.active = false;
     }
 
+    public void activate() {
+        this.active = true;
+    }
+
     public UUID getLocationId() {
         return locationId;
     }
