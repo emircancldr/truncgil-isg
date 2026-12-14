@@ -12,15 +12,19 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Creates the first system administrator on an empty database, so a fresh installation can be
- * signed in to. The administrator must change the password at first login.
+ * signed in to. The administrator must change the password at first login. Runs before every
+ * other start-up loader: demo users would make the database look already set up.
  */
 @Component
+@Order(Ordered.HIGHEST_PRECEDENCE)
 class BootstrapAdmin implements ApplicationRunner {
 
     private static final Logger LOG = LoggerFactory.getLogger(BootstrapAdmin.class);
