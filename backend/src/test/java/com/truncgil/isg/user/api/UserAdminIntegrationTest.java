@@ -17,6 +17,7 @@ import com.truncgil.isg.testsupport.ApiTestSupport;
 import com.truncgil.isg.testsupport.IntegrationTest;
 import com.truncgil.isg.user.domain.AppUser;
 import java.time.Duration;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -80,6 +81,52 @@ class UserAdminIntegrationTest extends ApiTestSupport {
 
         send(delete("/api/v1/admin/users/" + specialist.getId() + "/units/" + unit.getId()), "")
                 .andExpect(jsonPath("$.units").isEmpty());
+    }
+
+    @Test
+    void usersWhoNeverSignedInComeLastInEitherOrder() throws Exception {
+        Unit unit = createUnit();
+        AppUser never = createUser("EMPLOYEE");
+        AppUser signedIn = createUser("EMPLOYEE");
+        login(signedIn.getEmployeeNo(), PASSWORD).andExpect(status().isOk());
+        for (AppUser user : List.of(never, signedIn)) {
+            send(put("/api/v1/admin/users/" + user.getId() + "/units/" + unit.getId()),
+                    "{\"memberRole\":\"STAFF\"}").andExpect(status().isOk());
+        }
+        for (String order : List.of("asc", "desc")) {
+            mvc.perform(get("/api/v1/admin/users").param("unitId", unit.getId().toString())
+                            .param("sort", "lastLoginAt," + order).with(as(admin)))
+                    .andExpect(jsonPath("$.content[*].id").value(contains(
+                            signedIn.getId().toString(), never.getId().toString())));
+        }
+    }
+
+    @Test
+    void unitRolesAreFoundThroughTheMembershipInThatUnit() throws Exception {
+        Unit managed = createUnit();
+        Unit joined = createUnit();
+        AppUser user = createUser("EMPLOYEE");
+        String memberships = "/api/v1/admin/users/" + user.getId() + "/units/";
+        send(put(memberships + managed.getId()), "{\"memberRole\":\"MANAGER\"}");
+        send(put(memberships + joined.getId()), "{\"memberRole\":\"STAFF\"}");
+
+        assertFound(user, "UNIT_MANAGER", null, 1);
+        assertFound(user, "UNIT_MANAGER", managed, 1);
+        assertFound(user, "UNIT_MANAGER", joined, 0);
+        assertFound(user, "UNIT_STAFF", joined, 1);
+        assertFound(user, "OHS_SPECIALIST", null, 0);
+    }
+
+    private void assertFound(AppUser user, String roleCode, Unit unit, int count)
+            throws Exception {
+        var request = get("/api/v1/admin/users").param("roleCode", roleCode)
+                .param("q", user.getEmployeeNo());
+        if (unit != null) {
+            request.param("unitId", unit.getId().toString());
+        }
+        mvc.perform(request.with(as(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(count));
     }
 
     @Test

@@ -18,6 +18,7 @@ import org.springframework.data.repository.query.Param;
 interface AppUserJpaRepository
         extends JpaRepository<AppUser, UUID>, AppUserRepository, UserQueries {
 
+    /** A role matches when granted directly or held in the filtered unit, or in any. */
     String FILTER = """
              where (lower(u.fullName) like :pattern escape '\\'
                     or lower(u.employeeNo) like :pattern escape '\\'
@@ -27,7 +28,10 @@ interface AppUserJpaRepository
                     select 1 from UnitMember m where m.id.userId = u.id and m.id.unitId = :unitId))
                and (:roleCode is null or exists (
                     select 1 from UserRole ur join Role r on r.id = ur.id.roleId
-                    where ur.id.userId = u.id and r.code = :roleCode))""";
+                    where ur.id.userId = u.id and r.code = :roleCode) or exists (
+                    select 1 from UnitMember um where um.id.userId = u.id
+                    and (:unitId is null or um.id.unitId = :unitId)
+                    and concat('UNIT_', cast(um.memberRole as string)) = :roleCode))""";
 
     /** Uses {@code lower(email)} so the query hits the unique index on that expression. */
     @Override
