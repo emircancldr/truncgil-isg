@@ -44,6 +44,9 @@ server:
   # client address from X-Forwarded-For, but only from proxies on private networks (its
   # internal-proxies default), so login rate limits and audit entries see the real client.
   forward-headers-strategy: native
+  # A full set of QR labels names 240 records in its address, more than Tomcat's 8 KB default;
+  # Node in front of it takes 16 KB as well.
+  max-http-request-header-size: 16KB
 
 # Stable key order, so docs/api/openapi.yaml only changes when the API does (OpenApiContractTest).
 springdoc:

@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { ComingSoon } from "@/components/coming-soon";
+import { AuditLog } from "@/features/admin/audit/audit-log";
 
 export const metadata: Metadata = { title: "Denetim kaydı" };
 
-export default function Page() {
-  return <ComingSoon href="/yonetim/denetim-kaydi" />;
+export default function AuditLogPage() {
+  return (
+    <Suspense>
+      <AuditLog />
+    </Suspense>
+  );
 }

@@ -1214,6 +1214,149 @@
         "remove": "Çizimi kaldır",
         "cancel": "Çizimden vazgeç"
       }
+    },
+    "qr": {
+      "title": "QR etiketleri",
+      "intro": "Etiketini basmak istediğiniz alanları ve ekipmanları seçin. Çalışan etiketi telefonuyla okuttuğunda bildirimin yeri kendiliğinden dolar.",
+      "locations": {
+        "title": "Alanlar",
+        "all": "{site}: tüm alanlar",
+        "empty": "Etiketi basılabilecek alan yok. Alanları Tesis haritası sayfasından ekleyebilirsiniz.",
+        "loadError": "Alanlar yüklenemedi. Sayfayı yenileyip yeniden deneyin."
+      },
+      "equipment": {
+        "title": "Ekipmanlar",
+        "one": "{name} etiketini seç",
+        "page": "Sayfadaki ekipmanların hepsini seç",
+        "empty": "Henüz ekipman yok. Ekipmanları Birim ve kategoriler sayfasından ekleyebilirsiniz."
+      },
+      "none": "Henüz seçim yapılmadı.",
+      "count": "{count} etiket, {pages} sayfa",
+      "tooMany": "{count} etiket seçildi. Bir dosyada en fazla {max} etiket olabilir; kalanını ayrı bir dosyada basın.",
+      "clear": "Seçimi temizle",
+      "download": "Etiketleri indir (PDF)"
+    },
+    "audit": {
+      "title": "Denetim kaydı",
+      "intro": "Kullanıcı, yetki ve ayar değişiklikleri, kişisel veri görüntülemeleri ve yetkisiz erişim denemeleri. Kayıtlar değiştirilemez ve silinemez.",
+      "loadError": "Denetim kaydı yüklenemedi. Sayfayı yenileyip yeniden deneyin.",
+      "empty": "Henüz kayıt yok.",
+      "noMatch": "Bu filtrelere uyan kayıt yok.",
+      "older": "Daha eski kayıtlar",
+      "system": "Sistem",
+      "columns": {
+        "time": "Zaman",
+        "actor": "Yapan",
+        "action": "İşlem",
+        "record": "Kayıt"
+      },
+      "filters": {
+        "entityType": "Kayıt türü",
+        "allTypes": "Tüm türler",
+        "action": "İşlem",
+        "allActions": "Tüm işlemler",
+        "from": "Başlangıç",
+        "to": "Bitiş",
+        "picked": "seçilen",
+        "onlyActor": "Yapan: {name}",
+        "clearActor": "Kişi filtresini kaldır",
+        "onlyRecord": "Kayıt: {name}",
+        "clearRecord": "Kayıt filtresini kaldır"
+      },
+      "details": {
+        "ipAddress": "IP adresi",
+        "userAgent": "Tarayıcı ya da uygulama",
+        "changes": "Değişiklikler",
+        "field": "Alan",
+        "before": "Önce",
+        "after": "Sonra",
+        "value": "Değer",
+        "unchanged": "Kaydedilen bilgilerde değişiklik yok.",
+        "noValues": "Bu işlemde değişen bilgi yok.",
+        "history": "Bu kaydın geçmişi",
+        "byActor": "Bu kişinin işlemleri",
+        "close": "Kapat"
+      },
+      "values": {
+        "answer": {
+          "yes": "Evet",
+          "no": "Hayır"
+        },
+        "switch": {
+          "yes": "Açık",
+          "no": "Kapalı"
+        }
+      },
+      "entities": {
+        "USER": "Kullanıcı",
+        "IMPORT_JOB": "İçe aktarma",
+        "ROLE": "Rol",
+        "SYSTEM_SETTING": "Sistem ayarı",
+        "SLA_POLICY": "Termin süresi",
+        "REPORT": "Bildirim",
+        "WORK_ORDER": "İş emri"
+      },
+      "actions": {
+        "USER_CREATED": "Kullanıcı oluşturuldu",
+        "USER_UPDATED": "Kullanıcı bilgileri değişti",
+        "USER_DEACTIVATED": "Kullanıcı pasife alındı",
+        "USER_ACTIVATED": "Kullanıcı etkinleştirildi",
+        "USER_PASSWORD_RESET": "Şifre sıfırlandı",
+        "USER_ROLES_CHANGED": "Rolleri değişti",
+        "USER_MEMBERSHIP_CHANGED": "Birim üyeliği değişti",
+        "USER_MEMBERSHIP_REMOVED": "Birimden çıkarıldı",
+        "USERS_BULK_ASSIGNED": "Toplu rol ve birim atandı",
+        "USERS_IMPORTED": "Çalışanlar içe aktarıldı",
+        "ROLE_CREATED": "Rol oluşturuldu",
+        "ROLE_UPDATED": "Rol değişti",
+        "SETTING_CHANGED": "Sistem ayarı değişti",
+        "SLA_POLICY_CHANGED": "Termin süresi değişti",
+        "ACCESS_DENIED": "Yetkisiz erişim denemesi",
+        "PERSONAL_DATA_VIEWED": "Kişisel veri görüntülendi"
+      },
+      "fields": {
+        "employeeNo": "Sicil no",
+        "fullName": "Ad soyad",
+        "email": "E-posta",
+        "phone": "Telefon",
+        "jobTitle": "Unvan",
+        "status": "Durum",
+        "mustChangePassword": "Şifresini değiştirmeli",
+        "lockedUntil": "Kilidin bitişi",
+        "lastLoginAt": "Son giriş",
+        "roles": "Roller",
+        "units": "Birimler",
+        "addRoles": "Verilen roller",
+        "removeRoles": "Kaldırılan roller",
+        "unit": "Birim",
+        "userIds": "Kullanıcılar",
+        "fileName": "Dosya",
+        "totalRows": "Satır",
+        "createdRows": "Eklenen",
+        "updatedRows": "Güncellenen",
+        "errorRows": "Hatalı satır",
+        "code": "Kod",
+        "name": "Ad",
+        "permissions": "İzinler",
+        "system": "Hazır rol",
+        "value": "Değer",
+        "priority": "Öncelik",
+        "responseMinutes": "Müdahale süresi",
+        "resolutionMinutes": "Çözüm süresi"
+      },
+      "settings": {
+        "notification": {
+          "push": {
+            "enabled": "Telefon bildirimleri"
+          },
+          "email": {
+            "enabled": "E-posta bildirimleri"
+          }
+        },
+        "privacy": {
+          "retention-days": "Kişisel veri saklama süresi (gün)"
+        }
+      }
     }
   }
 }

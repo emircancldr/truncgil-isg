@@ -134,6 +134,7 @@ erDiagram
 | `USERS_IMPORTED` | `IMPORT_JOB` | Excel/CSV personel aktarma özeti |
 | `ROLE_CREATED`, `ROLE_UPDATED` | `ROLE` | Özel rol yönetimi |
 | `SETTING_CHANGED` | `SYSTEM_SETTING` | Sistem ayarı değişikliği |
+| `SLA_POLICY_CHANGED` | `SLA_POLICY` | Termin süresi değişikliği |
 
 - Değişiklikler işlemle aynı transaction'da yazılır; işlem geri alınırsa denetim kaydı da yazılmaz. Erişim
   denemeleri ve kişisel veri okumaları ayrı transaction'da yazılır, istek `404` ile bitse de kalır.
@@ -144,6 +145,8 @@ erDiagram
   yönetim ekranı için kalır.
 - `GET /admin/audit-logs` (`audit.read`): `actorId`, `action`, `entityType`, `entityId`, `from`,
   `to` filtreleri; en yeniden eskiye, `?before=<nextCursor>` ile sayfalı.
+  `entityName`, kullanıcı, bildirim ve iş emri kayıtlarında kimliğin karşılığı olan ad ya da
+  numaradır; diğer kayıtların adı anlık görüntüdedir. Web'de `/yonetim/denetim-kaydi` ekranı gösterir.
 
 ## Sistem ayarları
 

@@ -3129,6 +3129,8 @@ components:
           $ref: "#/components/schemas/JsonNode"
         entityId:
           type: string
+        entityName:
+          type: string
         entityType:
           type: string
         id:

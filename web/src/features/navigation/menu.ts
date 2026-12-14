@@ -139,7 +139,6 @@ export const MENU: readonly MenuSection[] = [
         label: "qrLabels",
         icon: "qr",
         anyOf: ["admin.organization"],
-        planned: true,
       },
       {
         href: "/yonetim/ayarlar",
@@ -152,7 +151,6 @@ export const MENU: readonly MenuSection[] = [
         label: "audit",
         icon: "audit",
         anyOf: ["audit.read"],
-        planned: true,
       },
     ],
   },

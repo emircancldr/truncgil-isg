@@ -14,6 +14,7 @@ export interface AuditLogView {
   after?: JsonNode;
   before?: JsonNode;
   entityId?: string;
+  entityName?: string;
   entityType?: string;
   id?: number;
   ipAddress?: string;

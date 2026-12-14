@@ -196,6 +196,12 @@ class UserAdminIntegrationTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.units[*].unitId").value(containsInAnyOrder(
                         source.getId().toString(), target.getId().toString())));
 
+        mvc.perform(get("/api/v1/admin/audit-logs").with(as(admin))
+                        .param("actorId", admin.getId().toString())
+                        .param("action", "USERS_BULK_ASSIGNED"))
+                .andExpect(jsonPath("$.items[0].after.unit.unitName").value(target.getName()))
+                .andExpect(jsonPath("$.items[0].after.userIds.length()").value(2));
+
         send(post("/api/v1/admin/users/bulk-assign"), """
                 {"userIds":["%s"],"removeRoles":["EXECUTIVE"]}""".formatted(first.getId()))
                 .andExpect(jsonPath("$.affectedUsers").value(1));
