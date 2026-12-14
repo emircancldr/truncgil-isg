@@ -43,7 +43,7 @@ public abstract class WorkflowTestSupport extends MediaTestSupport {
         unit = createUnit();
         manager = member(unit, MemberRole.MANAGER);
         staff = member(unit, MemberRole.STAFF);
-        baseLon = 26 + Math.random() * 18;
+        baseLon = TestSites.nextLongitude();
         Site site = new Site(unique("S"), "Tesis");
         double lat = 41;
         site.defineBoundary(new GeoJson.MultiPolygonShape("MultiPolygon", List.of(List.of(List.of(
