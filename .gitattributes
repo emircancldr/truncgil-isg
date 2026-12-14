@@ -1,0 +1,5 @@
+# Third-party UI kit, copied from https://github.com/bilalgursen/liquid-glass (MIT).
+web/src/components/liquid-glass/** linguist-vendored
+
+# API client written by orval from docs/api/openapi.yaml (pnpm generate).
+packages/api-client/src/generated/** linguist-generated

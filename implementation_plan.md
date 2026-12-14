@@ -2,7 +2,7 @@
 
 | Doküman No | Revizyon | Tarih | Hazırlayan | Durum |
 |---|---|---|---|---|
-| TRG-ISG-UP-001 | 1.1 | 30.11.2026 | Emircan Çaldır | İnceleme için yayınlandı |
+| TRG-ISG-UP-001 | 1.2 | 14.12.2026 | Emircan Çaldır | İnceleme için yayınlandı |
 
 **Revizyon geçmişi**
 
@@ -10,6 +10,7 @@
 |---|---|---|---|
 | 1.0 | 30.11.2026 | İlk yayın | Emircan Çaldır |
 | 1.1 | 30.11.2026 | Staj sorumlusu geri bildirimleri: mobil istemci React Native ile tek kod tabanına alındı, QR ile alan ve ekipman tanıma eklendi, web için çevrimdışı kuyruk eklendi, sürüm uyumluluğu Gün 2 kabul ölçütüne bağlandı, dosya uzunluğu kuralı uyarıya çevrildi, yarım kalan medya dosyaları için temizlik eklendi, denetim kaydı bölümlemesi kaldırıldı, gelişmiş izleme ve güvenlik testleri sürüm 1.0 sonrasına alındı | Emircan Çaldır |
+| 1.2 | 14.12.2026 | Faz ve kilometre taşı tarihleri gerçekleşen ilerlemeye göre güncellendi: M0 ve M1 gerçekleşen tarihleriyle yazıldı, kalan işler 11–25. günlere çekildi, 26–30. günler ek işlere ayrıldı | Emircan Çaldır |
 
 **Onay**
 
@@ -1229,24 +1230,25 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 
 | Faz | Gün | Tarih | Kapsam |
 |---|---|---|---|
-| 0. Hazırlık | 1–2 | 30.11 – 01.12 | Uygulama planı, depo yapısı, CI iskeleti, Docker Compose ortamı, sunucu iskeleti ve sürüm uyumluluğu testi |
-| 1. Sunucu | 3–10 | 02.12 – 11.12 | Kimlik ve yetki; organizasyon verileri ve toplu içe aktarma; bildirim ve medya; iş emri durum makinesi, atama ve bekleme; termin motoru ve eskalasyon; bildirim merkezi; dashboard, harita katmanları, Excel ve PDF; QR çözümleme ve etiketler; denetim kaydı, temel izleme, demo verisi |
-| 2. Web | 11–17 | 14.12 – 22.12 | Tasarım sistemi ve oturum; PWA bildirim formu, QR okuma ve çevrimdışı kuyruk; İSG değerlendirme; birim ve görev ekranları; harita ve dashboard; yönetim ekranları |
-| 3. Mobil | 18–26 | 23.12 – 05.01 | Ortak API istemcisi paketi ve Expo iskeleti; bildirim (kamera, video, harita, ses, QR); bildirimlerim ve bildirim merkezi; görevler ve atama; İSG işlemleri ve harita; çevrimdışı kuyruk; push; testler; iOS ve Android sürüm derlemeleri |
-| 4. Yapay zekâ | 27–29 | 06.01 – 08.01 | Yapay zekâ modülü ve sağlayıcı soyutlama; fotoğraf analizi; birim, öncelik ve risk önerisi; mükerrer tespiti; değerlendirme seti |
-| Kapanış | 30 | 11.01 | Hata düzeltme, dokümantasyon, sürüm 1.0 etiketi, final demo |
+| 0. Hazırlık | 1–3 | 30.11 – 02.12 | Uygulama planı, depo yapısı, CI iskeleti, Docker Compose ortamı, sunucu iskeleti ve sürüm uyumluluğu testi |
+| 1. Sunucu | 3–8 | 02.12 – 09.12 | Kimlik ve yetki; organizasyon verileri ve toplu içe aktarma; bildirim ve medya; iş emri durum makinesi, atama ve bekleme; termin motoru ve eskalasyon; bildirim merkezi; dashboard, harita katmanları, Excel ve PDF; QR çözümleme ve etiketler; denetim kaydı, temel izleme, demo verisi |
+| 2. Web | 9–12 | 10.12 – 15.12 | Tasarım sistemi ve oturum; PWA bildirim formu, QR okuma ve çevrimdışı kuyruk; İSG değerlendirme; birim ve görev ekranları; harita ve dashboard; yönetim ekranları |
+| 3. Mobil | 13–21 | 16.12 – 28.12 | Ortak API istemcisi paketi ve Expo iskeleti; bildirim (kamera, video, harita, ses, QR); bildirimlerim ve bildirim merkezi; görevler ve atama; İSG işlemleri ve harita; çevrimdışı kuyruk; push; testler; iOS ve Android sürüm derlemeleri |
+| 4. Yapay zekâ | 22–24 | 29.12 – 31.12 | Yapay zekâ modülü ve sağlayıcı soyutlama; fotoğraf analizi; birim, öncelik ve risk önerisi; mükerrer tespiti; değerlendirme seti |
+| Kapanış | 25 | 04.01 | Hata düzeltme, dokümantasyon, sürüm 1.0 etiketi, final demo |
+| Ek işler | 26–30 | 05.01 – 11.01 | Kapsamı sonradan belirlenecek |
 
 ### 16.2 Kilometre taşları
 
 | Kod | Tarih | Kilometre taşı | Kabul ölçütü |
 |---|---|---|---|
-| M0 | 01.12.2026 | Altyapı hazır | Servisler Docker Compose ile ayağa kalkıyor; sürüm uyumluluğu testi ve CI hattı yeşil |
-| M1 | 11.12.2026 | API v1 | UAT-02, 03, 04, 05 ve 06 API düzeyinde geçiyor; OpenAPI sözleşmesi donduruldu |
-| M2 | 22.12.2026 | Web MVP | Web paneli ve PWA demo ortamında; Playwright kritik senaryoları yeşil |
-| M3 | 30.12.2026 | Mobil ara sürüm | UAT-01 ve UAT-09 iOS ve Android'de geçiyor |
-| M4 | 05.01.2027 | Mobil sürüm | Tüm roller mobilde çalışıyor; APK ve iOS derlemesi hazır |
-| M5 | 08.01.2027 | Yapay zekâ modülü | UAT-08 geçiyor; kabul oranı dashboard'da izleniyor |
-| M6 | 11.01.2027 | Sürüm 1.0 | Tüm kabul senaryoları demo ortamında gösterildi |
+| M0 | 02.12.2026 | Altyapı hazır | Servisler Docker Compose ile ayağa kalkıyor; sürüm uyumluluğu testi ve CI hattı yeşil |
+| M1 | 09.12.2026 | API v1 | UAT-02, 03, 04, 05 ve 06 API düzeyinde geçiyor; OpenAPI sözleşmesi donduruldu |
+| M2 | 15.12.2026 | Web MVP | Web paneli ve PWA demo ortamında; Playwright kritik senaryoları yeşil |
+| M3 | 23.12.2026 | Mobil ara sürüm | UAT-01 ve UAT-09 iOS ve Android'de geçiyor |
+| M4 | 28.12.2026 | Mobil sürüm | Tüm roller mobilde çalışıyor; APK ve iOS derlemesi hazır |
+| M5 | 31.12.2026 | Yapay zekâ modülü | UAT-08 geçiyor; kabul oranı dashboard'da izleniyor |
+| M6 | 04.01.2027 | Sürüm 1.0 | Tüm kabul senaryoları demo ortamında gösterildi |
 
 ### 16.3 Çalışma düzeni
 
@@ -1269,7 +1271,7 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 | R-06 | Medya depolamasının hızlı büyümesi | Orta | Orta | İstemcide sıkıştırma, boyut ve süre sınırı, yarım kalan dosyaların temizliği, saklama politikası |
 | R-07 | Bulut yapay zekâ kullanımında veri gizliliği kaygısı | Orta | Yüksek | Yerel model seçeneği, varsayılan kapalı mod, kişisel verinin modele gönderilmemesi |
 | R-08 | Açık depoda gizli bilgi sızıntısı | Düşük | Yüksek | gitleaks taraması, ortam değişkenleri; demo verisinde yalnızca harita gerçektir (OpenStreetMap), kişi, bildirim ve ekipmanlar kurgusaldır |
-| R-09 | Yeni sunucu sürümlerinde kütüphane uyumsuzluğu | Orta | Yüksek | Gün 2'de uyumluluk testi; gerekirse Spring Boot 3.5 ve Java 21 (MK-13) |
+| R-09 | Yeni sunucu sürümlerinde kütüphane uyumsuzluğu | Orta | Yüksek | Hazırlık fazında uyumluluk testi; gerekirse Spring Boot 3.5 ve Java 21 (MK-13) |
 
 ### 17.2 Bağımlılıklar
 
@@ -1277,10 +1279,10 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 |---|---|---|
 | Demo sunucusu ve alan adı | HTTPS, PWA, haftalık demolar | 11.12.2026 |
 | Uydu görüntülü harita altlığı | Tesis ve alan çizimi | 14.12.2026 |
-| Expo hesabı (EAS Build) | Mobil derlemeler | 23.12.2026 |
-| Apple Developer Program hesabı | APNs push, TestFlight dağıtımı | 31.12.2026 |
-| Firebase projesi | Android push (FCM) | 31.12.2026 |
-| Yapay zekâ sağlayıcı anahtarı veya yerel model sunucusu | Faz 4 | 06.01.2027 |
+| Expo hesabı (EAS Build) | Mobil derlemeler | 16.12.2026 |
+| Apple Developer Program hesabı | APNs push, TestFlight dağıtımı | 24.12.2026 |
+| Firebase projesi | Android push (FCM) | 24.12.2026 |
+| Yapay zekâ sağlayıcı anahtarı veya yerel model sunucusu | Faz 4 | 29.12.2026 |
 
 ### 17.3 Açık konular
 

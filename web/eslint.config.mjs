@@ -5,6 +5,13 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // File length rule (NFR-10): warn above 200 lines, never fail the build; tests are exempt.
+  // The API has the same rule in backend/config/checkstyle/checkstyle.xml.
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.{ts,tsx}", "**/test-utils.tsx"],
+    rules: { "max-lines": ["warn", { max: 200 }] },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
