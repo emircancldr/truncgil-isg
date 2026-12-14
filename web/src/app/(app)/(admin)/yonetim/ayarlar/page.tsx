@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { ComingSoon } from "@/components/coming-soon";
+import { Settings } from "@/features/admin/settings/settings";
 
 export const metadata: Metadata = { title: "Sistem ayarları" };
 
-export default function Page() {
-  return <ComingSoon href="/yonetim/ayarlar" />;
+export default function SettingsPage() {
+  return <Settings />;
 }

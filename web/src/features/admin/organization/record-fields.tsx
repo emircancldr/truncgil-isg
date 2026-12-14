@@ -30,16 +30,23 @@ export function NameField(props: TextProps) {
 
 type TextProps = { value: string; wrong: boolean; onChange: (value: string) => void };
 
-function TextField({
+export function TextField({
   id,
   label,
   hint,
   error,
   max,
   value,
-  wrong,
+  wrong = false,
   onChange,
-}: TextProps & { id: string; label: string; hint?: string; error: string; max: number }) {
+}: Omit<TextProps, "wrong"> & {
+  id: string;
+  label: string;
+  hint?: string;
+  error?: string;
+  max: number;
+  wrong?: boolean;
+}) {
   return (
     <Field label={label} htmlFor={id} hint={hint} error={wrong ? error : null}>
       <input
@@ -59,6 +66,7 @@ export function SelectField({
   id,
   label,
   hint,
+  error,
   none,
   value,
   onChange,
@@ -67,6 +75,7 @@ export function SelectField({
   id: string;
   label: string;
   hint?: string;
+  error?: string | null;
   /** The option for leaving it empty; without it one of the others must be chosen. */
   none?: string;
   value: string;
@@ -74,10 +83,11 @@ export function SelectField({
   children: ReactNode;
 }) {
   return (
-    <Field label={label} htmlFor={id} hint={hint}>
+    <Field label={label} htmlFor={id} hint={hint} error={error}>
       <select
         id={id}
         value={value}
+        aria-invalid={error ? true : undefined}
         onChange={(e) => onChange(e.target.value)}
         className={cn(input, "h-11")}
       >

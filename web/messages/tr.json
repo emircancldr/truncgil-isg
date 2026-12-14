@@ -357,7 +357,9 @@
         "TOO_MANY_USERS": "Filtre en fazla 5000 kullanıcıyla eşleşebilir. Filtreyi daraltın.",
         "CODE_ALREADY_USED": "Bu kod başka bir kayıtta kullanılıyor. Pasif kayıtların kodları da sayılır.",
         "UNIT_HAS_ACTIVE_CHILDREN": "Bu birimin etkin alt birimleri var. Önce onları pasife alın.",
-        "PARENT_INACTIVE": "Üst kayıt pasif. Önce onu etkinleştirin."
+        "PARENT_INACTIVE": "Üst kayıt pasif. Önce onu etkinleştirin.",
+        "INVALID_LOCATION": "Ekipmanın alanı pasif. Önce alanı etkinleştirin ya da başka bir alan seçin.",
+        "RESOLUTION_BEFORE_RESPONSE": "Çözüm süresi müdahale süresinden kısa olamaz."
       }
     },
     "queue": {
@@ -486,6 +488,7 @@
         "dueTitle": "Hesaplanan terminler",
         "responseDue": "Müdahale: {at} ({time})",
         "resolutionDue": "Çözüm: {at} ({time})",
+        "minutes": "{count} dakika",
         "hours": "{count} saat",
         "days": "{count} gün",
         "submit": "İş emri aç"
@@ -856,14 +859,14 @@
       "pages": "Sayfalar",
       "previous": "Önceki sayfa",
       "next": "Sonraki sayfa",
-      "page": "Sayfa {page} / {pages}"
+      "page": "Sayfa {page} / {pages}",
+      "clearSearch": "Aramayı temizle"
     },
     "users": {
       "title": "Kullanıcılar",
       "count": "{count, plural, =0 {Kayıt yok} other {# kullanıcı}}",
       "search": "Kullanıcı ara",
       "searchPlaceholder": "Ad, sicil no veya e-posta",
-      "clearSearch": "Aramayı temizle",
       "filters": {
         "status": "Durum",
         "role": "Rol",
@@ -1039,11 +1042,13 @@
       "title": "Birim ve kategoriler",
       "tabs": {
         "units": "Birimler",
-        "categories": "Kategoriler"
+        "categories": "Kategoriler",
+        "equipment": "Ekipmanlar"
       },
       "intro": {
         "units": "İş emirlerinin yönlendirildiği birimler ve alt birimleri.",
-        "categories": "Bildirimde seçilen tehlike türleri; her birine önerilecek birim ve öncelik verilebilir."
+        "categories": "Bildirimde seçilen tehlike türleri; her birine önerilecek birim ve öncelik verilebilir.",
+        "equipment": "Makine, pano ve yangın ekipmanı gibi bildirimde seçilebilen varlıklar. Her birinin QR kodu otomatik oluşur."
       },
       "count": "{count, plural, =0 {Etkin kayıt yok} other {# etkin kayıt}}",
       "showInactive": "Pasifleri göster ({count})",
@@ -1096,6 +1101,57 @@
         "defaultsHint": "Uzman bildirimi iş emrine çevirirken hazır gelir, isterse değiştirir.",
         "empty": "Henüz kategori yok. İlk kategoriyi ekleyin.",
         "deactivateWarning": "Bu kategori yeni bildirimlerde artık seçilemez. Eski bildirimlerde görünmeye devam eder, istediğinizde yeniden etkinleştirebilirsiniz."
+      },
+      "equipment": {
+        "new": "Yeni ekipman",
+        "edit": "Ekipmanı düzenle",
+        "description": "Çalışan bildirim yaparken bu ekipmanı listeden ya da QR etiketinden seçebilir.",
+        "search": "Ekipman ara",
+        "searchPlaceholder": "Ad ya da kod",
+        "location": "Bulunduğu alan",
+        "chooseLocation": "Alan seçin",
+        "locationInvalid": "Ekipmanın bulunduğu alanı seçin.",
+        "noLocations": "Henüz alan yok. Önce Tesis haritası sayfasından bir alan ekleyin.",
+        "type": "Tür (isteğe bağlı)",
+        "typeHint": "Örnek: Pres, Kompresör, Elektrik panosu",
+        "criticality": "Kritiklik",
+        "levels": {
+          "LOW": "Düşük",
+          "MEDIUM": "Orta",
+          "HIGH": "Yüksek",
+          "CRITICAL": "Kritik"
+        },
+        "unit": "Bakımından sorumlu birim",
+        "noUnit": "Belirtilmedi",
+        "empty": "Henüz ekipman yok. İlk ekipmanı ekleyin.",
+        "noMatch": "Aramaya uyan ekipman yok.",
+        "deactivateWarning": "Bu ekipman yeni bildirimlerde artık seçilemez ve QR etiketi çalışmaz. Kayıtları silinmez, istediğinizde yeniden etkinleştirebilirsiniz."
+      }
+    },
+    "settings": {
+      "title": "Sistem ayarları",
+      "loadError": "Ayarlar yüklenemedi. Sayfayı yenileyip yeniden deneyin.",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "saved": "Kaydedildi",
+      "sla": {
+        "title": "Termin süreleri",
+        "description": "İş emri açıldığında süreler önceliğe göre işlemeye başlar. Değişiklik yalnızca bundan sonra açılan işlere uygulanır; açık işlerin termini değişmez.",
+        "response": "Müdahale süresi",
+        "resolution": "Çözüm süresi",
+        "amount": "{priority} {what}",
+        "unit": "{priority} {what} birimi",
+        "units": {
+          "minutes": "dakika",
+          "hours": "saat",
+          "days": "gün"
+        },
+        "invalid": {
+          "amount": "Süreleri 1 veya daha büyük tam sayı olarak yazın.",
+          "order": "Çözüm süresi müdahale süresinden kısa olamaz.",
+          "response": "Müdahale süresi en fazla 30 gün olabilir.",
+          "resolution": "Çözüm süresi en fazla 365 gün olabilir."
+        }
       }
     }
   }

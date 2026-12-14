@@ -147,7 +147,6 @@ export const MENU: readonly MenuSection[] = [
         label: "settings",
         icon: "settings",
         anyOf: ["admin.settings"],
-        planned: true,
       },
       {
         href: "/yonetim/denetim-kaydi",

@@ -6,10 +6,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { GlassTabs } from "@/components/liquid-glass";
 
 import { CategoryTree } from "./categories/category-tree";
+import { EquipmentList } from "./equipment/equipment-list";
 import { UnitTree } from "./units/unit-tree";
 
 /** The tabs, with their name in the URL so a refresh or a shared link opens the same one. */
-const TABS = { units: "birimler", categories: "kategoriler" } as const;
+const TABS = { units: "birimler", categories: "kategoriler", equipment: "ekipmanlar" } as const;
 type Tab = keyof typeof TABS;
 const TAB_IDS = Object.keys(TABS) as Tab[];
 
@@ -36,7 +37,9 @@ export function Organization() {
           options={TAB_IDS.map((value) => ({ value, label: t(`tabs.${value}`) }))}
         />
       </div>
-      {tab === "units" ? <UnitTree /> : <CategoryTree />}
+      {tab === "units" ? <UnitTree /> : null}
+      {tab === "categories" ? <CategoryTree /> : null}
+      {tab === "equipment" ? <EquipmentList /> : null}
     </div>
   );
 }

@@ -16,7 +16,8 @@ export function useTreeColumns<T extends Item>({
   onAddUnder,
 }: {
   onOpen: (id: string) => void;
-  onAddUnder: (id: string) => void;
+  /** Left out for records without a tree, which do not use the "add" column. */
+  onAddUnder?: (id: string) => void;
 }): Record<"name" | "code" | "add", Column<Placed<T>>> {
   const t = useTranslations("admin.organization");
   return {
@@ -64,7 +65,7 @@ export function useTreeColumns<T extends Item>({
         active ? (
           <button
             type="button"
-            onClick={() => onAddUnder(id)}
+            onClick={() => onAddUnder?.(id)}
             aria-label={t("addUnder", { name })}
             title={t("addUnder", { name })}
             className={cn(

@@ -45,6 +45,8 @@ const RULES = new Set([
   "CODE_ALREADY_USED",
   "UNIT_HAS_ACTIVE_CHILDREN",
   "PARENT_INACTIVE",
+  "INVALID_LOCATION",
+  "RESOLUTION_BEFORE_RESPONSE",
 ]);
 
 const CONFLICTS: Record<string, string> = {
