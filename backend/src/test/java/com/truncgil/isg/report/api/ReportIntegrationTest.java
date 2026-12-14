@@ -19,6 +19,7 @@ import com.truncgil.isg.report.ReportSubmitted;
 import com.truncgil.isg.shared.domain.GeoJson;
 import com.truncgil.isg.testsupport.IntegrationTest;
 import com.truncgil.isg.testsupport.MediaTestSupport;
+import com.truncgil.isg.testsupport.TestSites;
 import com.truncgil.isg.user.domain.AppUser;
 import java.util.List;
 import java.util.UUID;
@@ -55,7 +56,7 @@ class ReportIntegrationTest extends MediaTestSupport {
     @BeforeEach
     void setUp() {
         employee = createUser("EMPLOYEE");
-        baseLon = 26 + Math.random() * 18;
+        baseLon = TestSites.nextLongitude();
         site = new Site(unique("S"), "Tesis");
         site.defineBoundary(new GeoJson.MultiPolygonShape("MultiPolygon",
                 List.of(List.of(square(0, 0, 0.01)))).toJts());

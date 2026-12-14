@@ -142,15 +142,12 @@ export const BulkAssignUsersResponse = zod.object({
 })
 
 /**
- * Columns: Sicil No and Ad Soyad (required), E-posta, Telefon, Unvan, Birim Kodu, Birim Rolü. New users get initialPassword and must change it at first login.
+ * Columns: Sicil No and Ad Soyad (required), E-posta, Telefon, Unvan, Birim Kodu, Birim Rolü. New users get initialPassword, required when the file has any, and must change it at first login.
  * @summary Import employees
  */
-export const ImportEmployeesQueryParams = zod.object({
-  "initialPassword": zod.string()
-})
-
 export const ImportEmployeesBody = zod.object({
-  "file": zod.instanceof(Blob)
+  "file": zod.instanceof(Blob),
+  "initialPassword": zod.string().optional()
 })
 
 export const ImportEmployeesResponse = zod.object({
@@ -164,6 +161,36 @@ export const ImportEmployeesResponse = zod.object({
   "jobId": zod.uuid().optional(),
   "totalRows": zod.int().optional(),
   "updatedRows": zod.int().optional()
+})
+
+/**
+ * @summary Check an import file without saving anything
+ */
+export const PreviewEmployeeImportBody = zod.object({
+  "file": zod.instanceof(Blob)
+})
+
+export const PreviewEmployeeImportResponse = zod.object({
+  "errorRows": zod.int().optional(),
+  "errors": zod.array(zod.object({
+  "employeeNo": zod.string().optional(),
+  "message": zod.string().optional(),
+  "row": zod.int().optional()
+})).optional(),
+  "existingRows": zod.int().optional(),
+  "newRows": zod.int().optional(),
+  "rows": zod.array(zod.object({
+  "email": zod.string().optional(),
+  "employeeNo": zod.string().optional(),
+  "existing": zod.boolean().optional(),
+  "fullName": zod.string().optional(),
+  "jobTitle": zod.string().optional(),
+  "memberRole": zod.enum(['MANAGER', 'STAFF']).optional(),
+  "phone": zod.string().optional(),
+  "row": zod.int().optional(),
+  "unitName": zod.string().optional()
+})).optional(),
+  "totalRows": zod.int().optional()
 })
 
 /**

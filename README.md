@@ -449,7 +449,7 @@ değiştiyse `409` döner.
 | `/api/v1/admin/sites`, `/locations`, `/units`, `/categories`, `/equipment` | Tesis, alan ağacı (GeoJSON alan çizimi), birim, kategori, ekipman |
 | `/api/v1/admin/users` | Kullanıcı listeleme, oluşturma (geçici şifre), pasife alma, şifre sıfırlama, rol ve birim atama |
 | `/api/v1/admin/users/bulk-assign` | Filtre veya id listesiyle toplu rol ve birim atama |
-| `/api/v1/admin/users/import` | Excel/CSV ile personel aktarma, hata raporu, şablon |
+| `/api/v1/admin/users/import` | Excel/CSV ile personel aktarma, önizleme, hata raporu, şablon |
 | `/api/v1/admin/roles`, `/permissions` | Özel roller (izin setleri); sistem rolleri salt okunur |
 | `/api/v1/admin/settings` | Sistem ayarları (push, e-posta, saklama süresi); değişiklikler denetim kaydına yazılır |
 | `GET /api/v1/admin/audit-logs` | Denetim kaydı: yönetim işlemleri, başkasının kaydına erişim denemeleri, kişisel veri okumaları |

@@ -43,7 +43,7 @@ export function QueueToolbar({ filters, onChange }: Props) {
       <label className="relative sm:col-span-2 lg:col-span-1">
         <span className="sr-only">{t("isg.queue.search")}</span>
         <Search
-          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden
         />
         <input

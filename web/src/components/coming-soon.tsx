@@ -6,7 +6,7 @@ import { GlassCard } from "@/components/liquid-glass";
 import { ALL_ITEMS } from "@/features/navigation/menu";
 import { NavIcon } from "@/features/navigation/components/nav-icon";
 
-/** Placeholder for a screen built on a later plan day; the menu and route guard already work. */
+/** Placeholder for a screen that is not built yet; the menu and route guard already work. */
 export function ComingSoon({ href }: { href: string }) {
   const t = useTranslations();
   const item = ALL_ITEMS.find((i) => i.href === href);
@@ -27,9 +27,7 @@ export function ComingSoon({ href }: { href: string }) {
             <Hammer className="size-6" aria-hidden />
           </span>
           <h2 className="text-lg font-semibold">{t("placeholder.title")}</h2>
-          <p className="max-w-prose text-muted-foreground">
-            {t("placeholder.body", { day: item.day })}
-          </p>
+          <p className="max-w-prose text-muted-foreground">{t("placeholder.body")}</p>
           <Link
             href="/"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"

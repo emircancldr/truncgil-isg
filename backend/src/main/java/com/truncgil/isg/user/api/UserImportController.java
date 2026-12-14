@@ -1,6 +1,7 @@
 package com.truncgil.isg.user.api;
 
 import com.truncgil.isg.user.application.ImportViews.ImportJobView;
+import com.truncgil.isg.user.application.ImportViews.ImportPreview;
 import com.truncgil.isg.user.application.ImportViews.ImportResult;
 import com.truncgil.isg.user.application.UserImportService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -17,7 +18,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -44,13 +44,23 @@ class UserImportController {
     @Operation(operationId = "importEmployees",
             summary = "Import employees", description = "Columns: Sicil No and Ad Soyad "
             + "(required), E-posta, Telefon, Unvan, Birim Kodu, Birim Rolü. New users get "
-            + "initialPassword and must change it at first login.")
+            + "initialPassword, required when the file has any, and must change it at first "
+            + "login.")
     ImportResult importEmployees(@RequestPart("file") MultipartFile file,
-            @RequestParam("initialPassword") String initialPassword) throws IOException {
+            // A part of the body, not a parameter: URLs end up in access logs.
+            @RequestPart(name = "initialPassword", required = false) String initialPassword)
+            throws IOException {
         String fileName = file.getOriginalFilename() == null
                 ? "import"
                 : file.getOriginalFilename();
         return imports.importEmployees(file.getBytes(), fileName, initialPassword);
+    }
+
+    @PostMapping(value = "/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(operationId = "previewEmployeeImport",
+            summary = "Check an import file without saving anything")
+    ImportPreview preview(@RequestPart("file") MultipartFile file) throws IOException {
+        return imports.preview(file.getBytes());
     }
 
     @GetMapping(value = "/template.xlsx", produces = XLSX_VALUE)

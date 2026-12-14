@@ -28,10 +28,11 @@ import type {
   BulkAssignCommand,
   CreateUser,
   ImportEmployeesBody,
-  ImportEmployeesParams,
   ImportJobView,
+  ImportPreview,
   ImportResult,
   PageResponseUserSummary,
+  PreviewEmployeeImportBody,
   Result,
   SearchUsersParams,
   SetMembership,
@@ -393,31 +394,26 @@ export type importEmployeesResponseSuccess = (importEmployeesResponse200) & {
 
 export type importEmployeesResponse = (importEmployeesResponseSuccess)
 
-export const getImportEmployeesUrl = (params: ImportEmployeesParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getImportEmployeesUrl = () => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/admin/users/import?${stringifiedParams}` : `/api/v1/admin/users/import`
+  return `/api/v1/admin/users/import`
 }
 
 /**
- * Columns: Sicil No and Ad Soyad (required), E-posta, Telefon, Unvan, Birim Kodu, Birim Rolü. New users get initialPassword and must change it at first login.
+ * Columns: Sicil No and Ad Soyad (required), E-posta, Telefon, Unvan, Birim Kodu, Birim Rolü. New users get initialPassword, required when the file has any, and must change it at first login.
  * @summary Import employees
  */
-export const importEmployees = async (params: ImportEmployeesParams,
-    importEmployeesBody?: ImportEmployeesBody, options?: Parameters<typeof apiFetch>[1]): Promise<importEmployeesResponse> => {
+export const importEmployees = async (importEmployeesBody?: ImportEmployeesBody, options?: Parameters<typeof apiFetch>[1]): Promise<importEmployeesResponse> => {
     const formData = importEmployeesBody === undefined ? undefined : (() => {
 const formData = new FormData();
 if(importEmployeesBody?.file !== undefined) {
  formData.append(`file`, importEmployeesBody.file);
+ }
+if(importEmployeesBody?.initialPassword !== undefined) {
+ formData.append(`initialPassword`, importEmployeesBody.initialPassword);
  }
 return formData;
 })();
@@ -433,7 +429,7 @@ return formData;
   } else {
     requestInit.body = formData;
   }
-  return apiFetch<importEmployeesResponse>(getImportEmployeesUrl(params),
+  return apiFetch<importEmployeesResponse>(getImportEmployeesUrl(),
   requestInit
 );}
 
@@ -458,9 +454,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof importEmployees>>, ImportEmployeesMutationVariables> = (props) => {
-          const {params,data} = props ?? {};
+          const {data} = props ?? {};
 
-          return  importEmployees(params,data,requestOptions)
+          return  importEmployees(data,requestOptions)
         }
 
 
@@ -473,10 +469,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ImportEmployeesMutationResult = NonNullable<Awaited<ReturnType<typeof importEmployees>>>
     export type ImportEmployeesMutationBody = ImportEmployeesBody | undefined
     export type ImportEmployeesMutationError = ErrorType<unknown>
-    export type ImportEmployeesMutationVariables = {params: ImportEmployeesParams;data?: ImportEmployeesBody}
+    export type ImportEmployeesMutationVariables = {data?: ImportEmployeesBody}
 
     /**
- * Columns: Sicil No and Ad Soyad (required), E-posta, Telefon, Unvan, Birim Kodu, Birim Rolü. New users get initialPassword and must change it at first login.
+ * Columns: Sicil No and Ad Soyad (required), E-posta, Telefon, Unvan, Birim Kodu, Birim Rolü. New users get initialPassword, required when the file has any, and must change it at first login.
  * @summary Import employees
  */
 export const useImportEmployees = <TError = ErrorType<unknown>,
@@ -488,6 +484,102 @@ export const useImportEmployees = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getImportEmployeesMutationOptions(options), queryClient);
+    }
+    export type previewEmployeeImportResponse200 = {
+  data: ImportPreview
+  status: 200
+}
+
+export type previewEmployeeImportResponseSuccess = (previewEmployeeImportResponse200) & {
+  headers: Headers;
+};
+;
+
+export type previewEmployeeImportResponse = (previewEmployeeImportResponseSuccess)
+
+export const getPreviewEmployeeImportUrl = () => {
+
+
+
+
+  return `/api/v1/admin/users/import/preview`
+}
+
+/**
+ * @summary Check an import file without saving anything
+ */
+export const previewEmployeeImport = async (previewEmployeeImportBody?: PreviewEmployeeImportBody, options?: Parameters<typeof apiFetch>[1]): Promise<previewEmployeeImportResponse> => {
+    const formData = previewEmployeeImportBody === undefined ? undefined : (() => {
+const formData = new FormData();
+if(previewEmployeeImportBody?.file !== undefined) {
+ formData.append(`file`, previewEmployeeImportBody.file);
+ }
+return formData;
+})();
+
+  const requestInit: { body?: unknown } & NonNullable<Parameters<typeof apiFetch>[1]> = {
+    ...options,
+    method: 'POST'
+
+
+  };
+  if (formData === undefined) {
+    delete requestInit.body;
+  } else {
+    requestInit.body = formData;
+  }
+  return apiFetch<previewEmployeeImportResponse>(getPreviewEmployeeImportUrl(),
+  requestInit
+);}
+
+
+
+
+
+export const getPreviewEmployeeImportMutationKey = () => ['previewEmployeeImport'] as const;
+
+export const getPreviewEmployeeImportMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewEmployeeImport>>, TError,PreviewEmployeeImportMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewEmployeeImport>>, TError,PreviewEmployeeImportMutationVariables, TContext> => {
+
+const mutationKey = getPreviewEmployeeImportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewEmployeeImport>>, PreviewEmployeeImportMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  previewEmployeeImport(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewEmployeeImportMutationResult = NonNullable<Awaited<ReturnType<typeof previewEmployeeImport>>>
+    export type PreviewEmployeeImportMutationBody = PreviewEmployeeImportBody | undefined
+    export type PreviewEmployeeImportMutationError = ErrorType<unknown>
+    export type PreviewEmployeeImportMutationVariables = {data?: PreviewEmployeeImportBody}
+
+    /** @summary Check an import file without saving anything */
+export const usePreviewEmployeeImport = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewEmployeeImport>>, TError,PreviewEmployeeImportMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof previewEmployeeImport>>,
+        TError,
+        PreviewEmployeeImportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPreviewEmployeeImportMutationOptions(options), queryClient);
     }
     export type getImportTemplateResponse200 = {
   data: string

@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { ComingSoon } from "@/components/coming-soon";
+import { UserList } from "@/features/admin/users/user-list";
 
 export const metadata: Metadata = { title: "Kullanıcılar" };
 
-export default function Page() {
-  return <ComingSoon href="/yonetim/kullanicilar" />;
+export default function UsersPage() {
+  return (
+    <Suspense>
+      <UserList />
+    </Suspense>
+  );
 }

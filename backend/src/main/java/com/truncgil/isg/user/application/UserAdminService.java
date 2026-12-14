@@ -20,7 +20,9 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -58,7 +60,13 @@ public class UserAdminService {
     @Transactional(readOnly = true)
     public Page<UserSummary> search(UserFilter filter, Pageable pageable) {
         return queries.search(SearchPatterns.contains(filter.q()), filter.status(),
-                filter.unitId(), filter.roleCode(), pageable).map(UserSummary::of);
+                filter.unitId(), filter.roleCode(), emptyLast(pageable)).map(UserSummary::of);
+    }
+
+    /** Users who never signed in come after the others in either order of the last login. */
+    private static Pageable emptyLast(Pageable pageable) {
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+                Sort.by(pageable.getSort().map(Sort.Order::nullsLast).toList()));
     }
 
     @Transactional(readOnly = true)

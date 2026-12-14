@@ -6,6 +6,6 @@
  * OpenAPI spec version: v1
  */
 
-export type ImportEmployeesParams = {
-  initialPassword: string;
+export type PreviewEmployeeImportBody = {
+  file: Blob | File;
 };

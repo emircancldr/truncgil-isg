@@ -50,6 +50,16 @@ class DemoDataIntegrationTest extends ApiTestSupport {
                 "RESOLVED", "CLOSED", "CANCELLED");
     }
 
+    /** The first administrator is only created on an empty user table, so it must come first. */
+    @Test
+    void theFirstAdministratorIsCreatedBeforeTheDemoUsers() {
+        assertThat(count("""
+                SELECT count(*) FROM app_user u
+                JOIN user_role ur ON ur.user_id = u.id
+                JOIN role r ON r.id = ur.role_id AND r.code = 'SYSTEM_ADMIN'
+                WHERE u.employee_no = 'admin'""")).isEqualTo(1);
+    }
+
     @Test
     void reportsLieOnTheCampusInsideTheirBuilding() {
         assertThat(count("""

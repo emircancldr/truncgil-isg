@@ -119,6 +119,8 @@ erDiagram
   (`Personel` veya `Sorumlu`). Başlıklarda büyük/küçük harf, boşluk ve Türkçe karakter fark etmez.
 - Yeni sicil numarası kullanıcı olarak açılır, `EMPLOYEE` rolünü ve istekteki ilk şifreyi alır; ilk girişte
   şifre değiştirmek zorunludur. Var olan sicil numarasının bilgileri güncellenir, şifresine dokunulmaz.
+- İlk şifre istek gövdesinde gider, adreste değil; dosyada yeni kişi yoksa gerekmez.
+- `POST /admin/users/import/preview` aynı kontrolleri yapar ama hiçbir şey kaydetmez.
 - Hatalı satırlar atlanır ve `error_report` alanına yazılır; `GET /admin/users/import/{id}/errors.csv`
   ile indirilir. Planda dosyaların nesne deposunda tutulması öngörülüyordu (`file_key`); medya altyapısı
   Gün 6'da geldiğinde rapor oraya taşınabilir.

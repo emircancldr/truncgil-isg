@@ -30,6 +30,18 @@ const RULES = new Set([
   "INVALID_ASSIGNEE",
   "RESOLUTION_NOTE_REQUIRED",
   "INVALID_ATTACHMENT",
+  "EMPLOYEE_NO_ALREADY_USED",
+  "EMAIL_ALREADY_USED",
+  "CANNOT_CHANGE_OWN_ACCESS",
+  "UNKNOWN_ROLE",
+  "UNKNOWN_USER",
+  "TOO_MANY_USERS",
+  "UNREADABLE_FILE",
+  "EMPTY_FILE",
+  "MISSING_COLUMNS",
+  "TOO_MANY_ROWS",
+  "PASSWORD_TOO_SHORT",
+  "PASSWORD_TOO_LONG",
 ]);
 
 const CONFLICTS: Record<string, string> = {
@@ -43,6 +55,10 @@ export function describeError(error: unknown): CommandError {
     return { kind: "network", key: "network" };
   }
   const code = error.code ?? "";
+  // A value someone else already uses is a 409 too, but reloading the record would not help.
+  if (error.status === 409 && RULES.has(code)) {
+    return { kind: "rule", key: `rules.${code}` };
+  }
   switch (error.status) {
     case 409:
     case 412:

@@ -73,6 +73,7 @@ class AdminAccessIntegrationTest extends ApiTestSupport {
                 endpoint("DELETE", "/api/v1/admin/users/" + ID + "/units/" + ID),
                 endpoint("POST", "/api/v1/admin/users/bulk-assign"),
                 endpoint("POST", "/api/v1/admin/users/import"),
+                endpoint("POST", "/api/v1/admin/users/import/preview"),
                 endpoint("GET", "/api/v1/admin/users/import/template.xlsx"),
                 endpoint("GET", "/api/v1/admin/users/import/" + ID),
                 endpoint("GET", "/api/v1/admin/users/import/" + ID + "/errors.csv"));

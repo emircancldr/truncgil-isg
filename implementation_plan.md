@@ -2,7 +2,7 @@
 
 | Doküman No | Revizyon | Tarih | Hazırlayan | Durum |
 |---|---|---|---|---|
-| TRG-ISG-UP-001 | 1.2 | 14.12.2026 | Emircan Çaldır | İnceleme için yayınlandı |
+| TRG-ISG-UP-001 | 1.3 | 14.12.2026 | Emircan Çaldır | İnceleme için yayınlandı |
 
 **Revizyon geçmişi**
 
@@ -11,6 +11,7 @@
 | 1.0 | 30.11.2026 | İlk yayın | Emircan Çaldır |
 | 1.1 | 30.11.2026 | Staj sorumlusu geri bildirimleri: mobil istemci React Native ile tek kod tabanına alındı, QR ile alan ve ekipman tanıma eklendi, web için çevrimdışı kuyruk eklendi, sürüm uyumluluğu Gün 2 kabul ölçütüne bağlandı, dosya uzunluğu kuralı uyarıya çevrildi, yarım kalan medya dosyaları için temizlik eklendi, denetim kaydı bölümlemesi kaldırıldı, gelişmiş izleme ve güvenlik testleri sürüm 1.0 sonrasına alındı | Emircan Çaldır |
 | 1.2 | 14.12.2026 | Faz ve kilometre taşı tarihleri gerçekleşen ilerlemeye göre güncellendi: M0 ve M1 gerçekleşen tarihleriyle yazıldı, kalan işler 11–25. günlere çekildi, 26–30. günler ek işlere ayrıldı | Emircan Çaldır |
+| 1.3 | 14.12.2026 | Canlıya alma proje sonundaki teslim aşamasına bırakıldı; o zamana kadar gösterimler yerel kurulumda yapılır | Emircan Çaldır |
 
 **Onay**
 
@@ -1207,7 +1208,7 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 | Kalite | SonarQube Cloud analizi | Kalite kapısı geçilmeli |
 | Güvenlik | gitleaks, bağımlılık ve imaj taraması | Kritik bulgu olmamalı |
 | Paketleme | Docker imajları, GitHub Container Registry | Yalnızca main dalında |
-| Dağıtım | Demo ortamına dağıtım ve duman testi | Yalnızca main dalında |
+| Dağıtım | Demo ortamına dağıtım ve duman testi | Yalnızca main dalında; teslim aşamasında eklenir |
 
 ### 15.4 Kabul senaryoları
 
@@ -1244,16 +1245,16 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 |---|---|---|---|
 | M0 | 02.12.2026 | Altyapı hazır | Servisler Docker Compose ile ayağa kalkıyor; sürüm uyumluluğu testi ve CI hattı yeşil |
 | M1 | 09.12.2026 | API v1 | UAT-02, 03, 04, 05 ve 06 API düzeyinde geçiyor; OpenAPI sözleşmesi donduruldu |
-| M2 | 15.12.2026 | Web MVP | Web paneli ve PWA demo ortamında; Playwright kritik senaryoları yeşil |
+| M2 | 15.12.2026 | Web MVP | Web paneli ve PWA Docker imajlarıyla yerelde çalışıyor; Playwright kritik senaryoları yeşil |
 | M3 | 23.12.2026 | Mobil ara sürüm | UAT-01 ve UAT-09 iOS ve Android'de geçiyor |
 | M4 | 28.12.2026 | Mobil sürüm | Tüm roller mobilde çalışıyor; APK ve iOS derlemesi hazır |
 | M5 | 31.12.2026 | Yapay zekâ modülü | UAT-08 geçiyor; kabul oranı dashboard'da izleniyor |
-| M6 | 04.01.2027 | Sürüm 1.0 | Tüm kabul senaryoları demo ortamında gösterildi |
+| M6 | 04.01.2027 | Sürüm 1.0 | Tüm kabul senaryoları yerel kurulumda gösterildi |
 
 ### 16.3 Çalışma düzeni
 
 - Günlük durum toplantısında bir önceki günün çıktısı, günün planı ve engeller paylaşılır.
-- Her cuma çalışan sürüm demo ortamına alınır ve mentora gösterilir.
+- Her cuma çalışan sürüm yerel kurulumda mentora gösterilir; canlı ortam teslim aşamasında kurulur.
 - Kapsam değişiklikleri bu dokümanın revizyon geçmişine işlenir. Günlük iş kırılımı `docs/daily_plan.md` dosyasında tutulur.
 - Öncelik sırası: Faz 0–2 (web MVP) ürünün satılabilir çekirdeğidir, ardından mobil gelir. Süre yetmezse önce Faz 4 (yapay zekâ), ardından mobildeki İSG ekranları ikinci iterasyona taşınır; çekirdek kapsamdan ödün verilmez.
 
@@ -1277,7 +1278,7 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 
 | Bağımlılık | Gerektiği iş | Gerekli tarih |
 |---|---|---|
-| Demo sunucusu ve alan adı | HTTPS, PWA, haftalık demolar | 11.12.2026 |
+| Demo sunucusu ve alan adı | HTTPS, canlı ortam | Teslim aşaması |
 | Uydu görüntülü harita altlığı | Tesis ve alan çizimi | 14.12.2026 |
 | Expo hesabı (EAS Build) | Mobil derlemeler | 16.12.2026 |
 | Apple Developer Program hesabı | APNs push, TestFlight dağıtımı | 24.12.2026 |

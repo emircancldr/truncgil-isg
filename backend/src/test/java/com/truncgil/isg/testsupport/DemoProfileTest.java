@@ -20,6 +20,7 @@ import org.springframework.test.context.TestPropertySource;
 @AutoConfigureMetrics
 @TestPropertySource(properties = {
     "isg.demo.password=" + DemoProfileTest.PASSWORD,
+    "isg.bootstrap.admin.password=" + DemoProfileTest.PASSWORD,
     "isg.metrics.token=" + DemoProfileTest.METRICS_TOKEN
 })
 public @interface DemoProfileTest {
