@@ -21,6 +21,8 @@ const api = vi.hoisted(() => ({
   deactivateUser: vi.fn(),
   resetUserPassword: vi.fn(),
   bulkAssignUsers: vi.fn(),
+  updateUser: vi.fn(),
+  removeUserMembership: vi.fn(),
 }));
 vi.mock("@isg/api-client", async (original) => ({
   ...(await original<typeof import("@isg/api-client")>()),
@@ -179,6 +181,55 @@ describe("one user", () => {
     press("Kilidi aç");
 
     expect((await dialog().findByRole("alert")).textContent).toMatch(/Kendi hesabınızı/);
+  });
+});
+
+describe("editing a user", () => {
+  it("saves the profile against the version on screen", async () => {
+    api.getUser.mockReturnValue(detail({ email: "ayse@ornek.test", jobTitle: "Şef" }));
+    api.updateUser.mockResolvedValue({});
+    renderWithApp(<UserList />);
+    open("Ayşe Yılmaz");
+    press("Düzenle");
+    expect(dialog().queryByLabelText("Sicil no")).toBeNull();
+    type("Ad soyad", " ");
+    press("Kaydet");
+    expect(dialog().getByText("Ad soyad yazın.")).toBeDefined();
+    expect(api.updateUser).not.toHaveBeenCalled();
+
+    type("Ad soyad", "Ayşe Kaya ");
+    type(/E-posta/, "");
+    press("Kaydet");
+    await waitFor(() =>
+      expect(api.updateUser).toHaveBeenCalledWith(
+        "u1",
+        { fullName: "Ayşe Kaya", email: undefined, phone: undefined, jobTitle: "Şef" },
+        { headers: { "If-Match": '"4"' } },
+      ),
+    );
+    expect(await dialog().findByRole("button", { name: "Düzenle" })).toBeDefined();
+  });
+
+  it("keeps what was typed when someone else changed the user meanwhile", async () => {
+    api.updateUser.mockRejectedValue(new ApiError(409, { code: "VERSION_CONFLICT" }));
+    renderWithApp(<UserList />);
+    open("Ayşe Yılmaz");
+    press("Düzenle");
+    type("Ad soyad", "Ayşe Kaya");
+    press("Kaydet");
+
+    expect(await dialog().findByRole("alert")).toBeDefined();
+    expect((dialog().getByLabelText("Ad soyad") as HTMLInputElement).value).toBe("Ayşe Kaya");
+  });
+
+  it("removes a unit membership only after a confirmation", async () => {
+    api.removeUserMembership.mockResolvedValue({});
+    renderWithApp(<UserList />);
+    open("Ayşe Yılmaz");
+    press("Elektrik biriminden çıkar");
+    expect(api.removeUserMembership).not.toHaveBeenCalled();
+    press("Evet, birimden çıkar");
+    await waitFor(() => expect(api.removeUserMembership).toHaveBeenCalledWith("u1", UNIT));
   });
 });
 

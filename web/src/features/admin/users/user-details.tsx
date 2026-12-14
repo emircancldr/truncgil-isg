@@ -5,13 +5,14 @@ import {
   deactivateUser,
   getGetUserQueryKey,
   getSearchUsersQueryKey,
+  removeUserMembership,
   resetUserPassword,
   useGetUser,
-  useListRoles,
-  type UserDetail,
+  type Membership,
 } from "@isg/api-client";
-import { useFormatter, useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import { Pencil } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 
 import { GlassButton } from "@/components/liquid-glass";
 import {
@@ -24,27 +25,37 @@ import { describeError, ifMatch } from "@/features/isg/command-error";
 import { CommandAlert } from "@/features/isg/components/command-alert";
 import { useCommand } from "@/features/isg/use-command";
 
+import { EditUserForm } from "./edit-user-form";
 import type { Issued } from "./temporary-password";
-import { UserStatusChip } from "./user-status-chip";
+import { UserFacts } from "./user-facts";
 
-type Action = "reset" | "deactivate" | "activate";
+/** The changes that ask for a confirmation first. */
+type Asking = { action: "reset" | "deactivate" } | { action: "removeUnit"; unit: Membership };
+type Action = Asking | { action: "activate" };
 
 /** One account with its roles and units, and the changes an administrator makes to it. */
 export function UserDetails({ id, onReset }: { id: string; onReset: (issued: Issued) => void }) {
   const t = useTranslations("admin.users");
-  const [asking, setAsking] = useState<"reset" | "deactivate" | null>(null);
+  const [asking, setAsking] = useState<Asking | null>(null);
+  const [editing, setEditing] = useState(false);
   // Every read of an account is logged as access to personal data, so it is not refetched idly.
   const result = useGetUser(id, { query: { refetchOnWindowFocus: false } });
   const user = result.data?.data;
 
   const command = useCommand({
-    send: async (action: Action) => {
-      if (action === "reset") {
+    send: async (change: Action) => {
+      if (change.action === "reset") {
         const { data } = await resetUserPassword(id);
         return data.temporaryPassword;
       }
+      if (change.action === "removeUnit") {
+        await removeUserMembership(id, change.unit.unitId ?? "");
+        return undefined;
+      }
       const options = { headers: ifMatch(user?.version) };
-      await (action === "activate" ? activateUser(id, options) : deactivateUser(id, options));
+      await (change.action === "activate"
+        ? activateUser(id, options)
+        : deactivateUser(id, options));
       return undefined;
     },
     refresh: [getSearchUsersQueryKey(), getGetUserQueryKey(id)],
@@ -70,18 +81,45 @@ export function UserDetails({ id, onReset }: { id: string; onReset: (issued: Iss
     );
   }
 
+  if (editing) {
+    return <EditUserForm user={user} onClose={() => setEditing(false)} />;
+  }
+
   return (
     <div className="flex min-h-0 flex-col gap-4">
-      <GlassDialogTitle>{user.fullName}</GlassDialogTitle>
-      <GlassDialogDescription>
-        <span className="font-mono text-xs font-semibold">{user.employeeNo}</span> {user.jobTitle}
-      </GlassDialogDescription>
-      <Facts user={user} />
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-4">
+          <GlassDialogTitle>{user.fullName}</GlassDialogTitle>
+          <GlassDialogDescription>
+            <span className="font-mono text-xs font-semibold">{user.employeeNo}</span>{" "}
+            {user.jobTitle}
+          </GlassDialogDescription>
+        </div>
+        {asking ? null : (
+          <GlassButton
+            type="button"
+            size="sm"
+            icon={<Pencil aria-hidden />}
+            onClick={() => {
+              command.clearError();
+              setEditing(true);
+            }}
+          >
+            {t("edit.open")}
+          </GlassButton>
+        )}
+      </div>
+      <UserFacts
+        user={user}
+        onRemoveUnit={asking ? undefined : (unit) => setAsking({ action: "removeUnit", unit })}
+      />
       <CommandAlert error={command.error} />
       {asking ? (
         <>
           <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-3 text-sm">
-            {t(`details.confirm.${asking}`)}
+            {asking.action === "removeUnit"
+              ? t("details.confirm.removeUnit", { unit: asking.unit.unitName ?? "" })
+              : t(`details.confirm.${asking.action}`)}
           </p>
           <div className="grid grid-cols-2 gap-2.5">
             <GlassButton type="button" size="md" onClick={() => setAsking(null)}>
@@ -95,18 +133,22 @@ export function UserDetails({ id, onReset }: { id: string; onReset: (issued: Iss
               disabled={command.pending}
               onClick={() => void command.run(asking)}
             >
-              {command.pending ? t("sending") : t("details.confirm.yes", { action: asking })}
+              {command.pending ? t("sending") : t("details.confirm.yes", { action: asking.action })}
             </GlassButton>
           </div>
         </>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-2.5">
-            <GlassButton type="button" size="md" onClick={() => setAsking("reset")}>
+            <GlassButton type="button" size="md" onClick={() => setAsking({ action: "reset" })}>
               {t("details.reset")}
             </GlassButton>
             {user.status === "ACTIVE" ? (
-              <GlassButton type="button" size="md" onClick={() => setAsking("deactivate")}>
+              <GlassButton
+                type="button"
+                size="md"
+                onClick={() => setAsking({ action: "deactivate" })}
+              >
                 {t("details.deactivate")}
               </GlassButton>
             ) : (
@@ -114,7 +156,7 @@ export function UserDetails({ id, onReset }: { id: string; onReset: (issued: Iss
                 type="button"
                 size="md"
                 disabled={command.pending}
-                onClick={() => void command.run("activate")}
+                onClick={() => void command.run({ action: "activate" })}
               >
                 {t(user.status === "LOCKED" ? "details.unlock" : "details.activate")}
               </GlassButton>
@@ -125,63 +167,6 @@ export function UserDetails({ id, onReset }: { id: string; onReset: (issued: Iss
           </GlassDialogFooter>
         </>
       )}
-    </div>
-  );
-}
-
-function Facts({ user }: { user: UserDetail }) {
-  const t = useTranslations("admin.users");
-  const builtIn = useTranslations("roles");
-  const format = useFormatter();
-  const roles = useListRoles({ query: { staleTime: 10 * 60_000 } });
-  const roleName = (code: string) =>
-    roles.data?.data.find((role) => role.code === code)?.name ??
-    (builtIn.has(code) ? builtIn(code) : code);
-
-  return (
-    <dl className="-mx-1 grid min-h-0 gap-3 overflow-y-auto px-1 text-sm sm:grid-cols-2">
-      <Fact label={t("columns.status")}>
-        <UserStatusChip status={user.status} />
-        {user.status === "LOCKED" && user.lockedUntil ? (
-          <span className="mt-1 block text-xs text-muted-foreground">
-            {t("details.lockedUntil", {
-              time: format.dateTime(new Date(user.lockedUntil), { timeStyle: "short" }),
-            })}
-          </span>
-        ) : null}
-      </Fact>
-      <Fact label={t("columns.lastLoginAt")}>
-        {user.lastLoginAt
-          ? format.dateTime(new Date(user.lastLoginAt), { dateStyle: "medium", timeStyle: "short" })
-          : t("neverLoggedIn")}
-      </Fact>
-      {user.phone ? <Fact label={t("details.phone")}>{user.phone}</Fact> : null}
-      <Fact label={t("details.roles")}>{(user.roles ?? []).map(roleName).join(", ")}</Fact>
-      <Fact label={t("details.units")}>
-        {user.units?.length
-          ? user.units.map((unit) => (
-              <span key={unit.unitId} className="block">
-                {unit.unitName}{" "}
-                <span className="text-muted-foreground">
-                  (
-                  {unit.memberRole === "MANAGER"
-                    ? t("memberRoles.MANAGER")
-                    : t("memberRoles.STAFF")}
-                  {unit.title ? `, ${unit.title}` : null})
-                </span>
-              </span>
-            ))
-          : t("details.noUnits")}
-      </Fact>
-    </dl>
-  );
-}
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <dt className="mb-0.5 text-xs text-muted-foreground">{label}</dt>
-      <dd>{children}</dd>
     </div>
   );
 }

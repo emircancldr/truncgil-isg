@@ -346,6 +346,12 @@
         "EMPLOYEE_NO_ALREADY_USED": "Bu sicil no başka bir kullanıcıda kayıtlı.",
         "EMAIL_ALREADY_USED": "Bu e-posta başka bir kullanıcıda kayıtlı.",
         "CANNOT_CHANGE_OWN_ACCESS": "Kendi hesabınızı pasife alamaz ve yönetici rolünüzü kaldıramazsınız.",
+        "UNREADABLE_FILE": "Dosya okunamadı. Excel (.xlsx, .xls) ya da CSV dosyası yükleyin.",
+        "EMPTY_FILE": "Dosya boş.",
+        "MISSING_COLUMNS": "Dosyada Sicil No ya da Ad Soyad sütunu yok. İlk satırda sütun adları olmalı; şablonu kullanabilirsiniz.",
+        "TOO_MANY_ROWS": "Bir dosyada en fazla 5.000 kişi olabilir. Listeyi birkaç dosyaya bölün.",
+        "PASSWORD_TOO_SHORT": "Şifre en az 10 karakter olmalı.",
+        "PASSWORD_TOO_LONG": "Şifre çok uzun. Daha kısa bir şifre yazın.",
         "UNKNOWN_ROLE": "Seçilen rollerden biri artık yok. Sayfayı yenileyip yeniden seçin.",
         "UNKNOWN_USER": "Seçilen kullanıcılardan biri artık yok. Listeyi yenileyip yeniden seçin.",
         "TOO_MANY_USERS": "Filtre en fazla 5000 kullanıcıyla eşleşebilir. Filtreyi daraltın."
@@ -880,6 +886,7 @@
       "loadError": "Kullanıcılar yüklenemedi.",
       "empty": "Bu filtrelere uyan kullanıcı yok.",
       "new": "Yeni kullanıcı",
+      "import": "İçe aktar",
       "cancel": "Vazgeç",
       "close": "Kapat",
       "sending": "Kaydediliyor…",
@@ -905,6 +912,11 @@
         "description": "Geçici şifre oluşturulur; kullanıcı ilk girişte kendi şifresini belirler.",
         "submit": "Oluştur"
       },
+      "edit": {
+        "open": "Düzenle",
+        "title": "Bilgileri düzenle",
+        "submit": "Kaydet"
+      },
       "password": {
         "createdTitle": "Kullanıcı oluşturuldu",
         "resetTitle": "Şifre sıfırlandı",
@@ -918,7 +930,9 @@
         "roles": "Roller",
         "units": "Birimler",
         "noUnits": "Birim üyeliği yok",
+        "email": "E-posta",
         "phone": "Telefon",
+        "removeUnit": "{unit} biriminden çıkar",
         "lockedUntil": "{time} saatine kadar kilitli",
         "reset": "Şifreyi sıfırla",
         "deactivate": "Pasife al",
@@ -927,7 +941,8 @@
         "confirm": {
           "reset": "Yeni bir geçici şifre oluşturulur ve kullanıcının açık oturumları kapanır.",
           "deactivate": "Kullanıcı artık giriş yapamaz ve açık oturumları kapanır. Kayıtları silinmez, istediğinizde yeniden etkinleştirebilirsiniz.",
-          "yes": "Evet, {action, select, reset {sıfırla} other {pasife al}}"
+          "removeUnit": "{unit} birimindeki üyeliği kalkar. Kullanıcı bu birimin işlerini artık göremez.",
+          "yes": "Evet, {action, select, reset {sıfırla} removeUnit {birimden çıkar} other {pasife al}}"
         }
       },
       "memberRoles": {
@@ -954,6 +969,67 @@
         "submit": "Uygula",
         "nothing": "En az bir rol ya da birim seçin.",
         "done": "{count} kullanıcı güncellendi."
+      }
+    },
+    "import": {
+      "title": "Çalışanları içe aktar",
+      "back": "Kullanıcılara dön",
+      "steps": {
+        "file": "Dosya",
+        "preview": "Önizleme",
+        "result": "Sonuç"
+      },
+      "file": {
+        "description": "Şablonu indirip doldurun ve yükleyin. Sicil no ve ad soyad zorunlu, diğer sütunlar isteğe bağlıdır. Yüklenen dosya önce yalnızca kontrol edilir.",
+        "template": "Şablonu indir",
+        "choose": "Dosya seçin ya da buraya bırakın",
+        "reading": "Dosya kontrol ediliyor…",
+        "limits": "Excel (.xlsx, .xls) ya da CSV, en fazla 5 MB ve 5.000 kişi",
+        "refused": {
+          "type": "Bu dosya türü okunamaz. Excel ya da CSV dosyası seçin.",
+          "size": "Dosya 5 MB'tan büyük. Listeyi birkaç dosyaya bölün."
+        }
+      },
+      "columns": {
+        "row": "Satır",
+        "employeeNo": "Sicil no",
+        "fullName": "Ad soyad",
+        "jobTitle": "Unvan",
+        "unit": "Birim",
+        "change": "İşlem"
+      },
+      "manager": "Sorumlu",
+      "staff": "Personel",
+      "counts": {
+        "new": "Yeni",
+        "existing": "Güncellenecek",
+        "errors": "Hatalı satır",
+        "created": "Eklendi",
+        "updated": "Güncellendi",
+        "skipped": "Atlandı"
+      },
+      "errors": {
+        "willSkip": "{count} satır hatalı olduğu için atlanacak",
+        "skipped": "{count} satır atlandı",
+        "row": "Satır {row}:",
+        "more": "Yalnızca ilk {count} hata gösteriliyor."
+      },
+      "preview": {
+        "rows": "Dosyadan okunan ilk {count} kişi",
+        "nothing": "Dosyada aktarılabilecek kişi yok. Dosyayı düzeltip yeniden yükleyin.",
+        "overwrite": "{count} kişi zaten kayıtlı. Adı, e-postası, telefonu ve unvanı dosyadakiyle değiştirilir; dosyada boş olan bilgi silinir.",
+        "password": "Başlangıç şifresi",
+        "passwordHint": "Yeni kişilerin hepsi ilk kez bu şifreyle girer ve girişte kendi şifresini belirler. En az 10 karakter.",
+        "passwordShort": "Başlangıç şifresi en az 10 karakter olmalı.",
+        "other": "Başka dosya seç",
+        "submit": "{count} kişiyi aktar",
+        "saving": "Aktarılıyor…"
+      },
+      "result": {
+        "done": "{count} kişi aktarıldı.",
+        "fix": "Atlanan satırları dosyada düzeltip yeniden yükleyebilirsiniz; aktarılmış kişiler tekrar eklenmez, güncellenir.",
+        "report": "Hata raporunu indir",
+        "again": "Yeni dosya yükle"
       }
     }
   }
