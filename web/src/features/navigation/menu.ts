@@ -30,8 +30,6 @@ export type MenuItem = {
   icon: IconName;
   /** Any one of these opens the screen; empty means every signed-in user. */
   anyOf: readonly string[];
-  /** Set while the screen is not built yet and shows a placeholder. */
-  planned?: true;
 };
 
 export type MenuSection = {
@@ -120,7 +118,6 @@ export const MENU: readonly MenuSection[] = [
         label: "roles",
         icon: "roles",
         anyOf: ["admin.roles"],
-        planned: true,
       },
       {
         href: "/yonetim/organizasyon",
@@ -157,11 +154,6 @@ export const MENU: readonly MenuSection[] = [
 ];
 
 export const ALL_ITEMS: readonly MenuItem[] = MENU.flatMap((section) => section.items);
-
-/** Whether the screen is still a placeholder. */
-export function isPlanned(item: Pick<MenuItem, "planned">): boolean {
-  return item.planned === true;
-}
 
 export function canOpen(item: Pick<MenuItem, "anyOf">, perms: readonly string[]): boolean {
   return item.anyOf.length === 0 || item.anyOf.some((p) => perms.includes(p));

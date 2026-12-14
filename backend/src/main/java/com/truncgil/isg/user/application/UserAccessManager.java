@@ -111,7 +111,7 @@ class UserAccessManager {
         Role role = roles.findByCode(code)
                 .orElseThrow(() -> new BusinessRuleException("UNKNOWN_ROLE",
                         "Role " + code + " does not exist."));
-        if (code.startsWith("UNIT_")) {
+        if (role.isSystem() && code.startsWith("UNIT_")) {
             throw new BusinessRuleException("ROLE_NOT_ASSIGNABLE",
                     "Unit roles come from unit memberships and cannot be granted directly.");
         }

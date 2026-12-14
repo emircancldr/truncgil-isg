@@ -50,6 +50,8 @@ const RULES = new Set([
   "INVALID_PARENT",
   "LOCATION_IN_USE",
   "RESOLUTION_BEFORE_RESPONSE",
+  "UNKNOWN_PERMISSION",
+  "SYSTEM_ROLE_READ_ONLY",
 ]);
 
 const CONFLICTS: Record<string, string> = {

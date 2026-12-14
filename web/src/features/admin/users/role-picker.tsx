@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
-/** Roles an administrator grants directly: EMPLOYEE is everyone's, UNIT_* come with a unit. */
-const grantedDirectly = (code: string) => code !== "EMPLOYEE" && !code.startsWith("UNIT_");
+/** Roles an administrator grants directly: EMPLOYEE is everyone's, the unit roles come with a unit. */
+const COME_BY_THEMSELVES = new Set(["EMPLOYEE", "UNIT_STAFF", "UNIT_MANAGER"]);
 
 export function RolePicker({
   legend,
@@ -30,7 +30,7 @@ export function RolePicker({
       {roles.isError ? <p className="text-xs text-muted-foreground">{t("rolesError")}</p> : null}
       <div className="flex flex-wrap gap-2">
         {(roles.data?.data ?? []).map(({ code = "", name }) => {
-          if (!grantedDirectly(code)) return null;
+          if (COME_BY_THEMSELVES.has(code)) return null;
           const picked = value.includes(code);
           const disabled = disabledCodes.includes(code);
           return (

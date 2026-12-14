@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { ComingSoon } from "@/components/coming-soon";
+import { Roles } from "@/features/admin/roles/roles";
 
 export const metadata: Metadata = { title: "Roller ve izinler" };
 
-export default function Page() {
-  return <ComingSoon href="/yonetim/roller" />;
+export default function RolesPage() {
+  return <Roles />;
 }

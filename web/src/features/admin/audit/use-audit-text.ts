@@ -1,4 +1,9 @@
-import { useListRoles, type AuditLogView, type Membership } from "@isg/api-client";
+import {
+  useListPermissions,
+  useListRoles,
+  type AuditLogView,
+  type Membership,
+} from "@isg/api-client";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { wholeUnits } from "@/features/isg/duration";
@@ -15,6 +20,7 @@ export function useAuditText() {
   const tRoles = useTranslations("roles");
   const format = useFormatter();
   const roles = useListRoles({ query: { staleTime: 10 * 60_000 } });
+  const permissions = useListPermissions({ query: { staleTime: 60 * 60_000 } });
 
   const lookUp = (group: string, code: string) =>
     t.has(`${group}.${code}`) ? t(`${group}.${code}`) : code;
@@ -47,6 +53,9 @@ export function useAuditText() {
     const text = String(raw);
     if (field === "status") return tUsers.has(`status.${text}`) ? tUsers(`status.${text}`) : text;
     if (/roles$/i.test(field)) return roleName(text);
+    if (field === "permissions") {
+      return permissions.data?.data.find(({ code }) => code === text)?.description ?? text;
+    }
     if (TIMESTAMP.test(text)) {
       return format.dateTime(new Date(text), { dateStyle: "medium", timeStyle: "short" });
     }

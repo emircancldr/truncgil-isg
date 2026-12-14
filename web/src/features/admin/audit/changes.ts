@@ -29,6 +29,16 @@ export function changesOf(entry: AuditLogView): Change[] {
     .map((field) => ({ field, before: before[field], after: after[field] }));
 }
 
+/** What a list gained and lost; null when the change is not between two lists. */
+export function listChange({ before, after }: Change) {
+  if (!Array.isArray(before) || !Array.isArray(after)) return null;
+  const missingFrom = (list: unknown[]) => {
+    const known = new Set(list.map((item) => JSON.stringify(item)));
+    return (item: unknown) => !known.has(JSON.stringify(item));
+  };
+  return { added: after.filter(missingFrom(before)), removed: before.filter(missingFrom(after)) };
+}
+
 /** A value both snapshots can name the record by, the newest first. */
 export function snapshotValue(entry: AuditLogView, field: string): unknown {
   return asObject(entry.after)[field] ?? asObject(entry.before)[field];

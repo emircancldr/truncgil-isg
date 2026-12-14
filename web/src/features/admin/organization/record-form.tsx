@@ -30,6 +30,7 @@ export function RecordForm({
   check,
   save,
   availability,
+  isNew = !availability,
   blocked,
   inDialog = true,
   onClose,
@@ -41,8 +42,9 @@ export function RecordForm({
   /** Marks the wrong fields and tells whether the form may be sent. */
   check: () => boolean;
   save: () => Promise<unknown>;
-  /** Left out while the record is being created. */
+  /** Left out while the record is being created, and for records that cannot be deactivated. */
   availability?: Availability;
+  isNew?: boolean;
   /** Set while something has to be finished first, such as a shape being drawn. */
   blocked?: boolean;
   /** Outside a dialog the headings are plain ones, and an edit can be left with a button. */
@@ -129,7 +131,7 @@ export function RecordForm({
             </GlassButton>
           )}
           <SubmitButton pending={command.pending || blocked === true}>
-            {command.pending ? t("saving") : t(availability ? "save" : "create")}
+            {command.pending ? t("saving") : t(isNew ? "create" : "save")}
           </SubmitButton>
         </div>
       )}

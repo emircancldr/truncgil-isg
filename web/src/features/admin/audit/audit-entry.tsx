@@ -13,7 +13,7 @@ import {
 } from "@/components/liquid-glass/glass-dialog";
 
 import { historyOf, type AuditFilters } from "./audit-filters";
-import { changesOf, type Change } from "./changes";
+import { changesOf, listChange, type Change } from "./changes";
 import type { AuditText } from "./use-audit-text";
 
 /** One entry in full: who did it, from where, and the values before and after. */
@@ -123,19 +123,55 @@ function Changes({
         </tr>
       </thead>
       <tbody>
-        {changes.map(({ field, before, after }) => (
-          <tr key={field} className="border-b border-border/40 last:border-0">
+        {changes.map((change) => (
+          <tr key={change.field} className="border-b border-border/40 last:border-0">
             <th scope="row" className={`${cell} w-1/3 text-left font-medium`}>
-              {text.field(field)}
+              {text.field(change.field)}
             </th>
-            {compare ? (
-              <td className={`${cell} text-muted-foreground`}>{text.value(field, before)}</td>
-            ) : null}
-            <td className={cell}>{text.value(field, after)}</td>
+            <Values change={change} text={text} compare={compare} className={cell} />
           </tr>
         ))}
       </tbody>
     </table>
+  );
+}
+
+/** Old and new side by side; of a list only what was added and removed, as lists can be long. */
+function Values({
+  change,
+  text,
+  compare,
+  className,
+}: {
+  change: Change;
+  text: AuditText;
+  compare: boolean;
+  className: string;
+}) {
+  const t = useTranslations("admin.audit.details");
+  const { field, before, after } = change;
+  const list = listChange(change);
+  if (list) {
+    return (
+      <td colSpan={2} className={className}>
+        {(["added", "removed"] as const).map((kind) =>
+          list[kind].length > 0 ? (
+            <p key={kind}>
+              <span className="text-muted-foreground">{t(kind)}</span>{" "}
+              {text.value(field, list[kind])}
+            </p>
+          ) : null,
+        )}
+      </td>
+    );
+  }
+  return (
+    <>
+      {compare ? (
+        <td className={`${className} text-muted-foreground`}>{text.value(field, before)}</td>
+      ) : null}
+      <td className={className}>{text.value(field, after)}</td>
+    </>
   );
 }
 

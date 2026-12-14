@@ -21,10 +21,10 @@ export function CodeField(props: TextProps) {
   );
 }
 
-export function NameField(props: TextProps) {
+export function NameField({ max = 200, ...props }: TextProps & { max?: number }) {
   const t = useTranslations("admin.organization.fields");
   return (
-    <TextField {...props} id="record-name" label={t("name")} max={200} error={t("nameInvalid")} />
+    <TextField {...props} id="record-name" label={t("name")} max={max} error={t("nameInvalid")} />
   );
 }
 

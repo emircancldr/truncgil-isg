@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { readFilters, toSearchParams, writeFilters } from "./audit-filters";
-import { changesOf } from "./changes";
+import { changesOf, listChange } from "./changes";
 
 const read = (query: string) => readFilters(new URLSearchParams(query));
 
@@ -36,5 +36,15 @@ describe("changesOf", () => {
     expect(changesOf({ before, after: { phone: "2", units: [{ unitId: "a" }] } })).toEqual([
       { field: "phone", before: "1", after: "2" },
     ]);
+  });
+
+  it("tells what a list gained and lost, records included", () => {
+    const before = [{ unitId: "a", memberRole: "STAFF" }, "x"];
+    const after = ["x", { unitId: "a", memberRole: "MANAGER" }];
+    expect(listChange({ field: "units", before, after })).toEqual({
+      added: [after[1]],
+      removed: [before[0]],
+    });
+    expect(listChange({ field: "name", before: "a", after: "b" })).toBeNull();
   });
 });

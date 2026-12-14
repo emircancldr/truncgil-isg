@@ -238,6 +238,19 @@ class UserAdminIntegrationTest extends ApiTestSupport {
                 .andExpect(jsonPath("$[*].code").value(hasItem("audit.read")));
     }
 
+    /** Only the two built-in unit roles come from memberships; the prefix alone means nothing. */
+    @Test
+    void aCustomRoleNamedLikeAUnitRoleCanBeGranted() throws Exception {
+        String code = unique("UNIT_LEAD").replace("-", "_");
+        send(post("/api/v1/admin/roles"), """
+                {"code":"%s","name":"Birim Lideri","permissions":["report.create"]}""".formatted(code))
+                .andExpect(status().isCreated());
+        send(post("/api/v1/admin/users"), """
+                {"employeeNo":"%s","fullName":"Lider","roles":["%s"]}""".formatted(unique("N"), code))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.roles").value(hasItem(code)));
+    }
+
     private void awaitRefreshRejected(String refreshToken) {
         await().atMost(Duration.ofSeconds(5)).untilAsserted(() ->
                 mvc.perform(post("/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON)

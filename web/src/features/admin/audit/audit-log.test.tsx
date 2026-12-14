@@ -81,7 +81,7 @@ describe("AuditLog", () => {
     const changes = screen.getByRole("table", { name: "Değişiklikler" });
     const rows = within(changes).getAllByRole("row");
     expect(rows).toHaveLength(2);
-    expect(rows[1]!.textContent).toBe("RollerÇalışanÇalışan, Vardiya amiri");
+    expect(rows[1]!.textContent).toBe("RollerEklendi: Vardiya amiri");
 
     fireEvent.click(screen.getByRole("button", { name: "Bu kaydın geçmişi" }));
     expect(lastUrl()).toBe(`/yonetim/denetim-kaydi?tur=USER&kayit=${USER}`);

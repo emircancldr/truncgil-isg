@@ -1,11 +1,14 @@
 import { useState } from "react";
 
 const CODE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const ROLE_CODE = /^[A-Z][A-Z0-9_]*$/;
 
 /** The API's own rules, by field name. An empty value means "not chosen". */
 const RULES = {
   code: (value: string) => CODE.test(value.trim()),
   name: (value: string) => value.trim() !== "",
+  roleCode: (value: string) => ROLE_CODE.test(value),
+  permissions: (value: string) => value !== "",
   locationId: (value: string) => value !== "",
 };
 type Ruled = keyof typeof RULES;
