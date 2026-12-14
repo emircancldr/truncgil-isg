@@ -2,8 +2,9 @@
 
 import { useSearchUsers } from "@isg/api-client";
 import { keepPreviousData } from "@tanstack/react-query";
-import { UserPlus } from "lucide-react";
+import { FileUp, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
@@ -89,16 +90,24 @@ export function UserList() {
             {page ? t("count", { count: total }) : " "}
           </p>
         </div>
-        <GlassButton
-          type="button"
-          size="md"
-          material="tinted"
-          className="bg-primary text-primary-foreground"
-          icon={<UserPlus aria-hidden />}
-          onClick={() => dialog.show({ kind: "create" })}
-        >
-          {t("new")}
-        </GlassButton>
+        <div className="flex flex-wrap gap-2.5">
+          <GlassButton asChild size="md">
+            <Link href="/yonetim/kullanicilar/ice-aktar">
+              <FileUp aria-hidden />
+              {t("import")}
+            </Link>
+          </GlassButton>
+          <GlassButton
+            type="button"
+            size="md"
+            material="tinted"
+            className="bg-primary text-primary-foreground"
+            icon={<UserPlus aria-hidden />}
+            onClick={() => dialog.show({ kind: "create" })}
+          >
+            {t("new")}
+          </GlassButton>
+        </div>
       </header>
 
       <UserToolbar filters={filters} onChange={changeFilters} />

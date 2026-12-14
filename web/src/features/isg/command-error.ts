@@ -36,6 +36,12 @@ const RULES = new Set([
   "UNKNOWN_ROLE",
   "UNKNOWN_USER",
   "TOO_MANY_USERS",
+  "UNREADABLE_FILE",
+  "EMPTY_FILE",
+  "MISSING_COLUMNS",
+  "TOO_MANY_ROWS",
+  "PASSWORD_TOO_SHORT",
+  "PASSWORD_TOO_LONG",
 ]);
 
 const CONFLICTS: Record<string, string> = {
