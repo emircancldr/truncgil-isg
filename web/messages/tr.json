@@ -359,7 +359,10 @@
         "UNIT_HAS_ACTIVE_CHILDREN": "Bu birimin etkin alt birimleri var. Önce onları pasife alın.",
         "PARENT_INACTIVE": "Üst kayıt pasif. Önce onu etkinleştirin.",
         "INVALID_LOCATION": "Ekipmanın alanı pasif. Önce alanı etkinleştirin ya da başka bir alan seçin.",
-        "RESOLUTION_BEFORE_RESPONSE": "Çözüm süresi müdahale süresinden kısa olamaz."
+        "RESOLUTION_BEFORE_RESPONSE": "Çözüm süresi müdahale süresinden kısa olamaz.",
+        "INVALID_GEOMETRY": "Çizim geçersiz: kenarlar birbirini kesmemeli. Köşeleri düzeltin ya da yeniden çizin.",
+        "INVALID_PARENT": "Üst alan pasif. Önce onu etkinleştirin ya da başka bir üst alan seçin.",
+        "LOCATION_IN_USE": "Bu alanın etkin alt alanları ya da ekipmanları var. Önce onları pasife alın."
       }
     },
     "queue": {
@@ -1060,6 +1063,7 @@
       "actions": "İşlemler",
       "under": "{name} altında",
       "cancel": "Vazgeç",
+      "back": "Geri",
       "create": "Oluştur",
       "save": "Kaydet",
       "saving": "Kaydediliyor…",
@@ -1152,6 +1156,63 @@
           "response": "Müdahale süresi en fazla 30 gün olabilir.",
           "resolution": "Çözüm süresi en fazla 365 gün olabilir."
         }
+      }
+    },
+    "site": {
+      "title": "Tesis haritası",
+      "intro": "Tesisin sınırını ve içindeki alanları haritada çizin. Bir bildirimin hangi alana ait olduğu bu çizimlerden bulunur.",
+      "loadError": "Tesis bilgileri yüklenemedi. Sayfayı yenileyip yeniden deneyin.",
+      "loading": "Yükleniyor…",
+      "map": {
+        "label": "Tesis haritası",
+        "zoomIn": "Yakınlaştır",
+        "zoomOut": "Uzaklaştır",
+        "locate": "Konumuma git",
+        "locateFailed": "Konum alınamadı",
+        "draw": "Köşelere sırayla tıklayın. Bitirmek için ilk köşeye yeniden tıklayın."
+      },
+      "sites": {
+        "label": "Tesis",
+        "new": "Yeni tesis",
+        "edit": "Tesisi düzenle",
+        "description": "Her tesisin bir sınırı ve sınırın içinde alanları olur.",
+        "address": "Adres (isteğe bağlı)",
+        "outline": "Tesis sınırı",
+        "empty": "Henüz tesis yok. Haritada fabrikanızı bulun, sonra ilk tesisi ekleyip sınırını çizin.",
+        "inactive": "{name} (pasif)",
+        "deactivateWarning": "Bu tesis ve alanları bildirimlerde artık seçilemez. Kayıtları silinmez, istediğinizde yeniden etkinleştirebilirsiniz."
+      },
+      "locations": {
+        "title": "Alanlar",
+        "new": "Yeni alan",
+        "edit": "Alanı düzenle",
+        "description": "Bina, kat, hat ya da oda. QR kodu otomatik oluşur.",
+        "type": "Tür",
+        "types": {
+          "BUILDING": "Bina",
+          "FLOOR": "Kat",
+          "ZONE": "Bölge",
+          "ROOM": "Oda",
+          "LINE": "Üretim hattı",
+          "OUTDOOR": "Açık alan"
+        },
+        "parent": "Üst alan",
+        "noParent": "Yok, doğrudan tesiste",
+        "outline": "Haritadaki yeri (isteğe bağlı)",
+        "notDrawn": "çizilmedi",
+        "empty": "Bu tesiste henüz alan yok. Önce binaları, sonra içindeki kat ve odaları ekleyin.",
+        "deactivateWarning": "Bu alan bildirimlerde artık seçilemez ve QR etiketi çalışmaz. Kayıtları silinmez, istediğinizde yeniden etkinleştirebilirsiniz."
+      },
+      "outline": {
+        "none": "Henüz çizilmedi.",
+        "drawing": "Haritada çizim bekleniyor. Köşelere sırayla tıklayın, bitirmek için ilk köşeye yeniden tıklayın.",
+        "edit": "Köşeleri haritada sürükleyebilir, kenar ortasındaki noktadan yeni köşe ekleyebilir, köşeye sağ tıklayıp silebilirsiniz.",
+        "hole": "Ortası boş olan bir şeklin köşeleri tek tek düzenlenemez; gerekirse yeniden çizin.",
+        "draw": "Haritada çiz",
+        "redraw": "Yeniden çiz",
+        "addPart": "Parça ekle",
+        "remove": "Çizimi kaldır",
+        "cancel": "Çizimden vazgeç"
       }
     }
   }

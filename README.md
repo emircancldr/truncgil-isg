@@ -246,7 +246,7 @@ flowchart TB
 | API | Java 25, Spring Boot 4, Spring Modulith, JPA, Flyway | Modüller arası sınırlar testle korunur; olaylar aynı işlemde kaydedilir, kaybolmaz ([ADR-0001](docs/adr/0001-modular-monolith.md)) |
 | Veri | PostgreSQL 18, PostGIS, JTS | Konum, alan ve ısı haritası sorguları veritabanında, Türkçe tam metin arama |
 | Dosya | SeaweedFS (S3), imzalı yükleme adresleri | Fotoğraf ve video sunucudan geçmez; konum bilgisi silinir, SHA-256 özeti saklanır |
-| Web | Next.js 16 (Cache Components), React 19, TanStack Query, MapLibre GL, Recharts | Anında açılan sayfalar, çevrimdışı bildirim kuyruğu, kampüse kilitli harita ([ADR-0002](docs/adr/0002-web-bff-and-liquid-glass.md)) |
+| Web | Next.js 16 (Cache Components), React 19, TanStack Query, MapLibre GL, Terra Draw, Recharts | Anında açılan sayfalar, çevrimdışı bildirim kuyruğu, kampüse kilitli harita ([ADR-0002](docs/adr/0002-web-bff-and-liquid-glass.md)) |
 | Sözleşme | OpenAPI 3, orval ile üretilen istemci | API değişince test kırılır, istemci yeniden üretilir |
 | İzleme | Actuator, Prometheus, Grafana, alarm kuralları | İstek hızı, hata oranı, p95, açık ve geciken iş sayıları |
 

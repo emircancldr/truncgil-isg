@@ -30,6 +30,8 @@ export function RecordForm({
   check,
   save,
   availability,
+  blocked,
+  inDialog = true,
   onClose,
   children,
 }: {
@@ -41,6 +43,10 @@ export function RecordForm({
   save: () => Promise<unknown>;
   /** Left out while the record is being created. */
   availability?: Availability;
+  /** Set while something has to be finished first, such as a shape being drawn. */
+  blocked?: boolean;
+  /** Outside a dialog the headings are plain ones, and an edit can be left with a button. */
+  inDialog?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -59,8 +65,24 @@ export function RecordForm({
 
   return (
     <form onSubmit={send} className="flex min-h-0 flex-col gap-4" noValidate>
-      <GlassDialogTitle>{title}</GlassDialogTitle>
-      <GlassDialogDescription>{description}</GlassDialogDescription>
+      {inDialog ? (
+        <>
+          <GlassDialogTitle>{title}</GlassDialogTitle>
+          <GlassDialogDescription>{description}</GlassDialogDescription>
+        </>
+      ) : (
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold">{title}</h2>
+            <p className="text-sm text-muted-foreground">{description}</p>
+          </div>
+          {availability ? (
+            <GlassButton type="button" size="sm" onClick={onClose}>
+              {t("back")}
+            </GlassButton>
+          ) : null}
+        </div>
+      )}
       <div className="-mx-1 flex min-h-0 flex-col gap-3.5 overflow-y-auto px-1 py-0.5">
         {children}
       </div>
@@ -106,7 +128,7 @@ export function RecordForm({
               {t("activate")}
             </GlassButton>
           )}
-          <SubmitButton pending={command.pending}>
+          <SubmitButton pending={command.pending || blocked === true}>
             {command.pending ? t("saving") : t(availability ? "save" : "create")}
           </SubmitButton>
         </div>

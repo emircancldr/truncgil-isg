@@ -133,7 +133,6 @@ export const MENU: readonly MenuSection[] = [
         label: "site",
         icon: "site",
         anyOf: ["admin.organization"],
-        planned: true,
       },
       {
         href: "/yonetim/qr-etiketleri",
