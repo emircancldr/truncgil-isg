@@ -591,6 +591,17 @@ cd backend
 Testcontainers testleri Docker çalışmıyorsa atlanır; CI'da her zaman çalışır. Web tarafında kök
 dizinde `pnpm test`, `pnpm lint`, `pnpm typecheck` ve `pnpm format:check` çalışır.
 
+Uçtan uca testler (Playwright, `web/e2e`) demo verisiyle çalışan API'ye ve web paneline bağlanır.
+Bilgisayarda kurulu Chrome'u kullanır. API ve `pnpm dev` açıkken `web` klasöründe:
+
+```bash
+DEMO_PASSWORD='<demo şifresi>' pnpm e2e
+```
+
+Başka bir adresteki paneli denemek için `E2E_BASE_URL` ver. API aynı adresten dakikada en fazla 10
+giriş kabul ettiği için her demo kullanıcısı bir kez giriş yapar; oturumlar `web/e2e/.auth`
+klasöründe saklanır ve geçerli oldukları sürece sonraki çalıştırmalarda da kullanılır.
+
 `docs/api/openapi.yaml` dondurulmuş API sözleşmesidir; `OpenApiContractTest` çalışan API'nin
 sözleşmesini bu dosyayla karşılaştırır ve fark varsa test kırılır. API'yi bilerek değiştirdiysen
 dosyayı yeniden üret ve farkı commit'e ekle:
