@@ -133,6 +133,25 @@ describe("TaskList", () => {
       expect.objectContaining({ assigneeId: "me", status: ["RESOLVED", "CLOSED"] }),
     );
   });
+
+  it("says the list did not load instead of claiming there is no work, and tries again", () => {
+    const refetch = vi.fn();
+    api.searchWorkOrders.mockReturnValue({
+      data: undefined,
+      isPending: false,
+      isError: true,
+      isFetching: false,
+      refetch,
+    });
+    renderWithApp(<TaskList />);
+
+    expect(screen.getByRole("alert").textContent).toContain("Görevler yüklenemedi.");
+    expect(screen.queryByText(/Üzerinizde açık görev yok/)).toBeNull();
+    expect(screen.queryByText("Görev yok")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Tekrar dene" }));
+    expect(refetch).toHaveBeenCalled();
+  });
 });
 
 describe("TaskScreen", () => {

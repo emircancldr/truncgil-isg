@@ -14,6 +14,7 @@ import Link from "next/link";
 import { use, type ReactNode } from "react";
 
 import { GlassCard } from "@/components/liquid-glass";
+import { LoadError } from "@/components/load-error";
 
 import { PriorityChip, WorkOrderStatusChip } from "../components/chips";
 import { MediaGallery } from "../components/media-gallery";
@@ -29,7 +30,7 @@ export function VerificationScreen({ params }: { params: Promise<{ id: string }>
   const { id } = use(params);
   const t = useTranslations("isg.verify");
   const format = useFormatter();
-  const { data, isPending, error } = useGetWorkOrder(id);
+  const { data, isPending, error, isFetching, refetch } = useGetWorkOrder(id);
   const workOrder = data?.data;
   const origin = workOrder?.reports?.find((r) => r.linkType === "ORIGIN")?.reportId;
   const report = useGetReport(origin ?? "", { query: { enabled: Boolean(origin) } });
@@ -57,9 +58,15 @@ export function VerificationScreen({ params }: { params: Promise<{ id: string }>
     return (
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
         {back}
-        <p className="text-muted-foreground">
-          {error instanceof ApiError && error.status === 404 ? t("notFound") : t("loadError")}
-        </p>
+        {error instanceof ApiError && error.status === 404 ? (
+          <p className="text-muted-foreground">{t("notFound")}</p>
+        ) : (
+          <LoadError
+            message={t("loadError")}
+            onRetry={() => void refetch()}
+            retrying={isFetching}
+          />
+        )}
       </div>
     );
   }

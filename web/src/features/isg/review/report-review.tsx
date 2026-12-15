@@ -8,6 +8,7 @@ import Link from "next/link";
 import { use, type ReactNode } from "react";
 
 import { GlassCard } from "@/components/liquid-glass";
+import { LoadError } from "@/components/load-error";
 import { StatusChip } from "@/features/my-reports/status-chip";
 
 import { MediaGallery } from "../components/media-gallery";
@@ -27,7 +28,7 @@ type Props = { params: Promise<{ id: string }> };
 export function ReportReview({ params }: Props) {
   const { id } = use(params);
   const t = useTranslations();
-  const { data, isPending, error } = useGetReport(id);
+  const { data, isPending, error, isFetching, refetch } = useGetReport(id);
   const sites = useListCatalogSites({ query: { staleTime: 10 * 60_000 } });
   const report = data?.data;
 
@@ -53,11 +54,15 @@ export function ReportReview({ params }: Props) {
     return (
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
         {back}
-        <p className="text-muted-foreground">
-          {error instanceof ApiError && error.status === 404
-            ? t("isg.review.notFound")
-            : t("isg.review.loadError")}
-        </p>
+        {error instanceof ApiError && error.status === 404 ? (
+          <p className="text-muted-foreground">{t("isg.review.notFound")}</p>
+        ) : (
+          <LoadError
+            message={t("isg.review.loadError")}
+            onRetry={() => void refetch()}
+            retrying={isFetching}
+          />
+        )}
       </div>
     );
   }

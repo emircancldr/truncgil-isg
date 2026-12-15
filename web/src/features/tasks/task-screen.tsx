@@ -15,6 +15,7 @@ import Link from "next/link";
 import { use, type ReactNode } from "react";
 
 import { GlassCard } from "@/components/liquid-glass";
+import { LoadError } from "@/components/load-error";
 import { PriorityChip, WorkOrderStatusChip } from "@/features/isg/components/chips";
 import { MediaGallery } from "@/features/isg/components/media-gallery";
 import { Timeline } from "@/features/activity/timeline";
@@ -40,7 +41,7 @@ export function TaskScreen({ params }: Props) {
   const t = useTranslations("tasks.task");
   const holdLabel = useTranslations("tasks.holdReasons");
   const format = useFormatter();
-  const { data, isPending, error } = useGetWorkOrder(id);
+  const { data, isPending, error, isFetching, refetch } = useGetWorkOrder(id);
   const me = useGetMe({ query: { staleTime: 5 * 60_000 } });
   const task = data?.data;
   const origin = task?.reports?.find((r) => r.linkType === "ORIGIN")?.reportId;
@@ -69,9 +70,15 @@ export function TaskScreen({ params }: Props) {
     return (
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
         {back}
-        <p className="text-muted-foreground">
-          {error instanceof ApiError && error.status === 404 ? t("notFound") : t("loadError")}
-        </p>
+        {error instanceof ApiError && error.status === 404 ? (
+          <p className="text-muted-foreground">{t("notFound")}</p>
+        ) : (
+          <LoadError
+            message={t("loadError")}
+            onRetry={() => void refetch()}
+            retrying={isFetching}
+          />
+        )}
       </div>
     );
   }

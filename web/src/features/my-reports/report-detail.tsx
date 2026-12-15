@@ -8,6 +8,7 @@ import Link from "next/link";
 import { use } from "react";
 
 import { GlassCard } from "@/components/liquid-glass";
+import { LoadError } from "@/components/load-error";
 import { Timeline } from "@/features/activity/timeline";
 
 import { StatusChip } from "./status-chip";
@@ -22,7 +23,7 @@ export function ReportDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const t = useTranslations();
   const format = useFormatter();
-  const { data, isPending, error } = useGetReport(id);
+  const { data, isPending, error, isFetching, refetch } = useGetReport(id);
   const report = data?.data;
 
   const back = (
@@ -47,11 +48,15 @@ export function ReportDetail({ params }: { params: Promise<{ id: string }> }) {
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
         {back}
-        <p className="text-muted-foreground">
-          {error instanceof ApiError && error.status === 404
-            ? t("myReports.detail.notFound")
-            : t("myReports.loadError")}
-        </p>
+        {error instanceof ApiError && error.status === 404 ? (
+          <p className="text-muted-foreground">{t("myReports.detail.notFound")}</p>
+        ) : (
+          <LoadError
+            message={t("myReports.loadError")}
+            onRetry={() => void refetch()}
+            retrying={isFetching}
+          />
+        )}
       </div>
     );
   }

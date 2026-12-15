@@ -18,6 +18,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useRef } from "react";
 
 import { GlassButton, GlassCard } from "@/components/liquid-glass";
+import { LoadError } from "@/components/load-error";
 import { StatusChip } from "@/features/my-reports/status-chip";
 import { cn } from "@/lib/utils";
 
@@ -159,7 +160,7 @@ export function ReviewQueue() {
             {t("isg.queue.title")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {result.isPending ? " " : t("isg.queue.count", { count: total })}
+            {result.data ? t("isg.queue.count", { count: total }) : " "}
           </p>
         </div>
       </header>
@@ -167,9 +168,11 @@ export function ReviewQueue() {
       <QueueToolbar filters={filters} onChange={update} />
 
       {result.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("isg.queue.loadError")}
-        </p>
+        <LoadError
+          message={t("isg.queue.loadError")}
+          onRetry={() => void result.refetch()}
+          retrying={result.isFetching}
+        />
       ) : null}
 
       <GlassCard className="animate-rise-in overflow-hidden rounded-[28px] p-0 [animation-delay:80ms]">
@@ -259,7 +262,8 @@ export function ReviewQueue() {
           </table>
         </div>
 
-        {!result.isPending && total === 0 ? (
+        {/* "All done" must not stand in for a list that did not load. */}
+        {!result.isPending && !result.isError && total === 0 ? (
           <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
             <span className="grid size-14 place-items-center rounded-2xl bg-accent text-accent-foreground">
               <Inbox className="size-7" aria-hidden />

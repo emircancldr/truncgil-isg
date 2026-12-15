@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { GlassButton, GlassCard, GlassTabs } from "@/components/liquid-glass";
+import { LoadError } from "@/components/load-error";
 import { cn } from "@/lib/utils";
 
 import { inboxKeys } from "./keys";
@@ -89,9 +90,11 @@ export function NotificationCenter() {
       </header>
 
       {list.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("loadError")}
-        </p>
+        <LoadError
+          message={t("loadError")}
+          onRetry={() => void list.refetch()}
+          retrying={list.isFetching}
+        />
       ) : null}
 
       {list.isPending ? (
@@ -100,7 +103,7 @@ export function NotificationCenter() {
             <div key={i} className="h-20 animate-pulse rounded-[22px] bg-foreground/5" />
           ))}
         </div>
-      ) : items.length === 0 ? (
+      ) : list.isError && items.length === 0 ? null : items.length === 0 ? (
         <GlassCard className="flex animate-rise-in flex-col items-center gap-4 rounded-[28px] p-10 text-center">
           <span className="grid size-14 place-items-center rounded-2xl bg-accent text-accent-foreground">
             <BellOff className="size-7" aria-hidden />

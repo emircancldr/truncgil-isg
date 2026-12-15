@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { GlassButton, GlassCard } from "@/components/liquid-glass";
+import { LoadError } from "@/components/load-error";
 import { cn } from "@/lib/utils";
 
 import { PriorityChip } from "../components/chips";
@@ -37,14 +38,16 @@ export function VerificationList() {
       <header className="animate-rise-in">
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">
-          {result.isPending ? " " : t("count", { count: total })}
+          {result.data ? t("count", { count: total }) : " "}
         </p>
       </header>
 
       {result.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("loadError")}
-        </p>
+        <LoadError
+          message={t("loadError")}
+          onRetry={() => void result.refetch()}
+          retrying={result.isFetching}
+        />
       ) : null}
 
       {result.isPending ? (
@@ -53,7 +56,7 @@ export function VerificationList() {
             <div key={i} className="h-24 animate-pulse rounded-[22px] bg-foreground/5" />
           ))}
         </div>
-      ) : items.length === 0 ? (
+      ) : result.isError && items.length === 0 ? null : items.length === 0 ? (
         <GlassCard className="flex animate-rise-in flex-col items-center gap-4 rounded-[28px] p-10 text-center">
           <span className="grid size-14 place-items-center rounded-2xl bg-accent text-accent-foreground">
             <BadgeCheck className="size-7" aria-hidden />

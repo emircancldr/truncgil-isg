@@ -127,4 +127,15 @@ describe("ReviewQueue", () => {
 
     expect(screen.getByText(/Değerlendirme bekleyen bildirim yok/)).toBeDefined();
   });
+
+  it("does not say all is done when the list did not load", () => {
+    const refetch = vi.fn();
+    api.searchReports.mockReturnValue({ isPending: false, isError: true, refetch });
+    renderWithApp(<ReviewQueue />);
+
+    expect(screen.getByRole("alert")).toBeDefined();
+    expect(screen.queryByText(/Değerlendirme bekleyen bildirim yok/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Tekrar dene" }));
+    expect(refetch).toHaveBeenCalled();
+  });
 });

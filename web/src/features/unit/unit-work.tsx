@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 
 import { GlassButton, GlassCard, GlassTabs } from "@/components/liquid-glass";
+import { LoadError } from "@/components/load-error";
 import { PriorityChip, WorkOrderStatusChip } from "@/features/isg/components/chips";
 import { field } from "@/features/isg/queue/queue-toolbar";
 import { cn } from "@/lib/utils";
@@ -70,9 +71,11 @@ export function UnitWork() {
       ) : (
         <>
           {teams.isError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {tTeam("loadError")}
-            </p>
+            <LoadError
+              message={tTeam("loadError")}
+              onRetry={() => void teams.refetch()}
+              retrying={teams.isFetching}
+            />
           ) : null}
           {teamList.length > 0 ? <TeamLoad teams={teamList} /> : null}
 
@@ -113,13 +116,15 @@ export function UnitWork() {
             </div>
 
             <p className="text-sm text-muted-foreground" aria-live="polite">
-              {result.isPending ? " " : t("count", { count: total })}
+              {result.data ? t("count", { count: total }) : " "}
             </p>
 
             {result.isError ? (
-              <p role="alert" className="text-sm text-destructive">
-                {t("loadError")}
-              </p>
+              <LoadError
+                message={t("loadError")}
+                onRetry={() => void result.refetch()}
+                retrying={result.isFetching}
+              />
             ) : null}
 
             {result.isPending ? (
@@ -128,7 +133,7 @@ export function UnitWork() {
                   <div key={i} className="h-28 animate-pulse rounded-[22px] bg-foreground/5" />
                 ))}
               </div>
-            ) : items.length === 0 ? (
+            ) : result.isError && items.length === 0 ? null : items.length === 0 ? (
               <GlassCard className="flex animate-rise-in flex-col items-center gap-4 rounded-[28px] p-10 text-center">
                 <span className="grid size-14 place-items-center rounded-2xl bg-accent text-accent-foreground">
                   <Inbox className="size-7" aria-hidden />
