@@ -11,6 +11,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   // The CI runner draws maps in software, which slows every step down.
   timeout: process.env.CI ? 90_000 : 30_000,
+  expect: { timeout: process.env.CI ? 20_000 : 5_000 },
   retries: process.env.CI ? 1 : 0,
   // One API and one database behind every test: they run one after another.
   workers: 1,

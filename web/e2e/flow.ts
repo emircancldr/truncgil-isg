@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /** A point inside the Electrical Engineering building of the demo campus (demo-data.sql, EEM). */
 export const EEM_BUILDING = { latitude: 37.0374, longitude: 37.31225 };
@@ -22,4 +22,18 @@ export async function photo(page: Page, label: string) {
     return canvas.toDataURL("image/jpeg", 0.8).split(",")[1];
   }, label);
   return { name: `${label}.jpg`, mimeType: "image/jpeg", buffer: Buffer.from(base64, "base64") };
+}
+
+/**
+ * Pages through a list with a "Daha fazla" button until the item shows up: the demo data
+ * holds many older records that may come first.
+ */
+export async function showMore(page: Page, item: Locator) {
+  const more = page.getByRole("button", { name: "Daha fazla" });
+  for (let i = 0; i < 20 && !(await item.isVisible()); i++) {
+    await more.or(item).first().waitFor();
+    if (await item.isVisible()) break;
+    await more.click();
+  }
+  await expect(item).toBeVisible();
 }

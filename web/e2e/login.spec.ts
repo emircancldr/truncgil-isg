@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./session";
 
 import { signIn } from "./sign-in";
-import { demoPassword, sessionFile, USERS } from "./users";
+import { demoPassword, USERS } from "./users";
 
 test.describe("signing in", () => {
   test("refuses a wrong login without telling which part was wrong", async ({ page }) => {
@@ -31,7 +31,7 @@ test.describe("signing in", () => {
 });
 
 test.describe("an employee", () => {
-  test.use({ storageState: sessionFile("employee") });
+  test.use({ as: "employee" });
 
   test("sees only the employee's menu and cannot open the specialist's screens", async ({
     page,
@@ -49,7 +49,7 @@ test.describe("an employee", () => {
 });
 
 test.describe("a specialist", () => {
-  test.use({ storageState: sessionFile("specialist") });
+  test.use({ as: "specialist" });
 
   test("sees the review and verification screens in the menu", async ({ page }) => {
     await page.goto("/");
