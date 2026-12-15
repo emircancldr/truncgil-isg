@@ -1,0 +1,104 @@
+name: e2e
+
+# The Playwright scenarios (web/e2e) against the real API with the demo data: PostGIS and
+# SeaweedFS from infra/docker-compose.yml, the API jar and the production web build.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SPRING_PROFILES_ACTIVE: local,demo
+      API_ORIGIN: http://localhost:8080
+      # The web app is served over plain http here.
+      COOKIE_SECURE: "false"
+    steps:
+      - uses: actions/checkout@v7
+
+      # Throw-away credentials, made for this run only.
+      - name: Make passwords
+        run: |
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+            echo "S3_ACCESS_KEY=$(openssl rand -hex 8)"
+            echo "S3_SECRET_KEY=$(openssl rand -hex 16)"
+            echo "DEMO_PASSWORD=E2e-$(openssl rand -hex 8)"
+          } >> "$GITHUB_ENV"
+
+      - name: Start database and storage
+        run: docker compose -f infra/docker-compose.yml up -d --wait postgres seaweedfs
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build API
+        working-directory: backend
+        run: ./gradlew bootJar
+
+      - name: Start API
+        working-directory: backend
+        run: |
+          jar="$(ls build/libs/*.jar | grep -v -- '-plain.jar$')"
+          nohup java -jar "$jar" > "$RUNNER_TEMP/api.log" 2>&1 &
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build web
+        run: pnpm --filter @isg/web build
+
+      - name: Start web
+        run: nohup pnpm --filter @isg/web start > "$RUNNER_TEMP/web.log" 2>&1 &
+
+      # The API is healthy only after the demo data has loaded.
+      - name: Wait for API and web
+        run: |
+          for _ in $(seq 1 90); do
+            if curl -sf http://localhost:8080/actuator/health > /dev/null \
+              && curl -sf http://localhost:3000/giris > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::API or web did not start in 3 minutes."
+          tail -n 80 "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/web.log"
+          exit 1
+
+      # The Chrome installed on the runner (channel "chrome" in playwright.config.ts).
+      - name: End-to-end tests
+        run: pnpm --filter @isg/web e2e
+
+      - name: Upload report and logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: |
+            web/playwright-report
+            web/test-results
+            ${{ runner.temp }}/api.log
+            ${{ runner.temp }}/web.log
+          retention-days: 7

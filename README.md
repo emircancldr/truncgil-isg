@@ -602,6 +602,10 @@ Başka bir adresteki paneli denemek için `E2E_BASE_URL` ver. API aynı adresten
 giriş kabul ettiği için her demo kullanıcısı bir kez giriş yapar; oturumlar `web/e2e/.auth`
 klasöründe saklanır ve geçerli oldukları sürece sonraki çalıştırmalarda da kullanılır.
 
+CI'da `e2e` iş akışı her PR'da veritabanını ve depolamayı Docker Compose ile, API'yi demo verisiyle
+ve web panelinin üretim derlemesini ayağa kaldırıp aynı testleri çalıştırır. Bir test düşerse
+Playwright raporu, ekran görüntüleri ve sunucu kayıtları `e2e-report` adıyla iner.
+
 `docs/api/openapi.yaml` dondurulmuş API sözleşmesidir; `OpenApiContractTest` çalışan API'nin
 sözleşmesini bu dosyayla karşılaştırır ve fark varsa test kırılır. API'yi bilerek değiştirdiysen
 dosyayı yeniden üret ve farkı commit'e ekle:
