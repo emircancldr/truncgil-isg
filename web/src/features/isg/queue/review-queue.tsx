@@ -15,7 +15,7 @@ import {
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Inbox, Paperclip } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 
 import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { StatusChip } from "@/features/my-reports/status-chip";
@@ -56,8 +56,13 @@ export function ReviewQueue() {
   const searchParams = useSearchParams();
   const filters = useMemo(() => readFilters(new URLSearchParams(searchParams)), [searchParams]);
 
+  // Set once a report is opened. The list stays on screen until the report's page is ready, and
+  // a search typed just before would otherwise send the user back to the list.
+  const leaving = useRef(false);
+
   const update = useCallback(
     (next: Partial<QueueFilters>) => {
+      if (leaving.current) return;
       // Any filter other than the page starts again on the first page.
       const merged = { ...filters, page: 0, ...next };
       const query = writeFilters(merged);
@@ -140,7 +145,11 @@ export function ReviewQueue() {
   });
 
   const total = page?.totalElements ?? 0;
-  const open = (id?: string) => id && router.push(`/isg/degerlendirme/${id}`);
+  const open = (id?: string) => {
+    if (!id) return;
+    leaving.current = true;
+    router.push(`/isg/degerlendirme/${id}`);
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">

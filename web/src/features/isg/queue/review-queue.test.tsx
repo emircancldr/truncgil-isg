@@ -102,6 +102,21 @@ describe("ReviewQueue", () => {
     expect(navigation.push).toHaveBeenCalledWith("/isg/degerlendirme/r2");
   });
 
+  it("does not go back to the list when a search typed just before opening ends", () => {
+    vi.useFakeTimers();
+    try {
+      renderWithApp(<ReviewQueue />);
+      fireEvent.change(screen.getByLabelText("Açıklamada ara"), { target: { value: "pano" } });
+      fireEvent.click(screen.getByText("BL-2026-000041"));
+      vi.advanceTimersByTime(1_000);
+
+      expect(navigation.push).toHaveBeenCalledWith("/isg/degerlendirme/r1");
+      expect(navigation.replace).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("says when nothing is waiting", () => {
     api.searchReports.mockReturnValue({
       data: { data: { content: [], totalElements: 0 } },
