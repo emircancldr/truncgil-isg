@@ -1,7 +1,8 @@
 name: e2e
 
-# The Playwright scenarios (web/e2e) against the real API with the demo data: PostGIS and
-# SeaweedFS from infra/docker-compose.yml, the API jar and the production web build.
+# Builds the API and web images, starts them with PostGIS and SeaweedFS through the compose
+# "app" profile and runs the Playwright scenarios (web/e2e) against them with the demo data.
+# On main the same, tested images are then pushed to GitHub Container Registry.
 on:
   push:
     branches: [main]
@@ -14,16 +15,21 @@ concurrency:
   group: e2e-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  REGISTRY: ghcr.io/emircancldr
+
 jobs:
   e2e:
     name: e2e
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
     env:
+      # Image tag the compose file starts; the images are built under it below.
+      IMAGE_TAG: ci
       SPRING_PROFILES_ACTIVE: local,demo
-      API_ORIGIN: http://localhost:8080
-      # The web app is served over plain http here.
-      COOKIE_SECURE: "false"
     steps:
       - uses: actions/checkout@v7
 
@@ -37,25 +43,33 @@ jobs:
             echo "DEMO_PASSWORD=E2e-$(openssl rand -hex 8)"
           } >> "$GITHUB_ENV"
 
-      - name: Start database and storage
-        run: docker compose -f infra/docker-compose.yml up -d --wait postgres seaweedfs
+      - uses: docker/setup-buildx-action@v4
 
-      - uses: actions/setup-java@v6
+      # Layers are cached between runs, so an unchanged image builds in seconds.
+      - name: Build API image
+        uses: docker/build-push-action@v7
         with:
-          distribution: temurin
-          java-version: "25"
+          context: backend
+          load: true
+          tags: ${{ env.REGISTRY }}/truncgil-isg-api:ci
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
 
-      - uses: gradle/actions/setup-gradle@v6
+      - name: Build web image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: web/Dockerfile
+          load: true
+          tags: ${{ env.REGISTRY }}/truncgil-isg-web:ci
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
 
-      - name: Build API
-        working-directory: backend
-        run: ./gradlew bootJar
-
-      - name: Start API
-        working-directory: backend
+      # The API is healthy only after the demo data has loaded.
+      - name: Start the stack
         run: |
-          jar="$(ls build/libs/*.jar | grep -v -- '-plain.jar$')"
-          nohup java -jar "$jar" > "$RUNNER_TEMP/api.log" 2>&1 &
+          docker compose -f infra/docker-compose.yml --profile app \
+            up -d --no-build --wait --wait-timeout 300
 
       - uses: pnpm/action-setup@v6
 
@@ -67,29 +81,19 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Build web
-        run: pnpm --filter @isg/web build
-
-      - name: Start web
-        run: nohup pnpm --filter @isg/web start > "$RUNNER_TEMP/web.log" 2>&1 &
-
-      # The API is healthy only after the demo data has loaded.
-      - name: Wait for API and web
-        run: |
-          for _ in $(seq 1 90); do
-            if curl -sf http://localhost:8080/actuator/health > /dev/null \
-              && curl -sf http://localhost:3000/giris > /dev/null; then
-              exit 0
-            fi
-            sleep 2
-          done
-          echo "::error::API or web did not start in 3 minutes."
-          tail -n 80 "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/web.log"
-          exit 1
-
       # The Chrome installed on the runner (channel "chrome" in playwright.config.ts).
       - name: End-to-end tests
         run: pnpm --filter @isg/web e2e
+
+      - name: Collect logs
+        if: failure()
+        run: |
+          mkdir -p logs
+          docker compose -f infra/docker-compose.yml --profile app ps -a > logs/services.txt
+          for service in api web postgres seaweedfs; do
+            docker compose -f infra/docker-compose.yml --profile app logs --no-color "$service" \
+              > "logs/$service.log" 2>&1
+          done
 
       - name: Upload report and logs
         if: failure()
@@ -99,6 +103,25 @@ jobs:
           path: |
             web/playwright-report
             web/test-results
-            ${{ runner.temp }}/api.log
-            ${{ runner.temp }}/web.log
+            logs
           retention-days: 7
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Only images that passed the scenarios above are published.
+      - name: Publish images
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          short="${GITHUB_SHA::7}"
+          for image in truncgil-isg-api truncgil-isg-web; do
+            for tag in latest "sha-$short"; do
+              docker tag "$REGISTRY/$image:ci" "$REGISTRY/$image:$tag"
+              docker push "$REGISTRY/$image:$tag"
+            done
+          done
