@@ -9,6 +9,8 @@ export default defineConfig({
   testDir: "e2e",
   outputDir: "test-results",
   forbidOnly: !!process.env.CI,
+  // The CI runner draws maps in software, which slows every step down.
+  timeout: process.env.CI ? 90_000 : 30_000,
   retries: process.env.CI ? 1 : 0,
   // One API and one database behind every test: they run one after another.
   workers: 1,
@@ -21,6 +23,10 @@ export default defineConfig({
     timezoneId: "Europe/Istanbul",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // Maps draw with WebGL; the CI runner has no graphics card and needs the software renderer.
+    launchOptions: process.env.CI
+      ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }
+      : {},
   },
   projects: [
     { name: "sign-in", testMatch: /auth\.setup\.ts/ },
