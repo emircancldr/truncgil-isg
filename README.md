@@ -622,6 +622,11 @@ Başka bir adresteki paneli denemek için `E2E_BASE_URL` ver. API aynı adresten
 giriş kabul ettiği için her demo kullanıcısı bir kez giriş yapar; oturumlar `web/e2e/.auth`
 klasöründe saklanır ve geçerli oldukları sürece sonraki çalıştırmalarda da kullanılır.
 
+`accessibility.spec.ts` her rolün ana sayfalarını axe ile WCAG 2.2 AA kurallarına göre tarar:
+önce bilgisayar genişliğinde açık temada, sonra telefon genişliğinde koyu temada. Telefonda yana
+kaydırma olmamasını, ilk Tab'da "Ana içeriğe geç" bağlantısının gelmesini ve mobil menünün odağı
+içinde tutup kapanınca açma düğmesine geri vermesini de denetler.
+
 CI'da `e2e` iş akışı her PR'da API ve web imajlarını derler, onları compose `app` profiliyle demo
 verisi yüklenmiş hâlde başlatır ve aynı testleri çalıştırır. Bir test düşerse Playwright raporu,
 ekran görüntüleri ve servis kayıtları `e2e-report` adıyla iner. `main`'e birleşmede testlerden geçen
