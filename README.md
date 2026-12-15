@@ -580,6 +580,26 @@ Excel ve kapanış formunu indirir.
 </details>
 
 <details>
+<summary><b>Docker imajlarıyla çalıştırma</b></summary>
+
+API ([backend/Dockerfile](backend/Dockerfile)) ve web paneli ([web/Dockerfile](web/Dockerfile)) için
+imajlar vardır. Compose dosyasının `app` profili ikisini veritabanı ve depolamayla birlikte başlatır;
+JDK, Node.js ya da pnpm gerekmez. Kök dizinde:
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.yml --profile app up -d --build --wait
+```
+
+Panel <http://localhost:3000> adresinde açılır. Demo verisi için `.env` içinde
+`SPRING_PROFILES_ACTIVE=local,demo` ve `DEMO_PASSWORD` ver. `--build` imajları yerelde derler;
+onu kaldırırsan `main` dalından GitHub Container Registry'ye gönderilen son imajlar
+(`ghcr.io/emircancldr/truncgil-isg-api` ve `-web`) kullanılır. Bağlantı noktaları `API_PORT`,
+`WEB_PORT`, `POSTGRES_PORT` ve `S3_PORT` ile değiştirilebilir; geliştirme sunucuları açıkken
+`--profile app` çakışmasın diye bunları kullan.
+
+</details>
+
+<details>
 <summary><b>Testler ve API sözleşmesi</b></summary>
 
 ```bash
