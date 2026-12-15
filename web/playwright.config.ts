@@ -9,7 +9,7 @@ export default defineConfig({
   testDir: "e2e",
   outputDir: "test-results",
   forbidOnly: !!process.env.CI,
-  // The CI runner draws maps in software, which slows every step down.
+  // The CI runner draws the glass effects on its CPU, which slows every step down.
   timeout: process.env.CI ? 90_000 : 30_000,
   expect: { timeout: process.env.CI ? 20_000 : 5_000 },
   retries: process.env.CI ? 1 : 0,
@@ -24,10 +24,11 @@ export default defineConfig({
     timezoneId: "Europe/Istanbul",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
-    // Maps draw with WebGL; the CI runner has no graphics card and needs the software renderer.
-    launchOptions: process.env.CI
-      ? { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }
-      : {},
+    // Animations end at once, so steps need not wait for things to settle; slow CPUs gain most.
+    reducedMotion: "reduce",
+    // The CI runner has no graphics card. Maps then show their fallback and the form takes the
+    // place from the GPS, which the scenarios use anyway; drawing WebGL in software was slower.
+    launchOptions: process.env.CI ? { args: ["--disable-gpu"] } : {},
   },
   projects: [
     { name: "sign-in", testMatch: /auth\.setup\.ts/ },
