@@ -91,7 +91,7 @@ export function StepWhat({
           <p
             className={cn(
               "text-sm",
-              needsPhoto && !hasPhoto ? "text-primary" : "text-muted-foreground",
+              needsPhoto && !hasPhoto ? "text-primary-text" : "text-muted-foreground",
             )}
           >
             {needsPhoto ? t("media.required") : t("media.optional")}

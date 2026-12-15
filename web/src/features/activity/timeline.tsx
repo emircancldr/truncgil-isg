@@ -138,7 +138,7 @@ function TimelineItem({
     return (
       <li className="relative">
         <span
-          className="absolute top-1 -left-[22px] grid size-[15px] place-items-center rounded-full bg-card text-primary ring-4 ring-card"
+          className="absolute top-1 -left-[22px] grid size-[15px] place-items-center rounded-full bg-card text-primary-text ring-4 ring-card"
           aria-hidden
         >
           <MessageSquare className="size-3" />

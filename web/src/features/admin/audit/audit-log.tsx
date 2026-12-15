@@ -72,7 +72,7 @@ export function AuditLog() {
           <button
             type="button"
             onClick={() => show(entry)}
-            className="rounded text-left font-medium hover:text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+            className="rounded text-left font-medium hover:text-primary-text hover:underline focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
           >
             {text.action(entry.action)}
           </button>

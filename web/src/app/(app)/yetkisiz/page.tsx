@@ -20,7 +20,7 @@ export default function ForbiddenPage() {
         <p className="text-muted-foreground">{t("body")}</p>
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-text hover:underline"
         >
           <ArrowLeft className="size-4" aria-hidden />
           {t("back")}

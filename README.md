@@ -580,6 +580,26 @@ Excel ve kapanış formunu indirir.
 </details>
 
 <details>
+<summary><b>Docker imajlarıyla çalıştırma</b></summary>
+
+API ([backend/Dockerfile](backend/Dockerfile)) ve web paneli ([web/Dockerfile](web/Dockerfile)) için
+imajlar vardır. Compose dosyasının `app` profili ikisini veritabanı ve depolamayla birlikte başlatır;
+JDK, Node.js ya da pnpm gerekmez. Kök dizinde:
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.yml --profile app up -d --build --wait
+```
+
+Panel <http://localhost:3000> adresinde açılır. Demo verisi için `.env` içinde
+`SPRING_PROFILES_ACTIVE=local,demo` ve `DEMO_PASSWORD` ver. `--build` imajları yerelde derler;
+onu kaldırırsan `main` dalından GitHub Container Registry'ye gönderilen son imajlar
+(`ghcr.io/emircancldr/truncgil-isg-api` ve `-web`) kullanılır. Bağlantı noktaları `API_PORT`,
+`WEB_PORT`, `POSTGRES_PORT` ve `S3_PORT` ile değiştirilebilir; geliştirme sunucuları açıkken
+`--profile app` çakışmasın diye bunları kullan.
+
+</details>
+
+<details>
 <summary><b>Testler ve API sözleşmesi</b></summary>
 
 ```bash
@@ -590,6 +610,27 @@ cd backend
 
 Testcontainers testleri Docker çalışmıyorsa atlanır; CI'da her zaman çalışır. Web tarafında kök
 dizinde `pnpm test`, `pnpm lint`, `pnpm typecheck` ve `pnpm format:check` çalışır.
+
+Uçtan uca testler (Playwright, `web/e2e`) demo verisiyle çalışan API'ye ve web paneline bağlanır.
+Bilgisayarda kurulu Chrome'u kullanır. API ve `pnpm dev` açıkken `web` klasöründe:
+
+```bash
+DEMO_PASSWORD='<demo şifresi>' pnpm e2e
+```
+
+Başka bir adresteki paneli denemek için `E2E_BASE_URL` ver. API aynı adresten dakikada en fazla 10
+giriş kabul ettiği için her demo kullanıcısı bir kez giriş yapar; oturumlar `web/e2e/.auth`
+klasöründe saklanır ve geçerli oldukları sürece sonraki çalıştırmalarda da kullanılır.
+
+`accessibility.spec.ts` her rolün ana sayfalarını axe ile WCAG 2.2 AA kurallarına göre tarar:
+önce bilgisayar genişliğinde açık temada, sonra telefon genişliğinde koyu temada. Telefonda yana
+kaydırma olmamasını, ilk Tab'da "Ana içeriğe geç" bağlantısının gelmesini ve mobil menünün odağı
+içinde tutup kapanınca açma düğmesine geri vermesini de denetler.
+
+CI'da `e2e` iş akışı her PR'da API ve web imajlarını derler, onları compose `app` profiliyle demo
+verisi yüklenmiş hâlde başlatır ve aynı testleri çalıştırır. Bir test düşerse Playwright raporu,
+ekran görüntüleri ve servis kayıtları `e2e-report` adıyla iner. `main`'e birleşmede testlerden geçen
+imajlar `latest` ve `sha-<commit>` etiketleriyle GitHub Container Registry'ye gönderilir.
 
 `docs/api/openapi.yaml` dondurulmuş API sözleşmesidir; `OpenApiContractTest` çalışan API'nin
 sözleşmesini bu dosyayla karşılaştırır ve fark varsa test kırılır. API'yi bilerek değiştirdiysen

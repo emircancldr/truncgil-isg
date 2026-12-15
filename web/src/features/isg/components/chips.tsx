@@ -8,7 +8,7 @@ const chip =
 const PRIORITY: Record<string, string> = {
   P1: "bg-red-500/12 text-red-700 ring-red-500/30 dark:text-red-300",
   P2: "bg-orange-500/12 text-orange-700 ring-orange-500/30 dark:text-orange-300",
-  P3: "bg-amber-500/12 text-amber-700 ring-amber-500/25 dark:text-amber-300",
+  P3: "bg-amber-500/12 text-amber-800 ring-amber-500/25 dark:text-amber-300",
   P4: "bg-sky-500/12 text-sky-700 ring-sky-500/25 dark:text-sky-300",
 };
 
@@ -30,7 +30,7 @@ const WORK_ORDER: Record<string, string> = {
   OPEN: "bg-sky-500/12 text-sky-700 ring-sky-500/25 dark:text-sky-300",
   ASSIGNED: "bg-indigo-500/12 text-indigo-700 ring-indigo-500/25 dark:text-indigo-300",
   IN_PROGRESS: "bg-brand-orange/12 text-brand-orange ring-brand-orange/25",
-  ON_HOLD: "bg-amber-500/12 text-amber-700 ring-amber-500/25 dark:text-amber-300",
+  ON_HOLD: "bg-amber-500/12 text-amber-800 ring-amber-500/25 dark:text-amber-300",
   RESOLVED: "bg-violet-500/12 text-violet-700 ring-violet-500/25 dark:text-violet-300",
   RETURNED: "bg-rose-500/12 text-rose-700 ring-rose-500/25 dark:text-rose-300",
   CLOSED: "bg-emerald-500/12 text-emerald-700 ring-emerald-500/25 dark:text-emerald-300",

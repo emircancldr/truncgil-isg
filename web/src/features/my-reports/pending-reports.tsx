@@ -59,7 +59,7 @@ export function PendingReports() {
                   "inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
                   entry.state === "failed"
                     ? "bg-destructive/10 text-destructive"
-                    : "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+                    : "bg-amber-500/15 text-amber-800 dark:text-amber-300",
                 )}
               >
                 {entry.state === "sending" ? (

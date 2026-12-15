@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
   // The shared API client is TypeScript source in the workspace.
   transpilePackages: ["@isg/api-client"],
   poweredByHeader: false,
+  // The Docker image (web/Dockerfile) sets NEXT_OUTPUT=standalone: a server.js with only the
+  // files it needs. `next start` and `next dev` keep the usual output.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   // `pnpm dev` behind the local HTTPS proxy (infra/caddy) is reached by the computer's network
   // address; list it in DEV_ORIGINS (comma separated hostnames, e.g. 192.168.1.20).
   allowedDevOrigins: (process.env.DEV_ORIGINS ?? "")

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const STYLES: Record<string, string> = {
   SUBMITTED: "bg-sky-500/12 text-sky-700 ring-sky-500/25 dark:text-sky-300",
-  UNDER_REVIEW: "bg-amber-500/12 text-amber-700 ring-amber-500/25 dark:text-amber-300",
+  UNDER_REVIEW: "bg-amber-500/12 text-amber-800 ring-amber-500/25 dark:text-amber-300",
   CONVERTED: "bg-brand-orange/12 text-brand-orange ring-brand-orange/25",
   DUPLICATE: "bg-violet-500/12 text-violet-700 ring-violet-500/25 dark:text-violet-300",
   REJECTED: "bg-foreground/8 text-muted-foreground ring-foreground/15",

@@ -13,6 +13,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState } from "react";
 
 import { GlassCard } from "@/components/liquid-glass";
+import { LoadError } from "@/components/load-error";
 import { field } from "@/features/isg/queue/queue-toolbar";
 import { cn } from "@/lib/utils";
 
@@ -103,9 +104,14 @@ export function Dashboard() {
       </header>
 
       {summary.isError || trends.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("loadError")}
-        </p>
+        <LoadError
+          message={t("loadError")}
+          onRetry={() => {
+            if (summary.isError) void summary.refetch();
+            if (trends.isError) void trends.refetch();
+          }}
+          retrying={summary.isFetching || trends.isFetching}
+        />
       ) : null}
 
       <KeyFigures summary={data} pending={summary.isPending} />
@@ -121,7 +127,7 @@ export function Dashboard() {
             />
           </>
         ) : (
-          <Empty pending={trends.isPending} />
+          <Empty pending={trends.isPending} failed={trends.isError} />
         )}
       </Section>
 
@@ -131,17 +137,20 @@ export function Dashboard() {
             title={t("by.unit")}
             slices={data?.distributions?.byUnit}
             pending={summary.isPending}
+            failed={summary.isError}
           />
         ) : null}
         <Distribution
           title={t("by.location")}
           slices={data?.distributions?.byLocation}
           pending={summary.isPending}
+          failed={summary.isError}
         />
         <Distribution
           title={t("by.category")}
           slices={data?.distributions?.byCategory}
           pending={summary.isPending}
+          failed={summary.isError}
         />
       </div>
     </div>
@@ -170,12 +179,15 @@ function Section({
   );
 }
 
-function Empty({ pending }: { pending: boolean }) {
+/** Where a chart would be: loading, the data that did not arrive, or a period with none. */
+function Empty({ pending, failed = false }: { pending: boolean; failed?: boolean }) {
   const t = useTranslations("analytics.dashboard");
   return pending ? (
     <div className="h-40 animate-pulse rounded-2xl bg-foreground/5" aria-hidden />
   ) : (
-    <p className="py-8 text-center text-sm text-muted-foreground">{t("empty")}</p>
+    <p className="py-8 text-center text-sm text-muted-foreground">
+      {failed ? t("unavailable") : t("empty")}
+    </p>
   );
 }
 
@@ -183,10 +195,12 @@ function Distribution({
   title,
   slices,
   pending,
+  failed,
 }: {
   title: string;
   slices: readonly Slice[] | undefined;
   pending: boolean;
+  failed: boolean;
 }) {
   const t = useTranslations("analytics.dashboard");
   const rows = rankedRows(slices, { other: t("other"), unnamed: t("unnamed") });
@@ -202,7 +216,7 @@ function Distribution({
           />
         </>
       ) : (
-        <Empty pending={pending} />
+        <Empty pending={pending} failed={failed} />
       )}
     </Section>
   );

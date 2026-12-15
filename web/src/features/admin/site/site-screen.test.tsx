@@ -151,7 +151,7 @@ describe("SiteScreen", () => {
     renderWithApp(<SiteScreen />);
     for (const [open, leave] of [
       ["Yeni alan", "Vazgeç"],
-      ["Bina 1 kaydını aç", "Geri"],
+      [/^Bina 1 Bina/, "Geri"],
     ]) {
       press(open);
       expect(screen.queryByRole("heading", { name: "Alanlar" })).toBeNull();

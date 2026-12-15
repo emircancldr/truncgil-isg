@@ -30,7 +30,7 @@ export function ImportWizard() {
       <header className="flex animate-rise-in flex-col gap-2">
         <Link
           href="/yonetim/kullanicilar"
-          className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary-text hover:underline"
         >
           <ArrowLeft className="size-4" aria-hidden />
           {t("back")}

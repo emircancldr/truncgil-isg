@@ -151,7 +151,7 @@ function EquipmentField({
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">{t("equipment")}</span>
         <div className="flex items-center gap-3 rounded-2xl border border-primary/40 bg-primary/5 px-4 py-3">
-          <Wrench className="size-4 text-primary" aria-hidden />
+          <Wrench className="size-4 text-primary-text" aria-hidden />
           <span className="flex-1 text-sm font-medium">{value.name}</span>
           <button
             type="button"

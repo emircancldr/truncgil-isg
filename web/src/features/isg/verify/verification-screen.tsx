@@ -14,6 +14,7 @@ import Link from "next/link";
 import { use, type ReactNode } from "react";
 
 import { GlassCard } from "@/components/liquid-glass";
+import { LoadError } from "@/components/load-error";
 
 import { PriorityChip, WorkOrderStatusChip } from "../components/chips";
 import { MediaGallery } from "../components/media-gallery";
@@ -29,7 +30,7 @@ export function VerificationScreen({ params }: { params: Promise<{ id: string }>
   const { id } = use(params);
   const t = useTranslations("isg.verify");
   const format = useFormatter();
-  const { data, isPending, error } = useGetWorkOrder(id);
+  const { data, isPending, error, isFetching, refetch } = useGetWorkOrder(id);
   const workOrder = data?.data;
   const origin = workOrder?.reports?.find((r) => r.linkType === "ORIGIN")?.reportId;
   const report = useGetReport(origin ?? "", { query: { enabled: Boolean(origin) } });
@@ -38,7 +39,7 @@ export function VerificationScreen({ params }: { params: Promise<{ id: string }>
   const back = (
     <Link
       href="/isg/dogrulama"
-      className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+      className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary-text hover:underline"
     >
       <ArrowLeft className="size-4" aria-hidden />
       {t("back")}
@@ -57,9 +58,15 @@ export function VerificationScreen({ params }: { params: Promise<{ id: string }>
     return (
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
         {back}
-        <p className="text-muted-foreground">
-          {error instanceof ApiError && error.status === 404 ? t("notFound") : t("loadError")}
-        </p>
+        {error instanceof ApiError && error.status === 404 ? (
+          <p className="text-muted-foreground">{t("notFound")}</p>
+        ) : (
+          <LoadError
+            message={t("loadError")}
+            onRetry={() => void refetch()}
+            retrying={isFetching}
+          />
+        )}
       </div>
     );
   }
@@ -123,10 +130,10 @@ export function VerificationScreen({ params }: { params: Promise<{ id: string }>
         </Side>
       </section>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <GlassCard className="flex flex-col gap-3 rounded-[28px] p-5 sm:p-6">
           <h2 className="flex items-center gap-1.5 text-sm font-semibold">
-            <History className="size-4 text-primary" aria-hidden />
+            <History className="size-4 text-primary-text" aria-hidden />
             {t("history")}
           </h2>
           {workOrder.interimMeasure ? (

@@ -8,6 +8,7 @@ import Link from "next/link";
 import { use } from "react";
 
 import { GlassCard } from "@/components/liquid-glass";
+import { LoadError } from "@/components/load-error";
 import { Timeline } from "@/features/activity/timeline";
 
 import { StatusChip } from "./status-chip";
@@ -22,13 +23,13 @@ export function ReportDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const t = useTranslations();
   const format = useFormatter();
-  const { data, isPending, error } = useGetReport(id);
+  const { data, isPending, error, isFetching, refetch } = useGetReport(id);
   const report = data?.data;
 
   const back = (
     <Link
       href="/bildirimlerim"
-      className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+      className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary-text hover:underline"
     >
       <ArrowLeft className="size-4" aria-hidden />
       {t("myReports.detail.back")}
@@ -47,11 +48,15 @@ export function ReportDetail({ params }: { params: Promise<{ id: string }> }) {
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
         {back}
-        <p className="text-muted-foreground">
-          {error instanceof ApiError && error.status === 404
-            ? t("myReports.detail.notFound")
-            : t("myReports.loadError")}
-        </p>
+        {error instanceof ApiError && error.status === 404 ? (
+          <p className="text-muted-foreground">{t("myReports.detail.notFound")}</p>
+        ) : (
+          <LoadError
+            message={t("myReports.loadError")}
+            onRetry={() => void refetch()}
+            retrying={isFetching}
+          />
+        )}
       </div>
     );
   }
@@ -121,7 +126,7 @@ export function ReportDetail({ params }: { params: Promise<{ id: string }> }) {
         {coordinates ? (
           <section className="flex flex-col gap-2.5">
             <h2 className="flex items-center gap-1.5 text-sm font-semibold">
-              <MapPin className="size-4 text-primary" aria-hidden />
+              <MapPin className="size-4 text-primary-text" aria-hidden />
               {t("myReports.detail.location")}
             </h2>
             <div className="h-56 overflow-hidden rounded-[20px] ring-1 ring-border/70">
@@ -143,7 +148,7 @@ export function ReportDetail({ params }: { params: Promise<{ id: string }> }) {
 
       <GlassCard className="flex animate-rise-in flex-col gap-4 rounded-[28px] p-5 [animation-delay:120ms] sm:p-6">
         <h2 className="flex items-center gap-1.5 text-sm font-semibold">
-          <History className="size-4 text-primary" aria-hidden />
+          <History className="size-4 text-primary-text" aria-hidden />
           {t("activity.title")}
         </h2>
         <Timeline subject="report" id={report.id ?? id} />

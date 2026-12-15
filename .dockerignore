@@ -1,0 +1,16 @@
+# Context of web/Dockerfile (the repository root): only the pnpm workspace is needed.
+.git
+.github
+**/.env
+**/.env.*
+**/node_modules
+**/.next
+backend
+mobile
+infra
+docs
+web/test-results
+web/playwright-report
+web/e2e/.auth
+*.md
+daily_plan.md

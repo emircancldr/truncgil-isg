@@ -9,7 +9,7 @@ import { waitingLevel, waitingParts } from "../waiting";
 
 const TONE = {
   fresh: "text-muted-foreground",
-  aging: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
+  aging: "bg-amber-500/12 text-amber-800 dark:text-amber-300",
   late: "bg-destructive/10 text-destructive",
 } as const;
 

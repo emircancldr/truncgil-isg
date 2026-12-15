@@ -57,7 +57,7 @@ export function useUserColumns({
             type="button"
             aria-label={t("open", { name: fullName })}
             onClick={() => onOpen(id)}
-            className="rounded text-left font-medium hover:text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+            className="rounded text-left font-medium hover:text-primary-text hover:underline focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
           >
             {fullName}
           </button>

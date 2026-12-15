@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { GlassButton, GlassCard, GlassTabs } from "@/components/liquid-glass";
+import { LoadError } from "@/components/load-error";
 import { PriorityChip, WorkOrderStatusChip } from "@/features/isg/components/chips";
 
 import { DueLabel } from "./due-label";
@@ -38,7 +39,9 @@ export function TaskList() {
   const page = result.data?.data;
   const items = page?.content ?? [];
   const total = page?.totalElements ?? 0;
-  const loading = result.isPending || me.isPending;
+  const failed = result.isError || me.isError;
+  // A failed "me" leaves the list waiting for an id it will never get: that is not loading.
+  const loading = !failed && (result.isPending || me.isPending);
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
@@ -59,14 +62,16 @@ export function TaskList() {
           ]}
         />
         <p className="text-sm text-muted-foreground" aria-live="polite">
-          {loading ? " " : t("count", { count: total })}
+          {page ? t("count", { count: total }) : " "}
         </p>
       </header>
 
-      {result.isError || me.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("loadError")}
-        </p>
+      {failed ? (
+        <LoadError
+          message={t("loadError")}
+          onRetry={() => void (me.isError ? me.refetch() : result.refetch())}
+          retrying={me.isFetching || result.isFetching}
+        />
       ) : null}
 
       {loading ? (
@@ -75,7 +80,7 @@ export function TaskList() {
             <div key={i} className="h-24 animate-pulse rounded-[22px] bg-foreground/5" />
           ))}
         </div>
-      ) : items.length === 0 ? (
+      ) : failed && items.length === 0 ? null : items.length === 0 ? (
         <GlassCard className="flex animate-rise-in flex-col items-center gap-4 rounded-[28px] p-10 text-center">
           <span className="grid size-14 place-items-center rounded-2xl bg-accent text-accent-foreground">
             <ClipboardCheck className="size-7" aria-hidden />
@@ -114,7 +119,7 @@ export function TaskList() {
                     </p>
                   </div>
                   <ChevronRight
-                    className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                    className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-text"
                     aria-hidden
                   />
                 </GlassCard>

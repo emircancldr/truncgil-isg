@@ -71,7 +71,7 @@ function PrintBar({ areas, equipment }: { areas: Picks; equipment: Picks }) {
               areas.clear();
               equipment.clear();
             }}
-            className="rounded text-sm font-medium text-primary hover:underline"
+            className="rounded text-sm font-medium text-primary-text hover:underline"
           >
             {t("clear")}
           </button>

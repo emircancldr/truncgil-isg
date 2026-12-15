@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 
 import { Backdrop } from "@/components/brand/backdrop";
@@ -16,8 +17,18 @@ import {
  * here so the glass sidebar stays sharp while people work.
  */
 export default function AppLayout({ children }: LayoutProps<"/">) {
+  const t = useTranslations("nav");
   return (
-    <div className="relative flex min-h-dvh">
+    // Clipping, not hiding: glass effects bleed a few pixels past the screen edge on phones,
+    // and a clip keeps the sticky top bar working where overflow-hidden would not.
+    <div className="relative flex min-h-dvh overflow-x-clip">
+      {/* Keyboard users skip the menu with the first Tab (WCAG 2.4.1). */}
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-xl bg-background px-4 py-2 font-medium text-foreground shadow-lg ring-ring focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:ring-2"
+      >
+        {t("skip")}
+      </a>
       <Backdrop still />
       <QueueSync />
       <NotificationLive />
@@ -28,7 +39,13 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<TopbarSkeleton />}>
           <Topbar />
         </Suspense>
-        <main className="flex-1 px-4 pt-4 pb-10 sm:px-6 lg:px-8 lg:pt-2">{children}</main>
+        <main
+          id="main"
+          tabIndex={-1}
+          className="flex-1 px-4 pt-4 pb-10 outline-none sm:px-6 lg:px-8 lg:pt-2"
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

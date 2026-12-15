@@ -68,7 +68,7 @@ export function SiteScreen() {
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("intro")}</p>
       </header>
-      <div className="grid items-start gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <GlassCard className="order-last flex animate-rise-in flex-col gap-4 rounded-[28px] p-5 lg:order-first">
           {sitesQuery.isError || tree.isError ? (
             <p role="alert" className="text-sm text-destructive">

@@ -121,7 +121,9 @@ const ACTION =
  */
 const LOOK = {
   quiet: 'bg-current/10 hover:bg-current/15',
-  solid: 'bg-[#0088ff] text-white hover:brightness-95 group-data-[glass-tone=dark]/glass:bg-[#0091ff] group-data-[glass-tone=dark]/glass:hover:brightness-110',
+  // Local change: the app's primary red instead of systemBlue. White on #0088ff is 3.4:1,
+  // under the 4.5:1 WCAG 1.4.3 asks of 15 px text; the primary token is tuned to pass.
+  solid: 'bg-primary text-primary-foreground hover:brightness-95 group-data-[glass-tone=dark]/glass:hover:brightness-110',
   // The soft button's grey under red words (`current` would be red here): the pane's ink at 10%.
   destructive:
     'bg-neutral-900/10 text-[#ff383c] hover:bg-neutral-900/15 group-data-[glass-tone=dark]/glass:bg-white/10 group-data-[glass-tone=dark]/glass:text-[#ff4245] group-data-[glass-tone=dark]/glass:hover:bg-white/15',

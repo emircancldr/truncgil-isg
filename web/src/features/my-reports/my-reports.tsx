@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { GlassButton, GlassCard } from "@/components/liquid-glass";
+import { LoadError } from "@/components/load-error";
 
 import { PendingReports } from "./pending-reports";
 import { StatusChip } from "./status-chip";
@@ -18,7 +19,7 @@ export function MyReports() {
   const t = useTranslations();
   const format = useFormatter();
   const [size, setSize] = useState(PAGE);
-  const { data, isPending, isError, fetchStatus } = useListMyReports(
+  const { data, isPending, isError, isFetching, fetchStatus, refetch } = useListMyReports(
     { page: 0, size },
     { query: { placeholderData: (previous) => previous } },
   );
@@ -45,7 +46,13 @@ export function MyReports() {
 
       <PendingReports />
 
-      {isError ? <p className="text-sm text-destructive">{t("myReports.loadError")}</p> : null}
+      {isError ? (
+        <LoadError
+          message={t("myReports.loadError")}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
+      ) : null}
 
       {isPending && fetchStatus === "paused" ? (
         <p className="rounded-[22px] border border-border/70 bg-card/60 p-4 text-sm text-muted-foreground backdrop-blur">
@@ -57,7 +64,7 @@ export function MyReports() {
             <div key={i} className="h-24 animate-pulse rounded-[22px] bg-foreground/5" />
           ))}
         </div>
-      ) : reports.length === 0 ? (
+      ) : isError && reports.length === 0 ? null : reports.length === 0 ? (
         <GlassCard className="flex animate-rise-in flex-col items-center gap-4 rounded-[28px] p-10 text-center">
           <span className="grid size-14 place-items-center rounded-2xl bg-accent text-accent-foreground">
             <ClipboardList className="size-7" aria-hidden />
@@ -65,7 +72,7 @@ export function MyReports() {
           <p className="text-muted-foreground">{t("myReports.empty")}</p>
           <Link
             href="/bildirimler/yeni"
-            className="text-sm font-semibold text-primary hover:underline"
+            className="text-sm font-semibold text-primary-text hover:underline"
           >
             {t("myReports.emptyCta")}
           </Link>
@@ -111,7 +118,7 @@ export function MyReports() {
                     </p>
                   </div>
                   <ChevronRight
-                    className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                    className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-text"
                     aria-hidden
                   />
                 </GlassCard>

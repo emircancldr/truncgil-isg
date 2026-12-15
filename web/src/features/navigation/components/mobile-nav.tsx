@@ -18,6 +18,7 @@ export function MobileNav({ sections }: { sections: MenuSection[] }) {
   const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   // The drawer goes to <body>: the header's backdrop blur would otherwise trap a fixed element.
   const mounted = useHydrated();
 
@@ -25,13 +26,22 @@ export function MobileNav({ sections }: { sections: MenuSection[] }) {
     if (!open) {
       return;
     }
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      } else if (event.key === "Tab") {
+        keepFocusInside(panel.current, event);
+      }
+    };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     panel.current?.querySelector<HTMLElement>("a")?.focus();
+    const opener = trigger.current;
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      // Keyboard users carry on from the button that opened the menu.
+      opener?.focus();
     };
   }, [open]);
 
@@ -42,6 +52,8 @@ export function MobileNav({ sections }: { sections: MenuSection[] }) {
         open ? "pointer-events-auto" : "pointer-events-none",
       )}
       aria-hidden={!open}
+      // Closed, its links must not take keyboard focus either.
+      inert={!open}
     >
       <div
         onClick={() => setOpen(false)}
@@ -84,6 +96,7 @@ export function MobileNav({ sections }: { sections: MenuSection[] }) {
   return (
     <>
       <button
+        ref={trigger}
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t("open")}
@@ -95,4 +108,24 @@ export function MobileNav({ sections }: { sections: MenuSection[] }) {
       {mounted ? createPortal(drawer, document.body) : null}
     </>
   );
+}
+
+/** Tab and Shift+Tab go round the open drawer instead of leaving it for the page behind. */
+function keepFocusInside(container: HTMLElement | null, event: KeyboardEvent) {
+  const items = container?.querySelectorAll<HTMLElement>(
+    'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+  );
+  if (!items?.length) {
+    return;
+  }
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement;
+  if (event.shiftKey && (active === first || !container?.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !container?.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
 }

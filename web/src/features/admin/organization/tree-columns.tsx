@@ -35,7 +35,7 @@ export function useTreeColumns<T extends Item>({
             onClick={() => onOpen(id)}
             aria-label={t("open", { name })}
             className={cn(
-              "rounded text-left font-medium hover:text-primary hover:underline",
+              "rounded text-left font-medium hover:text-primary-text hover:underline",
               focusRing,
               !active && "text-muted-foreground",
             )}
@@ -69,7 +69,7 @@ export function useTreeColumns<T extends Item>({
             aria-label={t("addUnder", { name })}
             title={t("addUnder", { name })}
             className={cn(
-              "grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-primary/10 hover:text-primary",
+              "grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-primary/10 hover:text-primary-text",
               focusRing,
             )}
           >

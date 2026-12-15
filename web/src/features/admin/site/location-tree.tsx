@@ -59,7 +59,6 @@ export function LocationTree({
               <button
                 type="button"
                 onClick={() => onOpen(id)}
-                aria-label={tRecord("open", { name })}
                 className={cn("min-w-0 flex-1 rounded-xl px-1.5 py-2 text-left", focusRing)}
               >
                 <span
@@ -69,7 +68,8 @@ export function LocationTree({
                   )}
                 >
                   {name}
-                </span>
+                </span>{" "}
+                {/* The space keeps the name and the details apart in the button's spoken name. */}
                 <span className="block text-xs text-muted-foreground">
                   {[
                     type ? t(`types.${type}`) : null,
@@ -87,7 +87,7 @@ export function LocationTree({
                   aria-label={tRecord("addUnder", { name })}
                   title={tRecord("addUnder", { name })}
                   className={cn(
-                    "grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-primary/10 hover:text-primary",
+                    "grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-primary/10 hover:text-primary-text",
                     focusRing,
                   )}
                 >

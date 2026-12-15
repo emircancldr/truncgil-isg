@@ -15,9 +15,10 @@ import {
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Inbox, Paperclip } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 
 import { GlassButton, GlassCard } from "@/components/liquid-glass";
+import { LoadError } from "@/components/load-error";
 import { StatusChip } from "@/features/my-reports/status-chip";
 import { cn } from "@/lib/utils";
 
@@ -56,8 +57,13 @@ export function ReviewQueue() {
   const searchParams = useSearchParams();
   const filters = useMemo(() => readFilters(new URLSearchParams(searchParams)), [searchParams]);
 
+  // Set once a report is opened. The list stays on screen until the report's page is ready, and
+  // a search typed just before would otherwise send the user back to the list.
+  const leaving = useRef(false);
+
   const update = useCallback(
     (next: Partial<QueueFilters>) => {
+      if (leaving.current) return;
       // Any filter other than the page starts again on the first page.
       const merged = { ...filters, page: 0, ...next };
       const query = writeFilters(merged);
@@ -140,7 +146,11 @@ export function ReviewQueue() {
   });
 
   const total = page?.totalElements ?? 0;
-  const open = (id?: string) => id && router.push(`/isg/degerlendirme/${id}`);
+  const open = (id?: string) => {
+    if (!id) return;
+    leaving.current = true;
+    router.push(`/isg/degerlendirme/${id}`);
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
@@ -150,7 +160,7 @@ export function ReviewQueue() {
             {t("isg.queue.title")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {result.isPending ? " " : t("isg.queue.count", { count: total })}
+            {result.data ? t("isg.queue.count", { count: total }) : " "}
           </p>
         </div>
       </header>
@@ -158,9 +168,11 @@ export function ReviewQueue() {
       <QueueToolbar filters={filters} onChange={update} />
 
       {result.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t("isg.queue.loadError")}
-        </p>
+        <LoadError
+          message={t("isg.queue.loadError")}
+          onRetry={() => void result.refetch()}
+          retrying={result.isFetching}
+        />
       ) : null}
 
       <GlassCard className="animate-rise-in overflow-hidden rounded-[28px] p-0 [animation-delay:80ms]">
@@ -250,7 +262,8 @@ export function ReviewQueue() {
           </table>
         </div>
 
-        {!result.isPending && total === 0 ? (
+        {/* "All done" must not stand in for a list that did not load. */}
+        {!result.isPending && !result.isError && total === 0 ? (
           <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
             <span className="grid size-14 place-items-center rounded-2xl bg-accent text-accent-foreground">
               <Inbox className="size-7" aria-hidden />

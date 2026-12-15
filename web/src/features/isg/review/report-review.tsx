@@ -8,6 +8,7 @@ import Link from "next/link";
 import { use, type ReactNode } from "react";
 
 import { GlassCard } from "@/components/liquid-glass";
+import { LoadError } from "@/components/load-error";
 import { StatusChip } from "@/features/my-reports/status-chip";
 
 import { MediaGallery } from "../components/media-gallery";
@@ -27,14 +28,14 @@ type Props = { params: Promise<{ id: string }> };
 export function ReportReview({ params }: Props) {
   const { id } = use(params);
   const t = useTranslations();
-  const { data, isPending, error } = useGetReport(id);
+  const { data, isPending, error, isFetching, refetch } = useGetReport(id);
   const sites = useListCatalogSites({ query: { staleTime: 10 * 60_000 } });
   const report = data?.data;
 
   const back = (
     <Link
       href="/isg/degerlendirme"
-      className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+      className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary-text hover:underline"
     >
       <ArrowLeft className="size-4" aria-hidden />
       {t("isg.review.back")}
@@ -53,11 +54,15 @@ export function ReportReview({ params }: Props) {
     return (
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
         {back}
-        <p className="text-muted-foreground">
-          {error instanceof ApiError && error.status === 404
-            ? t("isg.review.notFound")
-            : t("isg.review.loadError")}
-        </p>
+        {error instanceof ApiError && error.status === 404 ? (
+          <p className="text-muted-foreground">{t("isg.review.notFound")}</p>
+        ) : (
+          <LoadError
+            message={t("isg.review.loadError")}
+            onRetry={() => void refetch()}
+            retrying={isFetching}
+          />
+        )}
       </div>
     );
   }
@@ -73,7 +78,7 @@ export function ReportReview({ params }: Props) {
         <StatusChip status={report.status} />
       </header>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-5">
           <GlassCard className="flex animate-rise-in flex-col gap-5 rounded-[28px] p-5 sm:p-6">
             <p className="text-[15px] leading-relaxed whitespace-pre-line">{report.description}</p>
@@ -87,7 +92,7 @@ export function ReportReview({ params }: Props) {
           {coordinates ? (
             <Card
               title={t("isg.review.location")}
-              icon={<MapPin className="size-4 text-primary" aria-hidden />}
+              icon={<MapPin className="size-4 text-primary-text" aria-hidden />}
               delay="100ms"
             >
               <div className="h-72 overflow-hidden rounded-[20px] ring-1 ring-border/70">
@@ -111,7 +116,7 @@ export function ReportReview({ params }: Props) {
           <ReviewPanel report={loaded} />
           <Card
             title={t("activity.title")}
-            icon={<History className="size-4 text-primary" aria-hidden />}
+            icon={<History className="size-4 text-primary-text" aria-hidden />}
             delay="160ms"
           >
             <Timeline subject="report" id={report.id} />
