@@ -114,7 +114,7 @@ export function TaskList() {
                     </p>
                   </div>
                   <ChevronRight
-                    className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                    className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-text"
                     aria-hidden
                   />
                 </GlassCard>

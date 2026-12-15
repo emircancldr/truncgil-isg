@@ -6,7 +6,7 @@ import type { UserStatus } from "./user-filters";
 
 const STYLES: Record<UserStatus, string> = {
   ACTIVE: "bg-emerald-500/12 text-emerald-700 ring-emerald-500/25 dark:text-emerald-300",
-  LOCKED: "bg-amber-500/12 text-amber-700 ring-amber-500/25 dark:text-amber-300",
+  LOCKED: "bg-amber-500/12 text-amber-800 ring-amber-500/25 dark:text-amber-300",
   INACTIVE: "bg-foreground/8 text-muted-foreground ring-foreground/15",
 };
 

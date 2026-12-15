@@ -28,7 +28,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
                 className="flex animate-rise-in items-start gap-3.5"
                 style={{ animationDelay: `${0.9 + i * 0.12}s` }}
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-card/70 text-primary shadow-sm ring-1 ring-border/70 backdrop-blur">
+                <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-card/70 text-primary-text shadow-sm ring-1 ring-border/70 backdrop-blur">
                   <Icon className="size-5" aria-hidden />
                 </span>
                 <span className="pt-2 text-sm leading-relaxed text-muted-foreground">

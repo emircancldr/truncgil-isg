@@ -217,7 +217,7 @@ function WorkRow({
         <Link
           id={titleId}
           href={`/gorevlerim/${wo.id}`}
-          className="line-clamp-2 w-fit font-medium hover:text-primary hover:underline focus-visible:rounded-md focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+          className="line-clamp-2 w-fit font-medium hover:text-primary-text hover:underline focus-visible:rounded-md focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
         >
           {wo.title}
         </Link>

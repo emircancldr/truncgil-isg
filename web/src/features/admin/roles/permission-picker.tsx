@@ -51,7 +51,7 @@ export function PermissionPicker({
               </label>
             ) : (
               <p key={code} className="flex items-start gap-2.5 py-1.5 text-sm">
-                <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                <Check className="mt-0.5 size-4 shrink-0 text-primary-text" aria-hidden />
                 {description}
               </p>
             ),

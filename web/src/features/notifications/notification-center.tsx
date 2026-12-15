@@ -171,7 +171,7 @@ function NotificationItem({
         className={cn(
           "grid size-10 shrink-0 place-items-center rounded-2xl",
           n.type === "SLA_THRESHOLD"
-            ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+            ? "bg-amber-500/15 text-amber-800 dark:text-amber-300"
             : "bg-accent text-accent-foreground",
         )}
       >

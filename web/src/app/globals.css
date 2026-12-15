@@ -41,6 +41,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -68,8 +69,12 @@
   --card-foreground: #2b2a29;
   --popover: #ffffff;
   --popover-foreground: #2b2a29;
-  --primary: #e31e24;
+  /* A shade darker than the brand red: small red text on the light background needs 4.5:1
+     (WCAG 1.4.3), which #e31e24 misses at 4.4:1. The logo keeps --brand-red. */
+  --primary: #d41b21;
   --primary-foreground: #ffffff;
+  /* Red for text and icons (text-primary-text); the same as --primary on the light background. */
+  --primary-text: #d41b21;
   --secondary: #f3eeeb;
   --secondary-foreground: #2b2a29;
   --muted: #f1ece9;
@@ -88,7 +93,7 @@
   --radius: 0.875rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #2b2a29;
-  --sidebar-primary: #e31e24;
+  --sidebar-primary: #d41b21;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #fdebe5;
   --sidebar-accent-foreground: #b3321a;
@@ -106,8 +111,10 @@
   --card-foreground: #f4f1ee;
   --popover: #1e1d1c;
   --popover-foreground: #f4f1ee;
-  --primary: #f0353b;
+  /* Red fills carry white text (4.9:1); red text on the dark surfaces needs a lighter red. */
+  --primary: #d92328;
   --primary-foreground: #ffffff;
+  --primary-text: #ff5a5f;
   --secondary: #2a2827;
   --secondary-foreground: #f4f1ee;
   --muted: #262423;
@@ -125,7 +132,7 @@
   --chart-5: #6b6866;
   --sidebar: #1a1918;
   --sidebar-foreground: #f4f1ee;
-  --sidebar-primary: #f0353b;
+  --sidebar-primary: #d92328;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #3a231e;
   --sidebar-accent-foreground: #ffb39e;

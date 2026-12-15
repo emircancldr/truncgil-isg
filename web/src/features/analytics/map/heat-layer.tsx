@@ -64,7 +64,7 @@ export function HeatControls({ layer }: { layer: HeatLayer }) {
         className={cn(
           "inline-flex h-11 items-center gap-2 rounded-2xl border px-3.5 text-sm font-medium backdrop-blur transition-colors",
           layer.on
-            ? "border-brand-red/40 bg-brand-red/10 text-brand-red"
+            ? "border-primary/40 bg-primary/10 text-primary-text"
             : "border-border/70 bg-card/70 hover:border-primary/40",
         )}
       >

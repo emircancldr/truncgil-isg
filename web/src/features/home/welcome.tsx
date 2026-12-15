@@ -22,7 +22,7 @@ export async function Welcome() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8">
       <section className="flex animate-rise-in flex-col gap-3">
-        <p className="text-sm font-medium text-primary">
+        <p className="text-sm font-medium text-primary-text">
           {t(`home.greeting.${greetingKey(new Date())}`)}
         </p>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -89,7 +89,7 @@ export async function Welcome() {
                     {t(`nav.items.${item.label}`)}
                   </span>
                   <ArrowRight
-                    className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-primary"
+                    className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-primary-text"
                     aria-hidden
                   />
                 </GlassCard>

@@ -19,7 +19,7 @@ export function SelectionBar({
   onAssign: () => void;
 }) {
   const t = useTranslations("admin.users.select");
-  const link = "rounded text-sm font-medium text-primary hover:underline";
+  const link = "rounded text-sm font-medium text-primary-text hover:underline";
   return (
     <GlassCard className="flex animate-rise-in flex-wrap items-center gap-x-4 gap-y-2 rounded-3xl px-5 py-3">
       <p role="status" className="text-sm font-semibold">

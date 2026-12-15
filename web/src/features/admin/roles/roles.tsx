@@ -40,7 +40,7 @@ export function Roles() {
           type="button"
           aria-label={t("open", { name })}
           onClick={() => show({ id })}
-          className="rounded text-left font-medium hover:text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+          className="rounded text-left font-medium hover:text-primary-text hover:underline focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
         >
           {name}
         </button>
@@ -59,7 +59,7 @@ export function Roles() {
         system ? (
           <span className="text-muted-foreground">{t("builtIn")}</span>
         ) : (
-          <span className="font-medium text-primary">{t("custom")}</span>
+          <span className="font-medium text-primary-text">{t("custom")}</span>
         ),
     },
     {

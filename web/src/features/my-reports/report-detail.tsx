@@ -28,7 +28,7 @@ export function ReportDetail({ params }: { params: Promise<{ id: string }> }) {
   const back = (
     <Link
       href="/bildirimlerim"
-      className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+      className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary-text hover:underline"
     >
       <ArrowLeft className="size-4" aria-hidden />
       {t("myReports.detail.back")}
@@ -121,7 +121,7 @@ export function ReportDetail({ params }: { params: Promise<{ id: string }> }) {
         {coordinates ? (
           <section className="flex flex-col gap-2.5">
             <h2 className="flex items-center gap-1.5 text-sm font-semibold">
-              <MapPin className="size-4 text-primary" aria-hidden />
+              <MapPin className="size-4 text-primary-text" aria-hidden />
               {t("myReports.detail.location")}
             </h2>
             <div className="h-56 overflow-hidden rounded-[20px] ring-1 ring-border/70">
@@ -143,7 +143,7 @@ export function ReportDetail({ params }: { params: Promise<{ id: string }> }) {
 
       <GlassCard className="flex animate-rise-in flex-col gap-4 rounded-[28px] p-5 [animation-delay:120ms] sm:p-6">
         <h2 className="flex items-center gap-1.5 text-sm font-semibold">
-          <History className="size-4 text-primary" aria-hidden />
+          <History className="size-4 text-primary-text" aria-hidden />
           {t("activity.title")}
         </h2>
         <Timeline subject="report" id={report.id ?? id} />

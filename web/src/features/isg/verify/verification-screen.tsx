@@ -38,7 +38,7 @@ export function VerificationScreen({ params }: { params: Promise<{ id: string }>
   const back = (
     <Link
       href="/isg/dogrulama"
-      className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+      className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary-text hover:underline"
     >
       <ArrowLeft className="size-4" aria-hidden />
       {t("back")}
@@ -123,10 +123,10 @@ export function VerificationScreen({ params }: { params: Promise<{ id: string }>
         </Side>
       </section>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <GlassCard className="flex flex-col gap-3 rounded-[28px] p-5 sm:p-6">
           <h2 className="flex items-center gap-1.5 text-sm font-semibold">
-            <History className="size-4 text-primary" aria-hidden />
+            <History className="size-4 text-primary-text" aria-hidden />
             {t("history")}
           </h2>
           {workOrder.interimMeasure ? (

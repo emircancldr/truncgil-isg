@@ -50,7 +50,7 @@ export function TaskScreen({ params }: Props) {
   const back = (
     <Link
       href="/gorevlerim"
-      className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+      className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary-text hover:underline"
     >
       <ArrowLeft className="size-4" aria-hidden />
       {t("back")}
@@ -119,7 +119,7 @@ export function TaskScreen({ params }: Props) {
         </p>
       </header>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-5">
           <GlassCard className="flex animate-rise-in flex-col gap-4 rounded-[28px] p-5 sm:p-6">
             {task.description ? (
@@ -176,7 +176,7 @@ export function TaskScreen({ params }: Props) {
           {coordinates ? (
             <Card
               title={t("location")}
-              icon={<MapPin className="size-4 text-primary" aria-hidden />}
+              icon={<MapPin className="size-4 text-primary-text" aria-hidden />}
               delay="100ms"
             >
               <div className="h-64 overflow-hidden rounded-[20px] ring-1 ring-border/70">
@@ -212,7 +212,7 @@ export function TaskScreen({ params }: Props) {
           </GlassCard>
           <Card
             title={t("history")}
-            icon={<History className="size-4 text-primary" aria-hidden />}
+            icon={<History className="size-4 text-primary-text" aria-hidden />}
             delay="160ms"
           >
             <Timeline subject="workOrder" id={task.id} />

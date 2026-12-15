@@ -65,7 +65,7 @@ export function MyReports() {
           <p className="text-muted-foreground">{t("myReports.empty")}</p>
           <Link
             href="/bildirimler/yeni"
-            className="text-sm font-semibold text-primary hover:underline"
+            className="text-sm font-semibold text-primary-text hover:underline"
           >
             {t("myReports.emptyCta")}
           </Link>
@@ -111,7 +111,7 @@ export function MyReports() {
                     </p>
                   </div>
                   <ChevronRight
-                    className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                    className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-text"
                     aria-hidden
                   />
                 </GlassCard>

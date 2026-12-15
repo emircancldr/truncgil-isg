@@ -40,7 +40,7 @@ export function SidebarNav({
                   "group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200",
                   "animate-rise-in hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none",
                   active
-                    ? "bg-primary/10 text-primary hover:bg-primary/15 dark:bg-primary/15"
+                    ? "bg-primary/10 text-primary-text hover:bg-primary/15 dark:bg-primary/15"
                     : "text-foreground/75 hover:text-foreground",
                 )}
                 style={{ animationDelay: `${0.15 + s * 0.08 + i * 0.03}s` }}
@@ -56,7 +56,9 @@ export function SidebarNav({
                   name={item.icon}
                   className={cn(
                     "size-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110",
-                    active ? "text-primary" : "text-muted-foreground group-hover:text-foreground",
+                    active
+                      ? "text-primary-text"
+                      : "text-muted-foreground group-hover:text-foreground",
                   )}
                 />
                 <span className="truncate">{t(`items.${item.label}`)}</span>

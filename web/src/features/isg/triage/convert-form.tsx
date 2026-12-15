@@ -215,7 +215,7 @@ export function ConvertForm({ report }: { report: TriageTarget }) {
       {due ? (
         <div className="flex flex-col gap-1.5 rounded-2xl bg-foreground/5 px-3.5 py-3 text-sm">
           <p className="flex items-center gap-1.5 font-medium">
-            <CalendarClock className="size-4 text-primary" aria-hidden />
+            <CalendarClock className="size-4 text-primary-text" aria-hidden />
             {t("dueTitle")}
           </p>
           <p className="text-muted-foreground">

@@ -77,7 +77,7 @@ export function ReviewPanel({ report }: Props) {
           {linked?.status === "RESOLVED" ? (
             <Link
               href={`/isg/dogrulama/${linked.id}`}
-              className="text-sm font-semibold text-primary hover:underline"
+              className="text-sm font-semibold text-primary-text hover:underline"
             >
               {tv("open")}
             </Link>

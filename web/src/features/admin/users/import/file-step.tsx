@@ -67,7 +67,7 @@ export function FileStep({ onRead }: { onRead: (file: File, preview: ImportPrevi
           read.pending && "cursor-wait opacity-60",
         )}
       >
-        <FileSpreadsheet className="size-8 text-primary" aria-hidden />
+        <FileSpreadsheet className="size-8 text-primary-text" aria-hidden />
         <span className="font-medium">{t(read.pending ? "file.reading" : "file.choose")}</span>
         <span className="text-xs text-muted-foreground">{t("file.limits")}</span>
         <input

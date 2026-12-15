@@ -118,7 +118,7 @@ export function WorkOrderMap() {
       <HeatStatus layer={heatLayer} />
 
       {truncated ? (
-        <p role="status" className="text-sm text-amber-700 dark:text-amber-300">
+        <p role="status" className="text-sm text-amber-800 dark:text-amber-300">
           {t("truncated", { count: pins.length })}
         </p>
       ) : null}
@@ -128,7 +128,7 @@ export function WorkOrderMap() {
         </p>
       ) : null}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="relative h-[60vh] min-h-96 animate-rise-in overflow-hidden rounded-[24px] ring-1 ring-border/70">
           <WorkOrderMapCanvas
             sites={sites.data?.data ?? []}

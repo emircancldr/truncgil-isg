@@ -72,7 +72,7 @@ export function StepWhere(props: Props) {
           {props.locating ? (
             <LoaderCircle className="size-4 animate-spin" aria-hidden />
           ) : (
-            <Crosshair className="size-4 text-primary" aria-hidden />
+            <Crosshair className="size-4 text-primary-text" aria-hidden />
           )}
           {props.locating ? t("locating") : t("locate")}
         </button>
@@ -135,7 +135,7 @@ export function StepWhere(props: Props) {
 
       <div className="flex flex-col gap-1.5 text-sm" aria-live="polite">
         {props.outsideFix ? (
-          <p className="flex items-center gap-1.5 font-medium text-amber-700 dark:text-amber-400">
+          <p className="flex items-center gap-1.5 font-medium text-amber-800 dark:text-amber-400">
             <TriangleAlert className="size-4 shrink-0" aria-hidden />
             {t("outside")}
           </p>
@@ -148,23 +148,23 @@ export function StepWhere(props: Props) {
         ) : null}
         {props.position && !props.qr && props.areas.length > 0 ? (
           <p className="flex items-center gap-1.5 font-medium">
-            <Building2 className="size-4 shrink-0 text-primary" aria-hidden />
+            <Building2 className="size-4 shrink-0 text-primary-text" aria-hidden />
             {area ? t("area", { name: area.name ?? "" }) : t("areaNone")}
           </p>
         ) : null}
         <p className="text-muted-foreground">{t("hint")}</p>
         {props.accuracy ? (
-          <p className={loose ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}>
+          <p className={loose ? "text-amber-800 dark:text-amber-400" : "text-muted-foreground"}>
             {t(loose ? "looseFix" : "accuracy", { meters: Math.round(props.accuracy) })}
           </p>
         ) : null}
         {props.gpsProblem ? (
-          <p className="text-amber-700 dark:text-amber-400">
+          <p className="text-amber-800 dark:text-amber-400">
             {t(props.gpsProblem === "denied" ? "gpsDenied" : "gpsFailed")}
           </p>
         ) : null}
         {tilesFailed ? (
-          <p className="text-amber-700 dark:text-amber-400">{t("mapOffline")}</p>
+          <p className="text-amber-800 dark:text-amber-400">{t("mapOffline")}</p>
         ) : null}
         {props.sites.length === 0 ? <p className="text-muted-foreground">{t("noSite")}</p> : null}
       </div>

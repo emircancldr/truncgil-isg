@@ -111,7 +111,12 @@ export function TrendChart({
       </ul>
       <div className="h-64" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={[...rows]} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
+          <LineChart
+            data={[...rows]}
+            margin={{ top: 8, right: 12, bottom: 0, left: -12 }}
+            // Hidden from screen readers, who get the table: it must not take keyboard focus.
+            accessibilityLayer={false}
+          >
             <CartesianGrid vertical={false} stroke={ink.grid} />
             <XAxis
               dataKey="start"
@@ -180,6 +185,7 @@ export function RankedBars({ rows }: { rows: readonly BarRow[] }) {
           data={[...rows]}
           layout="vertical"
           margin={{ top: 0, right: 36, bottom: 0, left: 0 }}
+          accessibilityLayer={false}
           barCategoryGap={8}
         >
           <XAxis type="number" hide allowDecimals={false} />
