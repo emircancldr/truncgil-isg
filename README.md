@@ -218,7 +218,7 @@ stateDiagram-v2
 flowchart TB
     subgraph clients["İstemciler"]
         PWA["🌐 Web paneli ve PWA<br/>Next.js 16 · React 19 · Liquid Glass"]
-        MOB["📱 iOS ve Android<br/>Expo · planlandı"]
+        MOB["📱 iOS ve Android<br/>Expo · geliştiriliyor"]
     end
 
     PWA -->|"httpOnly çerez"| BFF["🔐 BFF katmanı<br/>/api/auth · /api/bff"]
@@ -312,7 +312,7 @@ pnpm dev
 | --- | --- |
 | `backend/` | Spring Boot API (Java 25, Spring Modulith) |
 | `web/` | Next.js web paneli ve PWA |
-| `mobile/` | React Native (Expo) uygulaması: iOS ve Android (planlandı) |
+| `mobile/` | React Native (Expo) uygulaması: iOS ve Android (geliştiriliyor) |
 | `packages/` | OpenAPI'den üretilen ortak API istemcisi |
 | `infra/` | Docker Compose, Caddy, Prometheus, Grafana, yedekleme betikleri |
 | `docs/adr/` | Mimari karar kayıtları |
@@ -600,6 +600,26 @@ onu kaldırırsan `main` dalından GitHub Container Registry'ye gönderilen son 
 </details>
 
 <details>
+<summary><b>Mobil uygulama</b></summary>
+
+`mobile/` Expo SDK 58 ile yazılır ve API istemcisini web paneliyle paylaşır (`packages/api-client`).
+Şu an giriş, ilk girişte şifre değiştirme, KVKK onayı ve role göre sekmeler hazır. API açıkken:
+
+```bash
+cp mobile/.env.example mobile/.env.local   # API adresi: simülatör, emülatör ve telefon için farklı
+pnpm install
+cd mobile && pnpm start --go               # i: iOS simülatörü, a: Android emülatörü
+```
+
+Yenileme anahtarı telefonun güvenli deposunda (Keychain / Keystore) tutulur, erişim anahtarı yalnızca
+bellektedir. `pnpm ios` ve `pnpm android` geliştirme derlemesi üretir. EAS profilleri
+[mobile/eas.json](mobile/eas.json) dosyasındadır: `development` (simülatör) ve `preview` (iç dağıtım,
+Android'de APK). EAS derlemelerinde `EXPO_PUBLIC_API_URL`, Expo projesindeki aynı adlı ortamda
+tanımlanır.
+
+</details>
+
+<details>
 <summary><b>Testler ve API sözleşmesi</b></summary>
 
 ```bash
@@ -608,8 +628,8 @@ cd backend
 ./gradlew bootTestRun # API'yi geçici PostGIS ve SeaweedFS konteynerleriyle başlatır, compose gerekmez
 ```
 
-Testcontainers testleri Docker çalışmıyorsa atlanır; CI'da her zaman çalışır. Web tarafında kök
-dizinde `pnpm test`, `pnpm lint`, `pnpm typecheck` ve `pnpm format:check` çalışır.
+Testcontainers testleri Docker çalışmıyorsa atlanır; CI'da her zaman çalışır. Web ve mobil için
+kök dizinde `pnpm test`, `pnpm lint` ve `pnpm typecheck` çalışır.
 
 Uçtan uca testler (Playwright, `web/e2e`) demo verisiyle çalışan API'ye ve web paneline bağlanır.
 Bilgisayarda kurulu Chrome'u kullanır. API ve `pnpm dev` açıkken `web` klasöründe:
