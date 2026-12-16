@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 
+import { tr } from "@/messages/tr";
 import { radius, spacing, TOUCH_TARGET, typography, useColors } from "@/theme/theme";
 
 import { AppText } from "./app-text";
@@ -53,7 +54,7 @@ export function TextField({ label, hint, password = false, ...props }: Props) {
         {password ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={revealed ? "Şifreyi gizle" : "Şifreyi göster"}
+            accessibilityLabel={revealed ? tr.login.hidePassword : tr.login.showPassword}
             onPress={() => setRevealed((value) => !value)}
             style={styles.reveal}
           >
