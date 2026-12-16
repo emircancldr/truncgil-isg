@@ -17,6 +17,19 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: wagoid/commitlint-github-action@v6
+      - uses: actions/setup-node@v7
         with:
-          configFile: commitlint.config.mjs
+          node-version-file: .nvmrc
+
+      # Run from npm rather than from a Docker-based action: GitHub pulls such an action from
+      # Docker Hub before the first step, and a refused pull failed this required check.
+      - name: Install commitlint
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund \
+            @commitlint/cli@21.3.0 @commitlint/config-conventional@21.3.0
+
+      - name: Check commit messages
+        env:
+          FROM: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TO: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: npx --no-install commitlint --from "$FROM" --to "$TO" --verbose
