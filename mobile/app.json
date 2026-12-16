@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Trunçgil İSG",
+    "slug": "truncgil-isg",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "truncgilisg",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.truncgil.isg",
+      "supportsTablet": true,
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "com.truncgil.isg",
+      "adaptiveIcon": {
+        "backgroundColor": "#faf7f5",
+        "foregroundImage": "./assets/images/adaptive-icon.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#faf7f5",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 160,
+          "dark": { "backgroundColor": "#141312", "image": "./assets/images/splash-icon-dark.png" }
+        }
+      ]
+    ]
+  }
+}

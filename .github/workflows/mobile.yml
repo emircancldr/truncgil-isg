@@ -1,0 +1,58 @@
+name: mobile
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - "packages/**"
+      # The app shows the same privacy notice; a test compares the two.
+      - "web/src/features/auth/kvkk-notice.ts"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".nvmrc"
+      - ".github/workflows/mobile.yml"
+  # Every pull request, whatever it changes, so the check can be required before merging to main.
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: mobile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Version from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm --filter @isg/mobile lint
+
+      - name: Format
+        run: pnpm --filter @isg/mobile format:check
+
+      - name: Type check
+        run: pnpm --filter @isg/mobile typecheck
+
+      - name: Unit tests
+        run: pnpm --filter @isg/mobile test
+
+      # Finds imports that only fail in the real bundler; native builds run on EAS.
+      - name: Bundle for iOS and Android
+        run: pnpm --filter @isg/mobile exec expo export --platform ios --platform android
