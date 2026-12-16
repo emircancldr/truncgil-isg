@@ -43,7 +43,22 @@ jobs:
             echo "DEMO_PASSWORD=E2e-$(openssl rand -hex 8)"
           } >> "$GITHUB_ENV"
 
+      # Docker Hub refuses anonymous pulls from shared runners now and then, with a misleading
+      # "incorrect username or password". Google's public mirror is asked first; Docker falls back
+      # to Docker Hub for what the mirror does not have.
+      - name: Pull Docker Hub images through a mirror
+        run: |
+          config=/etc/docker/daemon.json
+          [ -f "$config" ] || echo '{}' | sudo tee "$config"
+          jq '."registry-mirrors" = ["https://mirror.gcr.io"]' "$config" > daemon.json
+          sudo mv daemon.json "$config"
+          sudo systemctl restart docker
+
       - uses: docker/setup-buildx-action@v4
+        with:
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
 
       # Layers are cached between runs, so an unchanged image builds in seconds.
       - name: Build API image
