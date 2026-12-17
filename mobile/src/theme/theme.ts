@@ -8,9 +8,9 @@ const light = {
   background: "#faf7f5",
   card: "#ffffff",
   text: "#2b2a29",
-  textMuted: "#6b6866",
+  /** Darker than on the web: here it also stands directly on the coloured backdrop. */
+  textMuted: "#55514f",
   primary: "#d41b21",
-  primaryPressed: "#b3161b",
   onPrimary: "#ffffff",
   /** Red for text and icons on the background or a card. */
   primaryText: "#d41b21",
@@ -22,6 +22,13 @@ const light = {
   border: "#e8e1dc",
   /** Outline of a text field: 3:1 against the card, unlike the softer border. */
   inputBorder: "#8f8985",
+  /** Glass where the system draws none: a translucent sheet with a light rim. */
+  glass: "#ffffffc2",
+  glassRim: "#ffffffe6",
+  /** The brand colours behind the glass, at the centre of each blob. */
+  blobRed: "#e31e2438",
+  blobOrange: "#e84f2833",
+  blobGlow: "#ff8a5c33",
 };
 
 export type Colors = typeof light;
@@ -32,7 +39,6 @@ const dark: Colors = {
   text: "#f4f1ee",
   textMuted: "#aaa5a1",
   primary: "#d92328",
-  primaryPressed: "#b81c21",
   onPrimary: "#ffffff",
   primaryText: "#ff5a5f",
   secondary: "#2a2827",
@@ -42,6 +48,11 @@ const dark: Colors = {
   dangerSurface: "#351c1b",
   border: "#33302f",
   inputBorder: "#7d7774",
+  glass: "#282828b8",
+  glassRim: "#ffffff2e",
+  blobRed: "#e31e2459",
+  blobOrange: "#e84f2847",
+  blobGlow: "#ff6a3d33",
 };
 
 export const palettes = { light, dark };

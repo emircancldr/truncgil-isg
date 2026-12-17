@@ -1,8 +1,9 @@
-import { ActivityIndicator, Pressable, StyleSheet } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
 import { radius, spacing, TOUCH_TARGET, useColors } from "@/theme/theme";
 
 import { AppText } from "./app-text";
+import { Glass } from "./glass/glass";
 
 type Props = {
   label: string;
@@ -15,32 +16,39 @@ type Props = {
 
 export function Button({ label, onPress, variant = "primary", disabled, busy }: Props) {
   const colors = useColors();
-  const inactive = disabled || busy;
   const primary = variant === "primary";
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled: Boolean(inactive), busy: Boolean(busy) }}
-      disabled={inactive}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        {
-          backgroundColor: primary
-            ? pressed
-              ? colors.primaryPressed
-              : colors.primary
-            : pressed
-              ? colors.border
-              : colors.secondary,
-        },
-        disabled && !busy ? styles.disabled : null,
-      ]}
-    >
+  const content = (
+    <>
       {busy ? <ActivityIndicator color={primary ? colors.onPrimary : colors.text} /> : null}
       <AppText variant="label" color={primary ? "onPrimary" : "text"} style={styles.label}>
         {label}
       </AppText>
+    </>
+  );
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: Boolean(disabled || busy), busy: Boolean(busy) }}
+      disabled={disabled || busy}
+      onPress={onPress}
+      style={({ pressed }) => (pressed ? styles.pressed : null)}
+    >
+      {disabled && !busy ? (
+        // Glass disappears inside a faded view, so a disabled button is a plain one.
+        <View
+          style={[
+            styles.button,
+            styles.disabled,
+            { backgroundColor: primary ? colors.primary : colors.secondary },
+          ]}
+        >
+          {content}
+        </View>
+      ) : (
+        <Glass interactive primary={primary} style={styles.button}>
+          {content}
+        </Glass>
+      )}
     </Pressable>
   );
 }
@@ -59,4 +67,5 @@ const styles = StyleSheet.create({
   },
   label: { textAlign: "center", flexShrink: 1 },
   disabled: { opacity: 0.45 },
+  pressed: { transform: [{ scale: 0.98 }] },
 });

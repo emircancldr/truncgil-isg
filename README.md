@@ -603,7 +603,13 @@ onu kaldırırsan `main` dalından GitHub Container Registry'ye gönderilen son 
 <summary><b>Mobil uygulama</b></summary>
 
 `mobile/` Expo SDK 58 ile yazılır ve API istemcisini web paneliyle paylaşır (`packages/api-client`).
-Şu an giriş, ilk girişte şifre değiştirme, KVKK onayı ve role göre sekmeler hazır. API açıkken:
+Şu an giriş, ilk girişte şifre değiştirme, KVKK onayı ve role göre sekmeler hazır.
+
+Görsel dil web ile aynıdır: kartlar, düğmeler ve alanlar ortak `Glass` bileşeniyle çizilir. iOS 26'da
+sistemin kendi Liquid Glass'ı, Android'de yarı saydam yüzey görünür
+([ADR-0003](docs/adr/0003-mobile-liquid-glass.md)).
+
+API açıkken:
 
 ```bash
 cp mobile/.env.example mobile/.env.local   # API adresi: simülatör, emülatör ve telefon için farklı
@@ -666,7 +672,8 @@ OPENAPI_UPDATE=true ./gradlew test --tests '*OpenApiContractTest'
 
 - Uygulama planı: [implementation_plan.md](implementation_plan.md)
 - Mimari kararlar: [ADR-0001 Modüler monolit](docs/adr/0001-modular-monolith.md) ·
-  [ADR-0002 Web oturumu BFF ile, arayüz Liquid Glass ile](docs/adr/0002-web-bff-and-liquid-glass.md)
+  [ADR-0002 Web oturumu BFF ile, arayüz Liquid Glass ile](docs/adr/0002-web-bff-and-liquid-glass.md) ·
+  [ADR-0003 Mobil arayüzde platformun kendi Liquid Glass'ı](docs/adr/0003-mobile-liquid-glass.md)
 - Veri modeli: [Organizasyon](docs/erd/organization.md) · [Kullanıcı ve yetki](docs/erd/users.md) ·
   [Oturumlar](docs/erd/sessions.md) · [Bildirimler ve ekler](docs/erd/reports.md) ·
   [İş emirleri](docs/erd/work-orders.md) · [Termin, zaman çizelgesi ve yorumlar](docs/erd/activity.md) ·

@@ -429,7 +429,7 @@ flowchart LR
 | Bildirim | Server-Sent Events, APNs (Pushy), Firebase Cloud Messaging |
 | Veri | PostgreSQL 18, PostGIS, ltree, pgvector (Faz 4), SeaweedFS |
 | Web | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui, Liquid Glass UI, TanStack Query ve Table, React Hook Form, Zod, orval, MapLibre GL, Terra Draw, Recharts, next-intl, Dexie (IndexedDB), ZXing (QR okuma) |
-| Mobil | React Native, Expo, TypeScript, Expo Router, TanStack Query, Zod, ortak API istemcisi, expo-camera (QR okuma dahil), expo-image-manipulator, expo-location, react-native-maps, expo-sqlite, NetInfo, expo-notifications, expo-secure-store, expo-speech-recognition, EAS Build |
+| Mobil | React Native, Expo, TypeScript, Expo Router, Liquid Glass (expo-glass-effect, expo-blur), TanStack Query, Zod, ortak API istemcisi, expo-camera (QR okuma dahil), expo-image-manipulator, expo-location, react-native-maps, expo-sqlite, NetInfo, expo-notifications, expo-secure-store, expo-speech-recognition, EAS Build |
 | Yapay zekâ | Spring AI; Ollama (yerel); Claude, GPT veya Gemini (bulut) |
 | Altyapı | Docker, Docker Compose, Caddy, GitHub Actions, GitHub Container Registry |
 | İzleme | Spring Boot Actuator, Micrometer, Prometheus, Grafana; Loki ve OpenTelemetry sürüm 1.0 sonrasında |
@@ -1070,6 +1070,7 @@ erDiagram
 
 - iOS ve Android tek kod tabanından Expo ile üretilir. Yönlendirme Expo Router ile dosya tabanlıdır; rol bazlı sekme grupları web ile aynı yapıyı izler.
 - Özellik klasörleri (`features/<özellik>/`) ekranlar, hook'lar ve bileşenlerden oluşur. Sunucu verisi TanStack Query ile yönetilir; API istemcisi ve Zod şemaları web ile ortak olan `packages/api-client` paketinden gelir.
+- Görsel dil web ile aynıdır: marka renklerinin üzerinde "liquid glass" yüzeyler. Bütün cam yüzeyler ortak `Glass` bileşeniyle çizilir; iOS 26'da Apple'ın kendi Liquid Glass'ı, eski iOS sürümlerinde sistem bulanıklığı, Android'de yarı saydam yüzey kullanılır. Sistemde saydamlık azaltıldığında yüzeyler opak olur (ADR-0003).
 - Token'lar expo-secure-store ile cihazın güvenli deposunda (iOS Keychain, Android Keystore) tutulur.
 - Kamera ve QR okuma expo-camera ile yapılır; fotoğraflar cihazda en uzun kenarı 2048 piksel olacak şekilde küçültülür. Harita react-native-maps üzerinde tesis sınırı ve alanlarla çizilir; sesle yazdırma cihazın Türkçe konuşma tanıma servisiyle yapılır.
 - Çevrimdışı kuyruk expo-sqlite üzerindedir; bağlantı NetInfo ile izlenir ve gönderim artan bekleme süreleriyle yeniden denenir.

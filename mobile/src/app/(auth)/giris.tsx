@@ -30,7 +30,7 @@ export default function LoginScreen() {
   }
 
   return (
-    <Screen centered edges={["top", "bottom"]}>
+    <Screen centered>
       <View style={{ gap: spacing.sm }}>
         <Image
           source={dark ? logoDark : logo}

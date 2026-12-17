@@ -1,5 +1,6 @@
 import { ApiError } from "@isg/api-client";
-import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
+import { router } from "expo-router";
+import { act, fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 
 const mockApi = {
   login: jest.fn(),
@@ -50,7 +51,7 @@ describe("sign-in", () => {
     await renderRouter("./src/app");
     await signIn();
 
-    expect(await screen.findByText(/Elif Kaya/)).toBeOnTheScreen();
+    expect(await screen.findByText(/, Elif Kaya$/)).toBeOnTheScreen();
     expect(mockApi.login).toHaveBeenCalledWith({ login: "10234", password: "gizli-sifre" });
     expect(screen.getAllByText("Bildirimlerim").length).toBeGreaterThan(0);
     expect(screen.queryByText("Değerlendirme")).toBeNull();
@@ -97,7 +98,8 @@ describe("launch with a stored session", () => {
     await renderRouter("./src/app");
     expect((await screen.findAllByText("Değerlendirme")).length).toBeGreaterThan(0);
 
-    await fireEvent.press(screen.getByLabelText(/^Profil/));
+    // The tab bar is drawn by the system, so the test changes tabs through the router.
+    await act(() => router.navigate("/profil"));
     await fireEvent.press(await screen.findByRole("button", { name: "Çıkış yap" }));
     expect(await screen.findByLabelText("Sicil no veya e-posta")).toBeOnTheScreen();
     expect(mockStore.size).toBe(0);
@@ -110,7 +112,7 @@ describe("launch with a stored session", () => {
     await renderRouter("./src/app");
     await fireEvent.press(await screen.findByRole("button", { name: "Tekrar dene" }));
 
-    expect(await screen.findByText(/Elif Kaya/)).toBeOnTheScreen();
+    expect(await screen.findByText(/, Elif Kaya$/)).toBeOnTheScreen();
     expect(mockStore.size).toBe(1);
   });
 });

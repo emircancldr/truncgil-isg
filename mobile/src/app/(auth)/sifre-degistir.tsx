@@ -43,7 +43,7 @@ export default function PasswordScreen() {
   }
 
   return (
-    <Screen centered edges={["top", "bottom"]}>
+    <Screen centered>
       <View style={{ gap: spacing.sm }}>
         <AppText variant="title">{tr.password.title}</AppText>
         <AppText color="textMuted">
