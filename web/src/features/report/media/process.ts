@@ -1,5 +1,4 @@
-import { MAX_PHOTO_BYTES, fitWithin } from "./rules";
-
+import { MAX_PHOTO_BYTES, fitWithin } from "@isg/api-client/report";
 /**
  * Turns a photo into a JPEG of at most 2048 pixels on its longer side. The browser applies the
  * EXIF orientation while decoding, and the canvas drops the EXIF block (GPS included); the API

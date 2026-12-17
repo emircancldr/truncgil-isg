@@ -1,6 +1,7 @@
 "use client";
 
 import type { CatalogArea, CatalogSite } from "@isg/api-client";
+import { allowedOnSites, areaAt, LOOSE_FIX_METERS, type LngLat } from "@isg/api-client/report";
 import {
   Building2,
   Crosshair,
@@ -15,8 +16,6 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
-
-import { allowedOnSites, areaAt, LOOSE_FIX_METERS, type LngLat } from "../geo";
 
 const LocationMap = dynamic(() => import("./location-map"), {
   ssr: false,

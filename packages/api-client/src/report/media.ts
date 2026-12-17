@@ -4,7 +4,7 @@ export const MAX_VIDEOS = 1;
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 export const MAX_VIDEO_SECONDS = 30;
-/** Photos are shrunk in the browser to this many pixels on the longer side (plan, day 12). */
+/** Photos are shrunk on the device to this many pixels on the longer side. */
 export const MAX_PHOTO_EDGE = 2048;
 
 export type MediaKind = "PHOTO" | "VIDEO";
@@ -24,7 +24,11 @@ export function kindOf(mimeType: string): MediaKind | undefined {
 }
 
 export type MediaProblem =
-  "UNSUPPORTED" | "TOO_MANY_PHOTOS" | "TOO_MANY_VIDEOS" | "VIDEO_TOO_BIG" | "VIDEO_TOO_LONG";
+  | "UNSUPPORTED"
+  | "TOO_MANY_PHOTOS"
+  | "TOO_MANY_VIDEOS"
+  | "VIDEO_TOO_BIG"
+  | "VIDEO_TOO_LONG";
 
 /**
  * Whether one more file fits next to the ones already chosen. Photos are converted to JPEG and
@@ -56,7 +60,14 @@ export function checkAddition(
 }
 
 /** Width and height that fit inside a square of `edge` pixels, keeping the aspect ratio. */
-export function fitWithin(width: number, height: number, edge = MAX_PHOTO_EDGE) {
+export function fitWithin(
+  width: number,
+  height: number,
+  edge = MAX_PHOTO_EDGE,
+) {
   const scale = Math.min(1, edge / Math.max(width, height));
-  return { width: Math.round(width * scale), height: Math.round(height * scale) };
+  return {
+    width: Math.round(width * scale),
+    height: Math.round(height * scale),
+  };
 }

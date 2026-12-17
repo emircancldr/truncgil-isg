@@ -1,4 +1,4 @@
-import type { CatalogArea, CatalogSite } from "@isg/api-client";
+import type { CatalogArea, CatalogSite } from "../generated/model";
 
 export type LngLat = [number, number];
 
@@ -19,16 +19,25 @@ function inRing(point: LngLat, ring: number[][]): boolean {
 }
 
 /** Inside the outer ring and outside its holes, for any polygon of the multipolygon. */
-export function insideMultiPolygon(point: LngLat, polygons: number[][][][]): boolean {
+export function insideMultiPolygon(
+  point: LngLat,
+  polygons: number[][][][],
+): boolean {
   return polygons.some(
-    ([outer, ...holes]) => inRing(point, outer) && !holes.some((h) => inRing(point, h)),
+    ([outer, ...holes]) =>
+      inRing(point, outer) && !holes.some((h) => inRing(point, h)),
   );
 }
 
 /** The site whose boundary holds the point; the API decides the same way (OUTSIDE_SITE). */
-export function siteAt(point: LngLat, sites: readonly CatalogSite[]): CatalogSite | undefined {
+export function siteAt(
+  point: LngLat,
+  sites: readonly CatalogSite[],
+): CatalogSite | undefined {
   return sites.find(
-    (s) => !!s.boundary?.coordinates && insideMultiPolygon(point, s.boundary.coordinates),
+    (s) =>
+      !!s.boundary?.coordinates &&
+      insideMultiPolygon(point, s.boundary.coordinates),
   );
 }
 
@@ -58,7 +67,10 @@ const distance = (p: LngLat, s: CatalogSite) => {
 export const LOOSE_FIX_METERS = 50;
 
 /** Whether the point may hold the pin: inside a site, or anywhere when no site is drawn. */
-export function allowedOnSites(point: LngLat, sites: readonly CatalogSite[]): boolean {
+export function allowedOnSites(
+  point: LngLat,
+  sites: readonly CatalogSite[],
+): boolean {
   const drawn = sites.filter((s) => s.boundary?.coordinates);
   return drawn.length === 0 || !!siteAt(point, drawn);
 }
@@ -82,9 +94,16 @@ export function placeOnSites(
  * The deepest drawn area under the point ("Teknopark", not the site around it), as the API
  * picks the location of a report; undefined over open ground.
  */
-export function areaAt(point: LngLat, areas: readonly CatalogArea[]): CatalogArea | undefined {
+export function areaAt(
+  point: LngLat,
+  areas: readonly CatalogArea[],
+): CatalogArea | undefined {
   return areas
-    .filter((a) => !!a.area?.coordinates && insideMultiPolygon(point, [a.area.coordinates]))
+    .filter(
+      (a) =>
+        !!a.area?.coordinates &&
+        insideMultiPolygon(point, [a.area.coordinates]),
+    )
     .sort((a, b) => (b.depth ?? 0) - (a.depth ?? 0))[0];
 }
 

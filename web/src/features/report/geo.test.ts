@@ -1,6 +1,4 @@
 import type { CatalogArea, CatalogSite } from "@isg/api-client";
-import { describe, expect, it } from "vitest";
-
 import {
   allowedOnSites,
   areaAt,
@@ -9,7 +7,8 @@ import {
   placeOnSites,
   siteAt,
   sitesBounds,
-} from "./geo";
+} from "@isg/api-client/report";
+import { describe, expect, it } from "vitest";
 
 const square = (x: number, y: number, size: number) => [
   [x, y],

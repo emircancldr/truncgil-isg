@@ -1,14 +1,13 @@
 "use client";
 
 import type { CatalogSite } from "@isg/api-client";
+import { type LngLat, sitesBounds } from "@isg/api-client/report";
 import { Map as MapLibreMap, Marker, NavigationControl, type MapMouseEvent } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useTheme } from "next-themes";
 import { useEffect, useRef } from "react";
 
 import { addSites, FALLBACK_CENTER, MAP_STYLES } from "@/features/map/base-map";
-
-import { type LngLat, sitesBounds } from "../geo";
 
 type Props = {
   sites: readonly CatalogSite[];

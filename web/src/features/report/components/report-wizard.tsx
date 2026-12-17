@@ -1,6 +1,13 @@
 "use client";
 
 import { ApiError, resolveQrCode, useListCatalogAreas, useListCatalogSites } from "@isg/api-client";
+import {
+  nearestSite,
+  photoRequired,
+  placeOnSites,
+  type LngLat,
+  type ReportTypeValue,
+} from "@isg/api-client/report";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -10,11 +17,9 @@ import { GlassButton, GlassCard } from "@/components/liquid-glass";
 import { FormAlert } from "@/features/auth/components/form-alert";
 import { cn } from "@/lib/utils";
 
-import { nearestSite, placeOnSites, type LngLat } from "../geo";
 import { useMedia } from "../media/use-media";
 import { offlineDb, type QueuedReport } from "../queue/db";
 import { sendQueued } from "../queue/sync";
-import { photoRequired, type ReportTypeValue } from "../report-types";
 import { DoneScreen } from "./done-screen";
 import { QrScanner } from "./qr-scanner";
 import { StepDetails, type EquipmentChoice } from "./step-details";

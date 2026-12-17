@@ -1,8 +1,7 @@
+import { checkAddition, fitWithin, photoRequired } from "@isg/api-client/report";
 import { describe, expect, it } from "vitest";
 
-import { checkAddition, fitWithin } from "./media/rules";
 import { parseQrCode } from "./qr/parse";
-import { photoRequired } from "./report-types";
 
 describe("checkAddition", () => {
   const photos = (n: number) => Array.from({ length: n }, () => ({ kind: "PHOTO" as const }));

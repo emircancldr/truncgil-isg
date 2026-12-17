@@ -1,7 +1,6 @@
 import type { CatalogSite } from "@isg/api-client";
+import type { LngLat } from "@isg/api-client/report";
 import { type GeoJSONSource, type Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
-
-import type { LngLat } from "@/features/report/geo";
 
 /**
  * OpenFreeMap vector styles: free, no key, and allowed in production. Another style (satellite

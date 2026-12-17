@@ -1,6 +1,7 @@
 "use client";
 
 import type { CatalogArea, CatalogSite } from "@isg/api-client";
+import { sitesBounds } from "@isg/api-client/report";
 import {
   type ExpressionSpecification,
   type GeoJSONSource,
@@ -13,7 +14,6 @@ import { useTheme } from "next-themes";
 import { useEffect, useRef } from "react";
 
 import { addSites, BRAND_RED, FALLBACK_CENTER, MAP_STYLES } from "@/features/map/base-map";
-import { sitesBounds } from "@/features/report/geo";
 
 import {
   areasGeoJson,

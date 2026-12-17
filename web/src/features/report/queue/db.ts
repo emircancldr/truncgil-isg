@@ -1,7 +1,6 @@
 import type { SubmitReport } from "@isg/api-client";
+import type { MediaKind } from "@isg/api-client/report";
 import Dexie, { type EntityTable } from "dexie";
-
-import type { MediaKind } from "../media/rules";
 
 /**
  * Reports waiting to be sent, kept in IndexedDB so they survive a closed tab or a lost
