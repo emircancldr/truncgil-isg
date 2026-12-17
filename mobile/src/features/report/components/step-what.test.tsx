@@ -22,6 +22,7 @@ const media = (patch: Partial<ReturnType<typeof useMedia>> = {}) => ({
   add: jest.fn(),
   remove: jest.fn(),
   retry: jest.fn(),
+  finish: jest.fn(),
   ...patch,
 });
 

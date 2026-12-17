@@ -119,3 +119,20 @@ it("picks up a photo Android kept while it closed the app", async () => {
 
   await waitFor(() => expect(result.current.items[0]?.status).toBe("uploaded"));
 });
+
+it("finishes the uploads for the report: missing files only, or all of them again", async () => {
+  mockPick.mockResolvedValue([photo(1), photo(2)]);
+  mockUpload.mockResolvedValueOnce("first").mockRejectedValueOnce(new Error("offline"));
+  const result = await setup();
+  await act(() => result.current.add("gallery"));
+  await waitFor(() => expect(result.current.error).toBe("UPLOAD"));
+
+  mockUpload.mockRejectedValueOnce(new Error("offline"));
+  await act(async () => expect(await result.current.finish()).toBeUndefined());
+  mockUpload.mockResolvedValueOnce("second");
+  await act(async () => expect(await result.current.finish()).toEqual(["first", "second"]));
+  expect(result.current.error).toBeNull();
+
+  mockUpload.mockResolvedValueOnce("third").mockResolvedValueOnce("fourth");
+  await act(async () => expect(await result.current.finish(true)).toEqual(["third", "fourth"]));
+});

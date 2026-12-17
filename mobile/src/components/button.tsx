@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
 import { radius, spacing, TOUCH_TARGET, useColors } from "@/theme/theme";
@@ -9,17 +10,23 @@ type Props = {
   label: string;
   onPress: () => void;
   variant?: "primary" | "secondary";
+  icon?: keyof typeof Ionicons.glyphMap;
   disabled?: boolean;
   /** Shows a spinner and ignores presses while a request runs. */
   busy?: boolean;
 };
 
-export function Button({ label, onPress, variant = "primary", disabled, busy }: Props) {
+export function Button({ label, onPress, variant = "primary", icon, disabled, busy }: Props) {
   const colors = useColors();
   const primary = variant === "primary";
+  const color = primary ? colors.onPrimary : colors.text;
   const content = (
     <>
-      {busy ? <ActivityIndicator color={primary ? colors.onPrimary : colors.text} /> : null}
+      {busy ? (
+        <ActivityIndicator color={color} />
+      ) : icon ? (
+        <Ionicons name={icon} size={20} color={color} />
+      ) : null}
       <AppText variant="label" color={primary ? "onPrimary" : "text"} style={styles.label}>
         {label}
       </AppText>
@@ -28,6 +35,7 @@ export function Button({ label, onPress, variant = "primary", disabled, busy }: 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ disabled: Boolean(disabled || busy), busy: Boolean(busy) }}
       disabled={disabled || busy}
       onPress={onPress}

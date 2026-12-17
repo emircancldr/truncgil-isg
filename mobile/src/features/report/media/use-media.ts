@@ -52,7 +52,7 @@ export function useMedia() {
   );
 
   const startUpload = useCallback(
-    async ({ localId, uri, mimeType }: MediaItem) => {
+    async ({ localId, uri, mimeType }: MediaItem): Promise<string | undefined> => {
       const controller = new AbortController();
       uploads.current.set(localId, controller);
       update(localId, { status: "uploading", progress: 0 });
@@ -62,11 +62,13 @@ export function useMedia() {
           signal: controller.signal,
         });
         update(localId, { status: "uploaded", attachmentId, progress: 1 });
+        return attachmentId;
       } catch {
         if (!controller.signal.aborted) {
           update(localId, { status: "failed" });
           setError("UPLOAD");
         }
+        return undefined;
       } finally {
         uploads.current.delete(localId);
       }
@@ -148,6 +150,21 @@ export function useMedia() {
     [startUpload],
   );
 
+  /**
+   * The attachment ids for the report, after uploading what has not arrived yet, or every file
+   * once more when `again` is set. Undefined when a file still cannot be uploaded.
+   */
+  const finish = useCallback(
+    async (again = false): Promise<string[] | undefined> => {
+      setError(null);
+      const ids = await Promise.all(
+        itemsRef.current.map((m) => (!again && m.attachmentId ? m.attachmentId : startUpload(m))),
+      );
+      return ids.every((id) => id !== undefined) ? ids : undefined;
+    },
+    [startUpload],
+  );
+
   useEffect(() => {
     void pendingMedia().then(addFiles, () => undefined);
   }, [addFiles]);
@@ -158,5 +175,5 @@ export function useMedia() {
   }, []);
 
   const busy = items.some((m) => m.status === "processing" || m.status === "uploading");
-  return { items, error, add, remove, retry, busy };
+  return { items, error, add, remove, retry, finish, busy };
 }
