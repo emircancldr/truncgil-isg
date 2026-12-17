@@ -1,22 +1,13 @@
-import { StyleSheet, View, type ViewProps } from "react-native";
+import { StyleSheet, type ViewProps } from "react-native";
 
-import { radius, spacing, useColors } from "@/theme/theme";
+import { radius, spacing } from "@/theme/theme";
+
+import { Glass } from "./glass/glass";
 
 export function Card({ style, ...props }: ViewProps) {
-  const colors = useColors();
-  return (
-    <View
-      {...props}
-      style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }, style]}
-    />
-  );
+  return <Glass {...props} style={[styles.card, style]} />;
 }
 
 const styles = StyleSheet.create({
-  card: {
-    padding: spacing.lg,
-    gap: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
+  card: { padding: spacing.lg, gap: spacing.md, borderRadius: radius.lg },
 });
