@@ -6,6 +6,7 @@ import { tr } from "@/messages/tr";
 import { radius, spacing, TOUCH_TARGET, typography, useColors } from "@/theme/theme";
 
 import { AppText } from "./app-text";
+import { Glass } from "./glass/glass";
 
 type Props = Omit<TextInputProps, "secureTextEntry" | "style"> & {
   label: string;
@@ -24,15 +25,11 @@ export function TextField({ label, hint, password = false, ...props }: Props) {
       <AppText variant="label" accessible={false}>
         {label}
       </AppText>
+      {/* The outline is drawn around the glass: Liquid Glass ignores borders of its own. */}
       <View
-        style={[
-          styles.box,
-          {
-            backgroundColor: colors.card,
-            borderColor: focused ? colors.primaryText : colors.inputBorder,
-          },
-        ]}
+        style={[styles.box, { borderColor: focused ? colors.primaryText : colors.inputBorder }]}
       >
+        <Glass style={styles.glass} />
         <TextInput
           accessibilityLabel={label}
           accessibilityHint={hint}
@@ -74,6 +71,7 @@ export function TextField({ label, hint, password = false, ...props }: Props) {
 const styles = StyleSheet.create({
   field: { gap: spacing.sm },
   box: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderRadius: radius.md },
+  glass: { ...StyleSheet.absoluteFill, borderRadius: radius.md - 1, borderWidth: 0 },
   input: {
     flex: 1,
     minHeight: TOUCH_TARGET,

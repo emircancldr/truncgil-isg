@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { radius, spacing, TOUCH_TARGET, useColors } from "@/theme/theme";
 
 import { AppText } from "./app-text";
+import { Glass } from "./glass/glass";
 
 type Props = {
   title: string;
@@ -38,7 +39,6 @@ export function ListItem({ title, subtitle, badge, icon, onPress }: Props) {
       {onPress ? <Ionicons name="chevron-forward" size={18} color={colors.textMuted} /> : null}
     </>
   );
-  const box = [styles.row, { backgroundColor: colors.card, borderColor: colors.border }];
   const spoken = [title, subtitle, badge].filter(Boolean).join(", ");
 
   return onPress ? (
@@ -46,14 +46,16 @@ export function ListItem({ title, subtitle, badge, icon, onPress }: Props) {
       accessibilityRole="button"
       accessibilityLabel={spoken}
       onPress={onPress}
-      style={({ pressed }) => [box, pressed ? { backgroundColor: colors.secondary } : null]}
+      style={({ pressed }) => (pressed ? styles.pressed : null)}
     >
-      {content}
+      <Glass interactive style={styles.row}>
+        {content}
+      </Glass>
     </Pressable>
   ) : (
-    <View accessible accessibilityLabel={spoken} style={box}>
+    <Glass still accessible accessibilityLabel={spoken} style={styles.row}>
       {content}
-    </View>
+    </Glass>
   );
 }
 
@@ -65,8 +67,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
   },
+  pressed: { transform: [{ scale: 0.98 }] },
   texts: { flex: 1, gap: spacing.xs },
   badge: {
     alignSelf: "flex-start",

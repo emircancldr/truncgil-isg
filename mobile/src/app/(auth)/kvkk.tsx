@@ -5,11 +5,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { AppText } from "@/components/app-text";
 import { Button } from "@/components/button";
 import { FormAlert } from "@/components/form-alert";
+import { Backdrop } from "@/components/glass/backdrop";
+import { Glass } from "@/components/glass/glass";
 import { useAuth } from "@/features/auth/auth-provider";
 import { KVKK_NOTICE } from "@/features/auth/kvkk-notice";
 import { useSubmit } from "@/features/auth/use-submit";
 import { tr } from "@/messages/tr";
-import { spacing, useColors } from "@/theme/theme";
+import { radius, spacing } from "@/theme/theme";
 
 /** How close to the end counts as read, in points. */
 const END_MARGIN = 24;
@@ -17,7 +19,6 @@ const END_MARGIN = 24;
 export default function KvkkScreen() {
   const { acceptKvkk, signOut } = useAuth();
   const { submit, pending, error } = useSubmit();
-  const colors = useColors();
   const [readToEnd, setReadToEnd] = useState(false);
   // On a tablet the whole notice may fit, and there is nothing to scroll.
   const sizes = useRef({ view: 0, content: 0 });
@@ -29,7 +30,8 @@ export default function KvkkScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.fill, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={styles.fill}>
+      <Backdrop />
       <ScrollView
         style={styles.fill}
         contentContainerStyle={styles.content}
@@ -57,7 +59,7 @@ export default function KvkkScreen() {
           </View>
         ))}
       </ScrollView>
-      <View style={[styles.footer, { borderColor: colors.border, backgroundColor: colors.card }]}>
+      <Glass style={styles.footer}>
         {readToEnd ? null : (
           <AppText variant="caption" color="textMuted" style={styles.hint}>
             {tr.kvkk.scrollHint}
@@ -76,7 +78,7 @@ export default function KvkkScreen() {
           disabled={pending}
           onPress={() => void signOut()}
         />
-      </View>
+      </Glass>
     </SafeAreaView>
   );
 }
@@ -84,6 +86,11 @@ export default function KvkkScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { padding: spacing.xl, gap: spacing.lg },
-  footer: { padding: spacing.lg, gap: spacing.md, borderTopWidth: StyleSheet.hairlineWidth },
+  footer: {
+    margin: spacing.md,
+    padding: spacing.lg,
+    gap: spacing.md,
+    borderRadius: radius.lg,
+  },
   hint: { textAlign: "center" },
 });
