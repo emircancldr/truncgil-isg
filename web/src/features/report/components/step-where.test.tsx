@@ -1,11 +1,11 @@
 import type { CatalogArea, CatalogSite } from "@isg/api-client";
+import type { LngLat } from "@isg/api-client/report";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { renderWithApp } from "@/features/isg/test-utils";
 
-import type { LngLat } from "../geo";
 import { StepWhere } from "./step-where";
 
 type MapProps = {

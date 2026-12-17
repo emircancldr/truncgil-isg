@@ -28,6 +28,9 @@ export function areaOf(user: UserProfile): Area {
 export const canAssign = (user: UserProfile) =>
   user.permissions?.includes("workorder.assign") ?? false;
 
+export const canReport = (user: UserProfile) =>
+  user.permissions?.includes("report.create") ?? false;
+
 /** Most telling role first: it is the one shown beside the user's name. */
 const ROLE_ORDER = [
   "SYSTEM_ADMIN",

@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./zod": "./src/zod.ts"
+    "./zod": "./src/zod.ts",
+    "./report": "./src/report/index.ts"
   },
   "scripts": {
     "generate": "orval --config ./orval.config.ts",

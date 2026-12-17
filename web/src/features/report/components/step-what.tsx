@@ -1,12 +1,12 @@
 "use client";
 
+import { REPORT_TYPES, photoRequired, type ReportTypeValue } from "@isg/api-client/report";
 import { Check, HardHat, TriangleAlert, Wrench, Zap } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
 import type { MediaError, MediaItem } from "../media/use-media";
-import { REPORT_TYPES, photoRequired, type ReportTypeValue } from "../report-types";
 import { MediaPicker } from "./media-picker";
 
 const ICONS = { triangle: TriangleAlert, user: HardHat, zap: Zap, wrench: Wrench } as const;

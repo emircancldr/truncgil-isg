@@ -5,7 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 
 import { AuthProvider, useAuth } from "@/features/auth/auth-provider";
-import { areaOf, stageOf } from "@/features/auth/stage";
+import { areaOf, canReport, stageOf } from "@/features/auth/stage";
 import { UnreachableScreen } from "@/features/auth/unreachable-screen";
 import { createQueryClient, refetchOnReturn } from "@/lib/query-client";
 import { useColors } from "@/theme/theme";
@@ -45,6 +45,7 @@ function RootNavigator() {
   }
   const stage = state.status === "signedIn" ? stageOf(state.user) : "login";
   const area = state.status === "signedIn" && stage === "ready" ? areaOf(state.user) : null;
+  const reporter = state.status === "signedIn" && area !== null && canReport(state.user);
   return (
     <Stack
       screenOptions={{
@@ -60,6 +61,13 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={area === "isg"}>
         <Stack.Screen name="(isg)" />
+      </Stack.Protected>
+      <Stack.Protected guard={reporter}>
+        {/* No swipe back: it would throw the form away without asking. */}
+        <Stack.Screen
+          name="yeni-bildirim"
+          options={{ animation: "slide_from_bottom", gestureEnabled: false }}
+        />
       </Stack.Protected>
       <Stack.Protected guard={stage === "login"}>
         <Stack.Screen name="(auth)/giris" />

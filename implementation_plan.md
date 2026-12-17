@@ -1072,7 +1072,7 @@ erDiagram
 - Özellik klasörleri (`features/<özellik>/`) ekranlar, hook'lar ve bileşenlerden oluşur. Sunucu verisi TanStack Query ile yönetilir; API istemcisi ve Zod şemaları web ile ortak olan `packages/api-client` paketinden gelir.
 - Görsel dil web ile aynıdır: marka renklerinin üzerinde "liquid glass" yüzeyler. Bütün cam yüzeyler ortak `Glass` bileşeniyle çizilir; iOS 26'da Apple'ın kendi Liquid Glass'ı, eski iOS sürümlerinde sistem bulanıklığı, Android'de yarı saydam yüzey kullanılır. Sistemde saydamlık azaltıldığında yüzeyler opak olur (ADR-0003).
 - Token'lar expo-secure-store ile cihazın güvenli deposunda (iOS Keychain, Android Keystore) tutulur.
-- Kamera ve QR okuma expo-camera ile yapılır; fotoğraflar cihazda en uzun kenarı 2048 piksel olacak şekilde küçültülür. Harita react-native-maps üzerinde tesis sınırı ve alanlarla çizilir; sesle yazdırma cihazın Türkçe konuşma tanıma servisiyle yapılır.
+- Fotoğraf ve video sistemin kendi kamerası ve galerisiyle (expo-image-picker) alınır, QR okuma expo-camera ile yapılır; fotoğraflar cihazda en uzun kenarı 2048 piksel olacak şekilde küçültülür. Harita react-native-maps üzerinde tesis sınırı ve alanlarla çizilir; sesle yazdırma cihazın Türkçe konuşma tanıma servisiyle yapılır.
 - Çevrimdışı kuyruk expo-sqlite üzerindedir; bağlantı NetInfo ile izlenir ve gönderim artan bekleme süreleriyle yeniden denenir.
 - Push bildirimleri expo-notifications ile alınır; cihazın APNs veya FCM token'ı sunucuya kaydedilir ve sunucu doğrudan APNs ve FCM'e gönderir.
 - Derleme ve dağıtım EAS Build ile yapılır: Android için APK, iOS için TestFlight veya simülatör derlemesi. Hedef sürümler iOS 16 ve Android 8.0 (API 26) ve üzeridir.

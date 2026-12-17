@@ -24,6 +24,28 @@
       "expo-secure-store",
       "expo-font",
       [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Bildirime fotoğraf ve video eklemek için kameranız kullanılır.",
+          "microphonePermission": "Videoya ses kaydetmek ve açıklamayı sesle yazmak için mikrofonunuz kullanılır.",
+          "photosPermission": "Bildirime galerinizden fotoğraf ve video eklemek için kullanılır."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Bildirimin yerini tesis haritasında işaretlemek için konumunuz kullanılır.",
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Videoya ses kaydetmek ve açıklamayı sesle yazmak için mikrofonunuz kullanılır.",
+          "speechRecognitionPermission": "Söylediklerinizi bildirimin açıklamasına yazmak için konuşma tanıma kullanılır."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#faf7f5",

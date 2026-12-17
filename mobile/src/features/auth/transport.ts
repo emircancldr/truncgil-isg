@@ -2,13 +2,25 @@ import type { TokenResponse, Transport } from "@isg/api-client";
 
 import { SessionEndedError, type TokenManager } from "./token-manager";
 
+/** No answer came at all, unlike an ApiError. */
+export class NetworkError extends Error {}
+
+/** Expo's fetch reports a lost connection with an error type it does not export. */
+const request: Transport = async (url, init) => {
+  try {
+    return await fetch(url, init);
+  } catch (error) {
+    throw init.signal?.aborted ? error : new NetworkError("No answer", { cause: error });
+  }
+};
+
 /** Calls that start or end a session carry no access token. */
 const PUBLIC_PATHS = ["/auth/login", "/auth/refresh", "/auth/logout"];
 
 /** Adds the access token to each call and repeats it once with a new one after a 401. */
 export function createTransport(
   tokens: Pick<TokenManager, "accessToken" | "replace">,
-  send: Transport = (url, init) => fetch(url, init),
+  send: Transport = request,
 ): Transport {
   const withToken = (url: string, init: RequestInit, token: string) => {
     const headers = new Headers(init.headers);
@@ -26,7 +38,7 @@ export function createTransport(
 }
 
 /** Exchanges a refresh token at the API, telling a refusal apart from a passing failure. */
-export function createRefresh(baseUrl: string, send: Transport = (url, init) => fetch(url, init)) {
+export function createRefresh(baseUrl: string, send: Transport = request) {
   return async (refreshToken: string): Promise<TokenResponse> => {
     const response = await send(`${baseUrl}/auth/refresh`, {
       method: "POST",

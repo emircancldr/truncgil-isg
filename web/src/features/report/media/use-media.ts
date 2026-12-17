@@ -1,11 +1,11 @@
 "use client";
 
 import type { RequestUploadPurpose } from "@isg/api-client";
+import { checkAddition, kindOf, type MediaKind, type MediaProblem } from "@isg/api-client/report";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { uploadMedia } from "../upload";
 import { preparePhoto, videoDuration } from "./process";
-import { checkAddition, kindOf, type MediaKind, type MediaProblem } from "./rules";
 
 export type MediaStatus = "processing" | "waiting" | "uploading" | "uploaded" | "failed";
 

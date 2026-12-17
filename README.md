@@ -603,7 +603,9 @@ onu kaldırırsan `main` dalından GitHub Container Registry'ye gönderilen son 
 <summary><b>Mobil uygulama</b></summary>
 
 `mobile/` Expo SDK 58 ile yazılır ve API istemcisini web paneliyle paylaşır (`packages/api-client`).
-Şu an giriş, ilk girişte şifre değiştirme, KVKK onayı ve role göre sekmeler hazır.
+Şu an giriş, ilk girişte şifre değiştirme, KVKK onayı, role göre sekmeler ve üç adımlı bildirim formu
+(fotoğraf, video, haritada konum, Türkçe sesle yazma) hazır. Sesle yazma Expo Go'da bulunmaz,
+geliştirme derlemesi ister; Android'de harita için `GOOGLE_MAPS_ANDROID_KEY` gerekir.
 
 Görsel dil web ile aynıdır: kartlar, düğmeler ve alanlar ortak `Glass` bileşeniyle çizilir. iOS 26'da
 sistemin kendi Liquid Glass'ı, Android'de yarı saydam yüzey görünür

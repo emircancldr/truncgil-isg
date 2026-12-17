@@ -1,3 +1,5 @@
+import { report } from "./report";
+
 /** Every text of the app. Wording follows the web panel (web/messages/tr.json). */
 export const tr = {
   appName: "Trunçgil İSG",
@@ -45,7 +47,9 @@ export const tr = {
     generic: "Bir sorun oluştu. Lütfen tekrar deneyin.",
   },
   unreachable: { title: "Bağlantı kurulamadı", retry: "Tekrar dene", retrying: "Deneniyor…" },
+  choice: { clear: "seçimi temizle", close: "Kapat" },
   signOut: "Çıkış yap",
+  report,
   tabs: {
     home: "Ana sayfa",
     myReports: "Bildirimlerim",

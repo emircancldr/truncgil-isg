@@ -1,4 +1,4 @@
-import type { SubmitReportType } from "@isg/api-client";
+import type { SubmitReportType } from "../generated/model";
 
 /**
  * The four kinds of report (implementation plan, section 5.1). The API refuses unsafe conditions

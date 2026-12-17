@@ -2,11 +2,12 @@ import { router } from "expo-router";
 import { View } from "react-native";
 
 import { AppText } from "@/components/app-text";
+import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { ListItem } from "@/components/list-item";
 import { Screen } from "@/components/screen";
 import { useUser } from "@/features/auth/auth-provider";
-import { areaOf, canAssign, mainRole } from "@/features/auth/stage";
+import { areaOf, canAssign, canReport, mainRole } from "@/features/auth/stage";
 import { tr } from "@/messages/tr";
 import { spacing } from "@/theme/theme";
 
@@ -39,6 +40,13 @@ export default function HomeScreen() {
         <AppText variant="title">{`${greeting(new Date().getHours())}, ${user.fullName}`}</AppText>
         <AppText color="textMuted">{tr.roles[mainRole(user)]}</AppText>
       </View>
+      {canReport(user) ? (
+        <Button
+          label={tr.report.title}
+          icon="add-circle"
+          onPress={() => router.navigate("/yeni-bildirim")}
+        />
+      ) : null}
       <View style={{ gap: spacing.md }}>
         <AppText variant="heading">{tr.home.shortcuts}</AppText>
         <ListItem title={title} icon={icon} onPress={() => router.navigate(href)} />

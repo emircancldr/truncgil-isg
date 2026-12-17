@@ -2,6 +2,9 @@ import { ApiError } from "@isg/api-client";
 import { router } from "expo-router";
 import { act, fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 
+// The map is native code; the form is only opened here, not walked through.
+jest.mock("@/features/report/components/location-map", () => ({ LocationMap: () => null }));
+
 const mockApi = {
   login: jest.fn(),
   logout: jest.fn(),
@@ -104,6 +107,16 @@ describe("launch with a stored session", () => {
     expect(await screen.findByLabelText("Sicil no veya e-posta")).toBeOnTheScreen();
     expect(mockStore.size).toBe(0);
     await waitFor(() => expect(mockApi.logout).toHaveBeenCalledWith({ refreshToken: "r" }));
+  });
+
+  it("opens the report form from the home screen, and leaves it again", async () => {
+    mockApi.getMe.mockResolvedValue(me({}));
+    await renderRouter("./src/app");
+    await fireEvent.press(await screen.findByRole("button", { name: "Yeni bildirim" }));
+    expect(await screen.findByLabelText("Adım 1 / 3, Ne gördünüz?")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Bildirimi kapat" }));
+    expect(await screen.findByText(/, Elif Kaya$/)).toBeOnTheScreen();
   });
 
   it("keeps the session when the server cannot be reached", async () => {
