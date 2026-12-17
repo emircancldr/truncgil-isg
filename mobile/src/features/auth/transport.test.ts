@@ -1,5 +1,5 @@
 import { SessionEndedError } from "./token-manager";
-import { createRefresh, createTransport } from "./transport";
+import { createRefresh, createTransport, NetworkError } from "./transport";
 
 const answer = (status: number, body: unknown = {}) =>
   ({ status, ok: status < 400, json: async () => body }) as Response;
@@ -42,6 +42,18 @@ describe("transport", () => {
     });
     await transport("http://api/api/v1/auth/login", {});
     expect(accessToken).not.toHaveBeenCalled();
+  });
+
+  it("tells a lost connection apart, whatever fetch throws, but not a cancelled call", async () => {
+    const tokens = { accessToken: async () => "a1", replace: async () => "a2" };
+    const transport = createTransport(tokens);
+    const lost = new Error("fetch failed: Could not connect to the server.");
+    const fetchMock = jest.spyOn(globalThis, "fetch").mockRejectedValue(lost);
+
+    await expect(transport("http://api/api/v1/me", {})).rejects.toBeInstanceOf(NetworkError);
+    const signal = AbortSignal.abort();
+    await expect(transport("http://api/api/v1/me", { signal })).rejects.toBe(lost);
+    fetchMock.mockRestore();
   });
 });
 
