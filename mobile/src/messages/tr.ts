@@ -45,9 +45,10 @@ export const tr = {
     generic: "Bir sorun oluştu. Lütfen tekrar deneyin.",
   },
   unreachable: { title: "Bağlantı kurulamadı", retry: "Tekrar dene", retrying: "Deneniyor…" },
+  choice: { clear: "seçimi temizle", close: "Kapat" },
   signOut: "Çıkış yap",
   report: {
-    steps: { what: "Ne gördünüz?", where: "Nerede?" },
+    steps: { what: "Ne gördünüz?", where: "Nerede?", details: "Ayrıntılar" },
     types: {
       UNSAFE_CONDITION: {
         label: "Güvensiz durum",
@@ -101,6 +102,24 @@ export const tr = {
       noArea: "Pin bir bina üzerinde değil; gerekirse konum notu ekleyin.",
       note: "Konum notu (isteğe bağlı)",
       notePlaceholder: "Örn. B kapısının yanı, 2. kat",
+    },
+    details: {
+      description: "Açıklama",
+      descriptionPlaceholder: "Ne gördünüz? Kimler risk altında? Önerinizi de yazabilirsiniz.",
+      dictate: "Sesle yaz",
+      stopDictation: "Durdur",
+      listening: "Dinleniyor…",
+      micDenied:
+        "Mikrofon veya konuşma tanıma izni verilmedi. Telefon ayarlarından izin verebilirsiniz.",
+      micFailed: "Sesle yazma başlatılamadı. Açıklamayı klavyeyle yazabilirsiniz.",
+      category: "Kategori (isteğe bağlı)",
+      categorySearch: "Kategori ara",
+      noCategory: "Bilmiyorum / seçme",
+      equipment: "Ekipman (isteğe bağlı)",
+      equipmentSearch: "Ekipman adı veya kodu",
+      noEquipment: "Seçilmedi",
+      typeMore: "Aramak için en az iki harf yazın.",
+      noMatch: "Eşleşen kayıt yok.",
     },
   },
   tabs: {

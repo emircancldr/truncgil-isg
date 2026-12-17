@@ -46,7 +46,7 @@ export function TextField({ label, hint, password = false, ...props }: Props) {
             setFocused(false);
             props.onBlur?.(event);
           }}
-          style={[styles.input, { color: colors.text }]}
+          style={[styles.input, props.multiline ? styles.multiline : null, { color: colors.text }]}
         />
         {password ? (
           <Pressable
@@ -79,6 +79,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     fontSize: typography.body.fontSize,
   },
+  multiline: { minHeight: 132, textAlignVertical: "top" },
   reveal: {
     width: TOUCH_TARGET,
     minHeight: TOUCH_TARGET,
