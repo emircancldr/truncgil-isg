@@ -47,7 +47,7 @@ export const tr = {
   unreachable: { title: "Bağlantı kurulamadı", retry: "Tekrar dene", retrying: "Deneniyor…" },
   signOut: "Çıkış yap",
   report: {
-    steps: { what: "Ne gördünüz?" },
+    steps: { what: "Ne gördünüz?", where: "Nerede?" },
     types: {
       UNSAFE_CONDITION: {
         label: "Güvensiz durum",
@@ -86,6 +86,21 @@ export const tr = {
         CAMERA_DENIED: "Kamera izni verilmedi. Telefon ayarlarından izin verebilirsiniz.",
         CAMERA_FAILED: "Kamera veya galeri açılamadı. Lütfen tekrar deneyin.",
       },
+    },
+    where: {
+      map: "Tesis haritası",
+      hint: "Pinin yerini değiştirmek için haritaya dokunun veya pini basılı tutup sürükleyin.",
+      locate: "Konumumu bul",
+      locating: "Konum alınıyor…",
+      gpsDenied: "Konum izni verilmedi; pini haritada kendiniz yerleştirin.",
+      gpsFailed: "Konum alınamadı; pini haritada kendiniz yerleştirin.",
+      accuracy: (meters: number) => `GPS doğruluğu ±${meters} m.`,
+      looseFix: (meters: number) => `GPS doğruluğu düşük (±${meters} m); konumu pinle düzeltin.`,
+      outside: "Tesis dışındasınız, pini arızanın yerine taşıyın.",
+      refused: "Pin tesis sınırının dışına bırakılamaz.",
+      noArea: "Pin bir bina üzerinde değil; gerekirse konum notu ekleyin.",
+      note: "Konum notu (isteğe bağlı)",
+      notePlaceholder: "Örn. B kapısının yanı, 2. kat",
     },
   },
   tabs: {

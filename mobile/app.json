@@ -32,6 +32,13 @@
         }
       ],
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Bildirimin yerini tesis haritasında işaretlemek için konumunuz kullanılır.",
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#faf7f5",
