@@ -24,6 +24,14 @@
       "expo-secure-store",
       "expo-font",
       [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Bildirime fotoğraf ve video eklemek için kameranız kullanılır.",
+          "microphonePermission": "Videoya ses kaydetmek için mikrofonunuz kullanılır.",
+          "photosPermission": "Bildirime galerinizden fotoğraf ve video eklemek için kullanılır."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#faf7f5",
