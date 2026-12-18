@@ -1,3 +1,4 @@
+import { activity, myReports } from "./my-reports";
 import { report } from "./report";
 
 /** Every text of the app. Wording follows the web panel (web/messages/tr.json). */
@@ -50,6 +51,8 @@ export const tr = {
   choice: { clear: "seçimi temizle", close: "Kapat" },
   signOut: "Çıkış yap",
   report,
+  myReports,
+  activity,
   tabs: {
     home: "Ana sayfa",
     myReports: "Bildirimlerim",
