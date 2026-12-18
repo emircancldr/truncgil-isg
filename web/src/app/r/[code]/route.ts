@@ -1,6 +1,5 @@
+import { parseQrCode } from "@isg/api-client/report";
 import { NextResponse } from "next/server";
-
-import { parseQrCode } from "@/features/report/qr/parse";
 
 /**
  * Target of the printed QR labels (QR_BASE_URL = <web address>/r): a phone camera opens the
