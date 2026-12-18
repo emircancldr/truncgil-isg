@@ -2,6 +2,7 @@ import { NativeTabs } from "expo-router/native-tabs";
 
 import { useUser } from "@/features/auth/auth-provider";
 import { areaOf, canAssign, type Area } from "@/features/auth/stage";
+import { badgeText, useUnreadCount } from "@/features/notifications/use-unread";
 import { tr } from "@/messages/tr";
 import { useColors } from "@/theme/theme";
 
@@ -31,13 +32,15 @@ function workTab(area: Area, manager: boolean) {
 }
 
 /**
- * The tabs of the user's area: home, the area's own work, profile. The folder name makes three
+ * The tabs of the user's area: home, the area's own work, notifications with the unread count,
+ * profile. The folder name makes three
  * route groups that share these files; the root layout opens only the group of the user.
  * The bar is the system's own: Liquid Glass on iOS 26, Material on Android.
  */
 export default function AreaTabs() {
   const user = useUser();
   const colors = useColors();
+  const unread = badgeText(useUnreadCount());
   if (!user) {
     return null;
   }
@@ -56,6 +59,11 @@ export default function AreaTabs() {
       <NativeTabs.Trigger name={work.name}>
         <NativeTabs.Trigger.Label>{work.title}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={work.sf} md={work.md} />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="bildirim-merkezi">
+        <NativeTabs.Trigger.Label>{tr.tabs.notifications}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="bell.fill" md="notifications" />
+        <NativeTabs.Trigger.Badge hidden={!unread}>{unread}</NativeTabs.Trigger.Badge>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="profil">
         <NativeTabs.Trigger.Label>{tr.tabs.profile}</NativeTabs.Trigger.Label>

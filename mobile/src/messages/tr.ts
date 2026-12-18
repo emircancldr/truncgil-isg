@@ -1,4 +1,5 @@
 import { activity, myReports } from "./my-reports";
+import { notifications } from "./notifications";
 import { report } from "./report";
 
 /** Every text of the app. Wording follows the web panel (web/messages/tr.json). */
@@ -53,6 +54,7 @@ export const tr = {
   report,
   myReports,
   activity,
+  notifications,
   tabs: {
     home: "Ana sayfa",
     myReports: "Bildirimlerim",
@@ -60,6 +62,7 @@ export const tr = {
     myTasks: "Görevlerim",
     review: "Değerlendirme",
     profile: "Profil",
+    notifications: "Bildirimler",
   },
   home: {
     morning: "Günaydın",
