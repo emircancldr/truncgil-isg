@@ -44,6 +44,7 @@ const place = (patch: Partial<Place> = {}): Place => ({
   locate: jest.fn(),
   start: jest.fn(),
   move: jest.fn(() => true),
+  pinAt: jest.fn(),
   ...patch,
 });
 const step = (value: Place) => (

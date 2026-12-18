@@ -69,6 +69,9 @@ function RootNavigator() {
           options={{ animation: "slide_from_bottom", gestureEnabled: false }}
         />
       </Stack.Protected>
+      <Stack.Protected guard={area !== null}>
+        <Stack.Screen name="bildirim/[id]" />
+      </Stack.Protected>
       <Stack.Protected guard={stage === "login"}>
         <Stack.Screen name="(auth)/giris" />
       </Stack.Protected>

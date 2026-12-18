@@ -1,3 +1,4 @@
+import { createContext, use } from "react";
 import { useColorScheme, type TextStyle } from "react-native";
 
 /**
@@ -71,6 +72,17 @@ export const typography = {
   caption: { fontSize: 13, lineHeight: 18, fontWeight: "400" },
 } as const satisfies Record<string, TextStyle>;
 
+export type Scheme = "light" | "dark";
+
+/** Draws its children in one scheme whatever the system's, such as over the camera image. */
+export const SchemeProvider = createContext<Scheme | null>(null);
+
+export function useScheme(): Scheme {
+  const forced = use(SchemeProvider);
+  const system = useColorScheme();
+  return forced ?? (system === "dark" ? "dark" : "light");
+}
+
 export function useColors(): Colors {
-  return useColorScheme() === "dark" ? dark : light;
+  return useScheme() === "dark" ? dark : light;
 }

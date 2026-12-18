@@ -2,7 +2,7 @@ import { BlurView } from "expo-blur";
 import { GlassView } from "expo-glass-effect";
 import { StyleSheet, View, type ViewProps } from "react-native";
 
-import { useColors } from "@/theme/theme";
+import { useColors, useScheme } from "@/theme/theme";
 
 import { useGlassMode } from "./use-glass-mode";
 
@@ -27,6 +27,7 @@ export function Glass({
   ...props
 }: Props) {
   const colors = useColors();
+  const scheme = useScheme();
   const system = useGlassMode();
   const mode = still && system !== "solid" ? "sheet" : system;
 
@@ -37,6 +38,7 @@ export function Glass({
         key={String(interactive)}
         {...props}
         isInteractive={interactive}
+        colorScheme={scheme}
         tintColor={primary ? colors.primary : undefined}
         style={style}
       />
@@ -48,6 +50,7 @@ export function Glass({
       <BlurView
         {...props}
         intensity={40}
+        tint={scheme}
         style={[styles.clip, { backgroundColor: colors.glass }, rim, style]}
       />
     );

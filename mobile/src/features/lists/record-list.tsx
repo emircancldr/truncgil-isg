@@ -17,13 +17,18 @@ type Props = {
   rows: Row[] | undefined;
   total: number;
   query: { error: unknown; isFetching: boolean; refetch: () => unknown };
+  /** Makes each row a button that opens the record. */
+  onOpen?: (id: string) => void;
+  /** The rest of a long list, loaded while scrolling down. */
+  more?: { has: boolean; loading: boolean; load: () => void };
 };
 
 /** A list page that tells loading, failed and empty apart; pulling down reads it again. */
-export function RecordList({ title, emptyText, rows, total, query }: Props) {
+export function RecordList({ title, emptyText, rows, total, query, onOpen, more }: Props) {
   const colors = useColors();
   return (
     <Screen
+      onEndReached={more?.has && !more.loading ? more.load : undefined}
       refreshControl={
         <RefreshControl
           refreshing={query.isFetching && rows !== undefined}
@@ -53,7 +58,7 @@ export function RecordList({ title, emptyText, rows, total, query }: Props) {
         rows.length ? (
           <View style={{ gap: spacing.md }}>
             {rows.map(({ id, ...row }) => (
-              <ListItem key={id} {...row} />
+              <ListItem key={id} {...row} onPress={onOpen ? () => onOpen(id) : undefined} />
             ))}
           </View>
         ) : (
@@ -62,6 +67,12 @@ export function RecordList({ title, emptyText, rows, total, query }: Props) {
       ) : query.error ? null : (
         <ActivityIndicator accessibilityLabel={tr.lists.loading} color={colors.primaryText} />
       )}
+      {more?.loading ? (
+        <ActivityIndicator
+          accessibilityLabel={tr.myReports.loadingMore}
+          color={colors.primaryText}
+        />
+      ) : null}
     </Screen>
   );
 }

@@ -13,14 +13,18 @@ import type { Choice } from "@/components/choice-field";
 
 import { useMedia } from "./media/use-media";
 import { usePlace } from "./place/use-place";
+import { useLabel } from "./qr/use-label";
 import { sendReport, submitErrorMessage } from "./submit";
 
 export const STEPS = ["what", "where", "details"] as const;
 
 const CATALOG = { query: { staleTime: 10 * 60_000 } };
 
-/** Everything the three steps fill in, which step is open, and sending it all. */
-export function useReportForm() {
+/**
+ * Everything the three steps fill in, which step is open, and sending it all. With
+ * `startScanning` the form opens on the QR camera, for "QR ile bildir".
+ */
+export function useReportForm(startScanning = false) {
   const queryClient = useQueryClient();
   const sitesQuery = useListCatalogSites(CATALOG);
   const areasQuery = useListCatalogAreas(CATALOG);
@@ -36,6 +40,7 @@ export function useReportForm() {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<Choice>();
   const [equipment, setEquipment] = useState<Choice>();
+  const label = useLabel({ onPlace: place.pinAt, onEquipment: setEquipment }, startScanning);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reportNo, setReportNo] = useState<string>();
@@ -62,6 +67,7 @@ export function useReportForm() {
         description,
         categoryId: category?.id,
         equipmentId: equipment?.id,
+        locationId: label.label?.locationId || undefined,
       };
       const report = await sendReport(key, draft, media.finish);
       void queryClient.invalidateQueries({ queryKey: getListMyReportsQueryKey() });
@@ -90,10 +96,11 @@ export function useReportForm() {
     /** Set once the report is saved. */
     reportNo,
     /** Something would be lost by leaving. */
-    dirty: type !== undefined || media.items.length > 0,
+    dirty: type !== undefined || media.items.length > 0 || label.label !== undefined,
     what: { type, onType: setType, media },
     where: { sites, areas: areasQuery.data?.data ?? [], place, note, onNote: setNote },
     sitesQuery,
+    label,
     details: {
       description,
       onDescription: setDescription,

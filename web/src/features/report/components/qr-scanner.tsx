@@ -1,12 +1,11 @@
 "use client";
 
+import { parseQrCode } from "@isg/api-client/report";
 import { BrowserQRCodeReader, type IScannerControls } from "@zxing/browser";
 import { ScanLine, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-
-import { parseQrCode } from "../qr/parse";
 
 type Props = {
   onCode: (code: string) => void;

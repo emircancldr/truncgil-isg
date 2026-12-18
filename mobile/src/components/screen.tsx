@@ -22,10 +22,12 @@ type Props = {
   footer?: ReactNode;
   /** Another value starts the page at its top again, for forms with steps. */
   page?: string;
+  /** Called when the end of the page comes near, to load more of a long list. */
+  onEndReached?: () => void;
 };
 
 /** A scrolling page: large text sizes and the keyboard must never push content out of reach. */
-export function Screen({ children, centered, refreshControl, footer, page }: Props) {
+export function Screen({ children, centered, refreshControl, footer, page, onEndReached }: Props) {
   const { background } = useColors();
   const [footerHeight, setFooterHeight] = useState(0);
   // Inside the tabs this includes the bar, which floats over the end of the page.
@@ -39,6 +41,7 @@ export function Screen({ children, centered, refreshControl, footer, page }: Pro
       >
         <ScrollView
           key={page}
+          testID="screen-scroll"
           contentContainerStyle={[
             styles.content,
             { paddingBottom: (footer ? footerHeight : bottom) + spacing.xl },
@@ -47,6 +50,16 @@ export function Screen({ children, centered, refreshControl, footer, page }: Pro
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
           refreshControl={refreshControl}
+          scrollEventThrottle={200}
+          onScroll={
+            onEndReached
+              ? ({ nativeEvent: { layoutMeasurement, contentOffset, contentSize } }) => {
+                  if (layoutMeasurement.height + contentOffset.y > contentSize.height - 400) {
+                    onEndReached();
+                  }
+                }
+              : undefined
+          }
         >
           {children}
         </ScrollView>

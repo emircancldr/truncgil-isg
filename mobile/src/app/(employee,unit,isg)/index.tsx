@@ -41,11 +41,19 @@ export default function HomeScreen() {
         <AppText color="textMuted">{tr.roles[mainRole(user)]}</AppText>
       </View>
       {canReport(user) ? (
-        <Button
-          label={tr.report.title}
-          icon="add-circle"
-          onPress={() => router.navigate("/yeni-bildirim")}
-        />
+        <View style={{ gap: spacing.md }}>
+          <Button
+            label={tr.report.title}
+            icon="add-circle"
+            onPress={() => router.navigate("/yeni-bildirim")}
+          />
+          <Button
+            label={tr.report.qr.shortcut}
+            icon="qr-code"
+            variant="secondary"
+            onPress={() => router.navigate({ pathname: "/yeni-bildirim", params: { tara: "1" } })}
+          />
+        </View>
       ) : null}
       <View style={{ gap: spacing.md }}>
         <AppText variant="heading">{tr.home.shortcuts}</AppText>

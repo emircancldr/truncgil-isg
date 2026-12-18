@@ -26,9 +26,16 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Bildirime fotoğraf ve video eklemek için kameranız kullanılır.",
+          "cameraPermission": "Bildirime fotoğraf ve video eklemek ve QR etiketlerini okutmak için kameranız kullanılır.",
           "microphonePermission": "Videoya ses kaydetmek ve açıklamayı sesle yazmak için mikrofonunuz kullanılır.",
           "photosPermission": "Bildirime galerinizden fotoğraf ve video eklemek için kullanılır."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Bildirime fotoğraf ve video eklemek ve QR etiketlerini okutmak için kameranız kullanılır.",
+          "microphonePermission": "Videoya ses kaydetmek ve açıklamayı sesle yazmak için mikrofonunuz kullanılır."
         }
       ],
       [
