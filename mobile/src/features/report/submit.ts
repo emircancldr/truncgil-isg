@@ -20,6 +20,8 @@ export type Draft = {
   description: string;
   categoryId?: string;
   equipmentId?: string;
+  /** From a scanned label. */
+  locationId?: string;
 };
 
 /** A file is missing on the server and could not be uploaded; the form keeps it for a retry. */
@@ -36,6 +38,7 @@ export function reportBody(draft: Draft, attachmentIds: string[]): SubmitReport 
     position: { type: "Point", coordinates: draft.pin },
     categoryId: draft.categoryId,
     equipmentId: draft.equipmentId,
+    locationId: draft.locationId,
     locationNote: draft.note.trim() || undefined,
     attachmentIds,
   });

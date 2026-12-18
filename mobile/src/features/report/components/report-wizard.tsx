@@ -9,6 +9,8 @@ import { Screen } from "@/components/screen";
 import { tr } from "@/messages/tr";
 import { spacing } from "@/theme/theme";
 
+import { LabelField } from "../qr/label-field";
+import { QrScanner } from "../qr/qr-scanner";
 import { STEPS, useReportForm } from "../use-report-form";
 import { DoneScreen } from "./done-screen";
 import { StepDetails } from "./step-details";
@@ -16,11 +18,16 @@ import { StepIndicator } from "./step-indicator";
 import { StepWhat } from "./step-what";
 import { StepWhere } from "./step-where";
 
-type Props = { onClose: () => void; onAnother: () => void };
+type Props = {
+  onClose: () => void;
+  onAnother: () => void;
+  /** Opens on the QR camera. */
+  startScanning?: boolean;
+};
 
 /** The report form in three steps: what was seen, where, and the details. */
-export function ReportWizard({ onClose, onAnother }: Props) {
-  const form = useReportForm();
+export function ReportWizard({ onClose, onAnother, startScanning }: Props) {
+  const form = useReportForm(startScanning);
   const t = tr.report;
   const { step, sitesQuery, submitting } = form;
   const done = form.reportNo !== undefined;
@@ -102,6 +109,7 @@ export function ReportWizard({ onClose, onAnother }: Props) {
         <StepWhat {...form.what} />
       ) : step === 1 ? (
         <>
+          <LabelField state={form.label} />
           {sitesQuery.error ? (
             <View style={styles.problem}>
               <FormAlert message={t.where.loadFailed} />
@@ -119,6 +127,11 @@ export function ReportWizard({ onClose, onAnother }: Props) {
         <StepDetails {...form.details} />
       )}
       <FormAlert message={form.error} />
+      <QrScanner
+        visible={form.label.scanning}
+        onCode={(code) => void form.label.apply(code)}
+        onClose={form.label.cancel}
+      />
     </Screen>
   );
 }

@@ -19,9 +19,19 @@ let mockId = 0;
 jest.mock("expo-crypto", () => ({ randomUUID: () => `key-${++mockId}` }));
 
 const mockSubmit = jest.fn();
+const mockResolve = jest.fn();
+let mockScan: (result: { data: string }) => void;
+jest.mock("expo-camera", () => ({
+  CameraView: ({ onBarcodeScanned }: { onBarcodeScanned: typeof mockScan }) => {
+    mockScan = onBarcodeScanned;
+    return null;
+  },
+  useCameraPermissions: () => [{ granted: true }, jest.fn()],
+}));
 jest.mock("@isg/api-client", () => ({
   ...jest.requireActual("@isg/api-client"),
   submitReport: (...args: unknown[]) => mockSubmit(...args),
+  resolveQrCode: () => mockResolve(),
   useListCatalogSites: () => ({ data: { data: [] }, error: null }),
   useListCatalogAreas: () => ({ data: { data: [] } }),
   useListCatalogCategories: () => ({ data: { data: [] } }),
@@ -37,7 +47,12 @@ const mockMedia = {
 };
 jest.mock("../media/use-media", () => ({ useMedia: () => mockMedia }));
 
-const mockPlace: Partial<Place> = { pin: [37.3165, 37.0365], locating: false, start: jest.fn() };
+const mockPlace: Partial<Place> = {
+  pin: [37.3165, 37.0365],
+  locating: false,
+  start: jest.fn(),
+  pinAt: jest.fn(),
+};
 jest.mock("../place/use-place", () => ({ usePlace: () => mockPlace }));
 
 const t = tr.report;
@@ -60,9 +75,9 @@ beforeEach(() => {
   mockSubmit.mockReset().mockResolvedValue({ data: { reportNo: "BLD-2026-000042" } });
 });
 
-const wizard = () => (
+const wizard = (startScanning = false) => (
   <QueryClientProvider client={new QueryClient()}>
-    <ReportWizard onClose={onClose} onAnother={onAnother} />
+    <ReportWizard onClose={onClose} onAnother={onAnother} startScanning={startScanning} />
   </QueryClientProvider>
 );
 const press = (name: string) => fireEvent.press(screen.getByRole("button", { name }));
@@ -123,6 +138,36 @@ it("drops an old error when the user goes back to fix it", async () => {
 
   await press(t.back);
   expect(screen.queryByText(t.errors.OUTSIDE_SITE)).not.toBeOnTheScreen();
+});
+
+it("sends the place and equipment of a scanned label", async () => {
+  const EQUIPMENT = "0b6f3c1e-0000-4000-8000-0000000000e1";
+  const LOCATION = "0b6f3c1e-0000-4000-8000-0000000000c1";
+  mockResolve.mockResolvedValue({
+    data: {
+      location: { id: LOCATION, name: "Kazan dairesi" },
+      equipment: { id: EQUIPMENT, name: "Buhar kazanı", code: "KZN-1" },
+      center: { type: "Point", coordinates: [37.31, 37.03] },
+    },
+  });
+  await render(wizard(true));
+  await act(async () => mockScan({ data: "E-7KQ2MZP9HX" }));
+  expect(mockPlace.pinAt).toHaveBeenCalledWith([37.31, 37.03]);
+
+  await fireEvent.press(screen.getByRole("radio", { name: t.types.FAULT.label }));
+  await press(t.next);
+  expect(screen.getByText("Kazan dairesi · Buhar kazanı")).toBeOnTheScreen();
+  await press(t.next);
+  expect(
+    screen.getByRole("button", { name: `${t.details.equipment}: Buhar kazanı` }),
+  ).toBeOnTheScreen();
+  await fireEvent.changeText(screen.getByLabelText(t.details.description), "Basınç yüksek");
+  await press(t.submit);
+
+  expect(mockSubmit).toHaveBeenCalledWith(
+    expect.objectContaining({ locationId: LOCATION, equipmentId: EQUIPMENT }),
+    expect.anything(),
+  );
 });
 
 it("waits for the files that are still uploading", async () => {

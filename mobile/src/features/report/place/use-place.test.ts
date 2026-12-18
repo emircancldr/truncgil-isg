@@ -87,3 +87,16 @@ it("moves the pin by hand but never off the site", async () => {
 
   expect(result.current).toMatchObject({ pin: [37.32, 37.03], refused: true });
 });
+
+it("keeps a pin from a label over a GPS fix that arrives later", async () => {
+  let answer: (value: unknown) => void = () => undefined;
+  mockPosition.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+  const { result } = await setup();
+  await act(async () => result.current.start());
+
+  await act(async () => result.current.pinAt([37.33, 37.04]));
+  await act(async () => answer({ coords: { longitude: 37.31, latitude: 37.02, accuracy: 8 } }));
+
+  expect(result.current).toMatchObject({ pin: [37.33, 37.04], locating: false });
+  expect(result.current.accuracy).toBeUndefined();
+});

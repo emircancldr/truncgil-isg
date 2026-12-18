@@ -39,14 +39,20 @@ export function usePlace(sites: readonly CatalogSite[]) {
   const [gpsProblem, setGpsProblem] = useState<GpsProblem | null>(null);
   const [refused, setRefused] = useState(false);
   const started = useRef(false);
+  // A pin placed by hand or by a label wins over a GPS fix that arrives after it.
+  const placed = useRef(0);
 
   const locate = useCallback(async () => {
     started.current = true;
+    const turn = ++placed.current;
     setLocating(true);
     setGpsProblem(null);
     setRefused(false);
     const fix = await readGps();
     setLocating(false);
+    if (turn !== placed.current) {
+      return;
+    }
     if (typeof fix === "string") {
       setGpsProblem(fix);
       return;
@@ -68,6 +74,7 @@ export function usePlace(sites: readonly CatalogSite[]) {
       const allowed = allowedOnSites(point, sites);
       setRefused(!allowed);
       if (allowed) {
+        placed.current++;
         setPosition(point);
         setAccuracy(undefined);
         setGpsProblem(null);
@@ -77,23 +84,34 @@ export function usePlace(sites: readonly CatalogSite[]) {
     [sites],
   );
 
+  /** Puts the pin where a scanned label says; the GPS is then not asked. */
+  const pinAt = useCallback((point: LngLat) => {
+    started.current = true;
+    placed.current++;
+    setPosition(point);
+    setAccuracy(undefined);
+    setGpsProblem(null);
+    setRefused(false);
+  }, []);
+
   // Worked out on every render, so sites that load after the fix get the same rule.
   const centre = nearestSite(null, sites)?.center?.coordinates;
-  const placed = position
+  const result = position
     ? placeOnSites(position, sites)
     : { position: centre ? ([centre[0], centre[1]] as LngLat) : null, outside: false };
 
   return {
-    pin: locating && !position ? null : placed.position,
-    outside: placed.outside,
+    pin: locating && !position ? null : result.position,
+    outside: result.outside,
     /** Metres, while the pin stands on a GPS fix. */
-    accuracy: placed.outside ? undefined : accuracy,
+    accuracy: result.outside ? undefined : accuracy,
     locating,
     gpsProblem,
     refused,
     locate,
     start,
     move,
+    pinAt,
   };
 }
 
