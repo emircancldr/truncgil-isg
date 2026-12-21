@@ -27,6 +27,13 @@ export const activity = {
   loadError: "Zaman çizelgesi yüklenemedi.",
   system: "Sistem",
   commentMissing: "Yorum artık görüntülenemiyor.",
+  comments: {
+    label: "Yorum",
+    placeholder: "Soru sorun ya da bilgi verin…",
+    hint: "Bu kaydı görebilen herkes yorumu görür.",
+    send: "Yorum gönder",
+    required: "Bir şey yazın.",
+  },
   events: {
     REPORT_SUBMIT: "Bildirim gönderildi",
     REPORT_REVIEW: "İncelemeye alındı",

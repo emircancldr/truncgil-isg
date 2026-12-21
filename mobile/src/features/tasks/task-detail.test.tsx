@@ -1,6 +1,7 @@
 import { ApiError } from "@isg/api-client";
 import { render, screen } from "@testing-library/react-native";
 
+import { queryWrapper } from "@/lib/test-query";
 import { tr } from "@/messages/tr";
 
 import { TaskDetail } from "./task-detail";
@@ -56,7 +57,7 @@ it("shows the work, the reported place and photos, the open hold and the history
       reports: [{ reportId: "r1", linkType: "ORIGIN" }],
     }),
   );
-  await render(<TaskDetail id="w1" onBack={jest.fn()} />);
+  await render(<TaskDetail id="w1" onBack={jest.fn()} />, { wrapper: queryWrapper() });
 
   expect(screen.getByText("IE-2026-000031")).toBeOnTheScreen();
   expect(screen.getByText(tr.workOrderStatus.ON_HOLD)).toBeOnTheScreen();
@@ -76,6 +77,6 @@ it("says when the task is not the user's or no longer exists", async () => {
     isFetching: false,
     refetch: jest.fn(),
   });
-  await render(<TaskDetail id="w9" onBack={jest.fn()} />);
+  await render(<TaskDetail id="w9" onBack={jest.fn()} />, { wrapper: queryWrapper() });
   expect(screen.getByText(t.notFound)).toBeOnTheScreen();
 });

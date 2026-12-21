@@ -14,14 +14,24 @@ import { dateTime } from "@/lib/format";
 import { tr } from "@/messages/tr";
 import { radius, spacing, useColors, type Colors } from "@/theme/theme";
 
+import { CommentForm } from "./comment-form";
+
 const LIMIT = 100;
 
 type Props = { subject: "report" | "workOrder"; id: string };
 type Source = { id: string };
 
-/** Everything that happened to a report or a work order, oldest first, comments in their place. */
+/**
+ * Everything that happened to a report or a work order, oldest first, comments in their place,
+ * and a box to add one.
+ */
 export function Timeline({ subject, id }: Props) {
-  return subject === "report" ? <ReportEntries id={id} /> : <WorkOrderEntries id={id} />;
+  return (
+    <View style={styles.column}>
+      {subject === "report" ? <ReportEntries id={id} /> : <WorkOrderEntries id={id} />}
+      <CommentForm subject={subject} id={id} />
+    </View>
+  );
 }
 
 function ReportEntries({ id }: Source) {
@@ -111,6 +121,7 @@ function Entry({ entry, comment }: { entry: TimelineEntry; comment?: string }) {
 }
 
 const styles = StyleSheet.create({
+  column: { gap: spacing.xl },
   list: { gap: spacing.lg },
   entry: { flexDirection: "row", gap: spacing.md },
   dot: { width: 10, height: 10, borderRadius: 5, marginTop: 6 },

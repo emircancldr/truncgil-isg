@@ -1,6 +1,7 @@
 import { ApiError } from "@isg/api-client";
 import { render, screen } from "@testing-library/react-native";
 
+import { queryWrapper } from "@/lib/test-query";
 import { tr } from "@/messages/tr";
 
 import { ReportDetail } from "./report-detail";
@@ -54,7 +55,7 @@ it("shows how a closed report was resolved, with its history", async () => {
       },
     }),
   );
-  await render(<ReportDetail id="r1" onBack={jest.fn()} />);
+  await render(<ReportDetail id="r1" onBack={jest.fn()} />, { wrapper: queryWrapper() });
 
   expect(screen.getByText("BLD-2026-000151")).toBeOnTheScreen();
   expect(screen.getByText(tr.reportStatus.CLOSED)).toBeOnTheScreen();
@@ -70,7 +71,9 @@ it("shows how a closed report was resolved, with its history", async () => {
 it("tells a missing report apart from one that did not load", async () => {
   const refetch = jest.fn();
   mockReport.mockReturnValue({ error: new ApiError(404, {}), isFetching: false, refetch });
-  const { rerender } = await render(<ReportDetail id="r1" onBack={jest.fn()} />);
+  const { rerender } = await render(<ReportDetail id="r1" onBack={jest.fn()} />, {
+    wrapper: queryWrapper(),
+  });
   expect(screen.getByText(t.notFound)).toBeOnTheScreen();
 
   mockReport.mockReturnValue({ error: new ApiError(500, {}), isFetching: false, refetch });
