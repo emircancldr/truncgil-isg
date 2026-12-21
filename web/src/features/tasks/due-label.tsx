@@ -1,9 +1,8 @@
+import { responsePending } from "@isg/api-client/workorder";
 import { AlarmClock } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
-
-import { responsePending } from "./task-tabs";
 
 /** The deadline that matters now, red once it has passed. */
 export function DueLabel({
