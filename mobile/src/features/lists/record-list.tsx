@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ActivityIndicator, RefreshControl, View } from "react-native";
 
 import { AppText } from "@/components/app-text";
@@ -9,11 +10,20 @@ import { errorMessage } from "@/features/auth/error-message";
 import { tr } from "@/messages/tr";
 import { spacing, useColors } from "@/theme/theme";
 
-export type Row = { id: string; title: string; subtitle: string; badge?: string };
+export type Row = {
+  id: string;
+  title: string;
+  subtitle: string;
+  badge?: string;
+  note?: string;
+  urgent?: boolean;
+};
 
 type Props = {
   title: string;
   emptyText: string;
+  /** Shown under the title, such as tabs that switch the list. */
+  header?: ReactNode;
   rows: Row[] | undefined;
   total: number;
   query: { error: unknown; isFetching: boolean; refetch: () => unknown };
@@ -24,7 +34,8 @@ type Props = {
 };
 
 /** A list page that tells loading, failed and empty apart; pulling down reads it again. */
-export function RecordList({ title, emptyText, rows, total, query, onOpen, more }: Props) {
+export function RecordList(props: Props) {
+  const { title, emptyText, header, rows, total, query, onOpen, more } = props;
   const colors = useColors();
   return (
     <Screen
@@ -43,6 +54,7 @@ export function RecordList({ title, emptyText, rows, total, query, onOpen, more 
           <AppText color="textMuted">{tr.lists.total(rows.length, total)}</AppText>
         ) : null}
       </View>
+      {header}
       {query.error ? (
         <View style={{ gap: spacing.md }}>
           <FormAlert message={errorMessage(query.error)} />

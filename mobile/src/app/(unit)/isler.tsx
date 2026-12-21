@@ -1,31 +1,37 @@
-import { useSearchWorkOrders } from "@isg/api-client";
+import { router } from "expo-router";
 
 import { useUser } from "@/features/auth/auth-provider";
 import { canAssign } from "@/features/auth/stage";
 import { RecordList } from "@/features/lists/record-list";
-import { workOrderRow } from "@/features/lists/rows";
+import { TaskList } from "@/features/tasks/task-list";
+import { useWorkPages } from "@/features/tasks/use-work-pages";
 import { tr } from "@/messages/tr";
 
-/** Open work: of the whole unit for its manager, the user's own for a technician. */
+const open = (id: string) => router.navigate({ pathname: "/gorev/[id]", params: { id } });
+
+/** The unit's open work for its manager, the person's own tasks for a technician. */
 export default function WorkScreen() {
   const user = useUser();
-  const manager = user ? canAssign(user) : false;
-  const query = useSearchWorkOrders(
-    {
-      status: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"],
-      assigneeId: manager ? undefined : user?.id,
-      size: 20,
-    },
-    { query: { enabled: Boolean(user?.id) } },
+  return user && canAssign(user) ? (
+    <UnitWork />
+  ) : (
+    <TaskList title={tr.tabs.myTasks} onOpen={open} />
   );
-  const page = query.data?.data;
+}
+
+function UnitWork() {
+  const { query, rows, total, more } = useWorkPages({
+    status: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"],
+  });
   return (
     <RecordList
-      title={manager ? tr.tabs.unitWork : tr.tabs.myTasks}
+      title={tr.tabs.unitWork}
       emptyText={tr.lists.workEmpty}
-      rows={page?.content?.map(workOrderRow)}
-      total={page?.totalElements ?? 0}
+      rows={rows}
+      total={total}
       query={query}
+      onOpen={open}
+      more={more}
     />
   );
 }
