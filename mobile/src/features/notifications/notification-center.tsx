@@ -19,19 +19,23 @@ import { tr } from "@/messages/tr";
 import { spacing, useColors } from "@/theme/theme";
 
 import { NotificationRow } from "./notification-row";
-import { notificationTarget } from "./target";
+import { notificationTarget, type Target } from "./target";
 import { useUnreadCount } from "./use-unread";
 
 const PAGE = 20;
 type Filter = "all" | "unread";
 
-type Props = { onOpenReport: (id: string) => void };
+type Props = {
+  onOpen: (target: Target) => void;
+  /** Whether the user has the task screens, to open news about a work order there. */
+  tasks: boolean;
+};
 
 /**
  * Every notification of the user, newest first: opening one marks it read and shows its
- * report, and all can be marked read at once (UAT-09).
+ * report or task, and all can be marked read at once (UAT-09).
  */
-export function NotificationCenter({ onOpenReport }: Props) {
+export function NotificationCenter({ onOpen, tasks }: Props) {
   const colors = useColors();
   const t = tr.notifications;
   const queryClient = useQueryClient();
@@ -64,9 +68,9 @@ export function NotificationCenter({ onOpenReport }: Props) {
     if (n.id && !n.readAt) {
       readOne.mutate(n.id);
     }
-    const report = notificationTarget(n);
-    if (report) {
-      onOpenReport(report);
+    const target = notificationTarget(n, tasks);
+    if (target) {
+      onOpen(target);
     }
   }
 

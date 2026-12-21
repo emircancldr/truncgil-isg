@@ -63,24 +63,24 @@ const client = new QueryClient({
 });
 
 async function setup() {
-  const onOpenReport = jest.fn();
+  const onOpen = jest.fn();
   await render(
     <QueryClientProvider client={client}>
-      <NotificationCenter onOpenReport={onOpenReport} />
+      <NotificationCenter onOpen={onOpen} tasks={false} />
     </QueryClientProvider>,
   );
-  return onOpenReport;
+  return onOpen;
 }
 
 it("marks an unread notification read and opens its report", async () => {
-  const onOpenReport = await setup();
+  const onOpen = await setup();
   const row = await screen.findByRole("button", {
     name: `Bildiriminiz giderildi, BLD-2026-000101, 5 dk önce, ${t.unread}`,
   });
 
   await fireEvent.press(row);
 
-  expect(onOpenReport).toHaveBeenCalledWith("r1");
+  expect(onOpen).toHaveBeenCalledWith({ kind: "report", id: "r1" });
   await waitFor(() => expect(mockReadOne).toHaveBeenCalledWith("n1"));
 });
 
@@ -95,12 +95,13 @@ it("lists only unread ones on request and marks all read", async () => {
   await waitFor(() => expect(mockReadAll).toHaveBeenCalled());
 });
 
-it("opens reports only; work orders have no screen in the app yet", () => {
-  expect(notificationTarget({ type: "REPORT_REJECTED", reportId: "r1" })).toBe("r1");
-  expect(notificationTarget({ type: "COMMENT_ADDED", reportId: "r1" })).toBe("r1");
-  expect(
-    notificationTarget({ type: "WORK_ORDER_RESOLVED", reportId: "r1", workOrderId: "w1" }),
-  ).toBeNull();
+it("opens a report, and a work order as a task for unit staff only", () => {
+  const report = { kind: "report", id: "r1" };
+  const work = { type: "SLA_THRESHOLD", reportId: "r1", workOrderId: "w1" } as const;
+  expect(notificationTarget({ type: "REPORT_REJECTED", reportId: "r1" }, false)).toEqual(report);
+  expect(notificationTarget({ type: "COMMENT_ADDED", reportId: "r1" }, true)).toEqual(report);
+  expect(notificationTarget(work, true)).toEqual({ kind: "task", id: "w1" });
+  expect(notificationTarget(work, false)).toBeNull();
 });
 
 it("writes the badge and the age of a notification", () => {
