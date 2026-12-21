@@ -1,18 +1,19 @@
 import { Ionicons } from "@expo/vector-icons";
 import { ApiError, useGetReport, type ReportDetail as Report } from "@isg/api-client";
 import { ActivityIndicator, RefreshControl, StyleSheet, View } from "react-native";
-import MapView, { Marker } from "react-native-maps";
 
 import { AppText } from "@/components/app-text";
+import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { FormAlert } from "@/components/form-alert";
 import { IconButton } from "@/components/icon-button";
+import { PointMap } from "@/components/point-map";
 import { Screen } from "@/components/screen";
-import { ReportTimeline } from "@/features/activity/timeline";
+import { Timeline } from "@/features/activity/timeline";
 import { dateTime } from "@/lib/format";
 import { tr } from "@/messages/tr";
-import { radius, spacing, useColors } from "@/theme/theme";
+import { spacing, useColors } from "@/theme/theme";
 
 import { MediaGrid } from "./media-grid";
 
@@ -67,7 +68,6 @@ export function ReportDetail({ id, onBack }: Props) {
 }
 
 function Body({ report }: { report: Report }) {
-  const colors = useColors();
   const t = tr.myReports.detail;
   const point = report.position?.coordinates;
   const status = tr.reportStatus[report.status ?? ""];
@@ -77,13 +77,7 @@ function Body({ report }: { report: Report }) {
   return (
     <>
       <View style={styles.section}>
-        {status ? (
-          <View style={[styles.badge, { backgroundColor: colors.accent }]}>
-            <AppText variant="label" color="onAccent">
-              {status}
-            </AppText>
-          </View>
-        ) : null}
+        {status ? <Badge label={status} /> : null}
         <AppText color="textMuted">
           {[
             report.type ? tr.report.types[report.type].label : null,
@@ -142,24 +136,7 @@ function Body({ report }: { report: Report }) {
         <Card>
           <AppText variant="heading">{t.location}</AppText>
           {place ? <AppText>{place}</AppText> : null}
-          <View style={styles.map} accessibilityElementsHidden importantForAccessibility="no">
-            <MapView
-              style={StyleSheet.absoluteFill}
-              initialRegion={{
-                latitude: point[1],
-                longitude: point[0],
-                latitudeDelta: 0.004,
-                longitudeDelta: 0.004,
-              }}
-              scrollEnabled={false}
-              zoomEnabled={false}
-              rotateEnabled={false}
-              pitchEnabled={false}
-              toolbarEnabled={false}
-            >
-              <Marker coordinate={{ latitude: point[1], longitude: point[0] }} />
-            </MapView>
-          </View>
+          <PointMap point={point} />
           {report.locationNote ? (
             <AppText variant="caption" color="textMuted">
               {`${t.locationNote}: ${report.locationNote}`}
@@ -170,7 +147,7 @@ function Body({ report }: { report: Report }) {
 
       <Card>
         <AppText variant="heading">{tr.activity.title}</AppText>
-        <ReportTimeline id={report.id ?? ""} />
+        <Timeline subject="report" id={report.id ?? ""} />
       </Card>
     </>
   );
@@ -181,11 +158,4 @@ const styles = StyleSheet.create({
   title: { flex: 1 },
   section: { gap: spacing.md },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  badge: {
-    alignSelf: "flex-start",
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.pill,
-  },
-  map: { height: 180, borderRadius: radius.md, overflow: "hidden" },
 });

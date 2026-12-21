@@ -6,7 +6,9 @@ import { radius, spacing, useColors } from "@/theme/theme";
 import { AppText } from "./app-text";
 
 /** Something the user should look at before going on; unlike FormAlert, not an error. */
-export function Notice({ message }: { message: string }) {
+type Props = { message: string; icon?: keyof typeof Ionicons.glyphMap };
+
+export function Notice({ message, icon = "information-circle" }: Props) {
   const colors = useColors();
   return (
     <View
@@ -14,7 +16,7 @@ export function Notice({ message }: { message: string }) {
       accessibilityLiveRegion="polite"
       style={[styles.box, { backgroundColor: colors.accent }]}
     >
-      <Ionicons name="information-circle" size={20} color={colors.onAccent} />
+      <Ionicons name={icon} size={20} color={colors.onAccent} />
       <AppText variant="caption" color="onAccent" style={styles.text}>
         {message}
       </AppText>

@@ -609,7 +609,13 @@ onu kaldırırsan `main` dalından GitHub Container Registry'ye gönderilen son 
 - üç adımlı bildirim formu: fotoğraf, video, haritada konum, Türkçe sesle yazma
 - QR ile bildirim: alan veya ekipman etiketi okutulunca yer ve ekipman forma dolar
 - Bildirimlerim: kaydırdıkça yüklenen liste, durum, zaman çizelgesi ve kapanış fotoğrafları
-- bildirim merkezi: sekme çubuğunda okunmamış sayısı
+- bildirim merkezi: sekme çubuğunda okunmamış sayısı; iş emri bildirimleri birim personeline görevi açar
+- Görevlerim: aktif ve tamamlanan işler; işe başlama, nedenle bekletme, devam etme, onarım sonrası
+  fotoğraf ve notla tamamlama
+- Birim işleri: birim sorumlusu için durum sekmeleri, personelin iş yüküne bakarak atama ve gerekçeyle
+  İSG'ye iade
+- yorumlar: bildirim ve görev geçmişinin altından yorum yazılır
+- kayıt başkası tarafından değiştirildiyse (409) kullanıcı uyarılır ve güncel hâl yüklenir
 
 Sesle yazma Expo Go'da bulunmaz, geliştirme derlemesi ister. Android'de harita için
 `GOOGLE_MAPS_ANDROID_KEY` gerekir.

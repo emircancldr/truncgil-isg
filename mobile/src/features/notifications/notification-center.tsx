@@ -8,30 +8,34 @@ import {
 } from "@isg/api-client";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import { ActivityIndicator, RefreshControl, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/app-text";
 import { Button } from "@/components/button";
 import { FormAlert } from "@/components/form-alert";
-import { Glass } from "@/components/glass/glass";
 import { Screen } from "@/components/screen";
+import { Segmented } from "@/components/segmented";
 import { tr } from "@/messages/tr";
-import { radius, spacing, TOUCH_TARGET, useColors } from "@/theme/theme";
+import { spacing, useColors } from "@/theme/theme";
 
 import { NotificationRow } from "./notification-row";
-import { notificationTarget } from "./target";
+import { notificationTarget, type Target } from "./target";
 import { useUnreadCount } from "./use-unread";
 
 const PAGE = 20;
 type Filter = "all" | "unread";
 
-type Props = { onOpenReport: (id: string) => void };
+type Props = {
+  onOpen: (target: Target) => void;
+  /** Whether the user has the task screens, to open news about a work order there. */
+  tasks: boolean;
+};
 
 /**
  * Every notification of the user, newest first: opening one marks it read and shows its
- * report, and all can be marked read at once (UAT-09).
+ * report or task, and all can be marked read at once (UAT-09).
  */
-export function NotificationCenter({ onOpenReport }: Props) {
+export function NotificationCenter({ onOpen, tasks }: Props) {
   const colors = useColors();
   const t = tr.notifications;
   const queryClient = useQueryClient();
@@ -64,9 +68,9 @@ export function NotificationCenter({ onOpenReport }: Props) {
     if (n.id && !n.readAt) {
       readOne.mutate(n.id);
     }
-    const report = notificationTarget(n);
-    if (report) {
-      onOpenReport(report);
+    const target = notificationTarget(n, tasks);
+    if (target) {
+      onOpen(target);
     }
   }
 
@@ -89,26 +93,15 @@ export function NotificationCenter({ onOpenReport }: Props) {
           {t.unreadCount(count)}
         </AppText>
       </View>
-      <View accessibilityRole="tablist" accessibilityLabel={t.filter}>
-        <Glass style={styles.tabs}>
-          {(["all", "unread"] as const).map((value) => {
-            const selected = filter === value;
-            return (
-              <Pressable
-                key={value}
-                accessibilityRole="tab"
-                accessibilityState={{ selected }}
-                onPress={() => setFilter(value)}
-                style={[styles.tab, selected ? { backgroundColor: colors.primary } : null]}
-              >
-                <AppText variant="label" color={selected ? "onPrimary" : "text"}>
-                  {t.tabs[value]}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </Glass>
-      </View>
+      <Segmented<Filter>
+        label={t.filter}
+        value={filter}
+        onChange={setFilter}
+        options={[
+          { value: "all", label: t.tabs.all },
+          { value: "unread", label: t.tabs.unread },
+        ]}
+      />
       {count > 0 ? (
         <Button
           label={t.readAll}
@@ -151,13 +144,5 @@ export function NotificationCenter({ onOpenReport }: Props) {
 
 const styles = StyleSheet.create({
   header: { gap: spacing.xs },
-  tabs: { flexDirection: "row", padding: spacing.xs, borderRadius: radius.pill },
-  tab: {
-    flex: 1,
-    minHeight: TOUCH_TARGET - spacing.sm,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-  },
   list: { gap: spacing.md },
 });

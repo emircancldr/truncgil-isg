@@ -1,5 +1,6 @@
 import type { ReportSummary, WorkOrderSummary } from "@isg/api-client";
 
+import { dueNote } from "@/features/tasks/due";
 import { tr } from "@/messages/tr";
 
 import type { Row } from "./record-list";
@@ -14,6 +15,7 @@ export const reportRow = (report: ReportSummary): Row => ({
 export const workOrderRow = (order: WorkOrderSummary): Row => ({
   id: order.id ?? "",
   title: order.title ?? order.woNo ?? "",
-  subtitle: order.woNo ?? "",
+  subtitle: [order.woNo, tr.tasks.priority[order.priority ?? ""]].filter(Boolean).join(" · "),
   badge: tr.workOrderStatus[order.status ?? ""],
+  ...dueNote(order),
 });

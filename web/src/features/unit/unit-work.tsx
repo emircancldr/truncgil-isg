@@ -1,6 +1,14 @@
 "use client";
 
 import { useListMyTeams, useSearchWorkOrders, type WorkOrderSummary } from "@isg/api-client";
+import {
+  assignable,
+  responsePending,
+  returnable,
+  UNIT_TABS,
+  unitSort,
+  type UnitTab,
+} from "@isg/api-client/workorder";
 import { keepPreviousData } from "@tanstack/react-query";
 import { AlarmClock, Inbox, UserRound } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -14,7 +22,6 @@ import { field } from "@/features/isg/queue/queue-toolbar";
 import { cn } from "@/lib/utils";
 
 import { TeamLoad } from "./team-load";
-import { canAssign, canReturn, sortFor, startsPending, UNIT_TABS, type UnitTab } from "./unit-tabs";
 import { WorkDialog, type Target, type TeamStatus, type WorkDialogState } from "./work-dialogs";
 
 const PAGE = 20;
@@ -35,7 +42,7 @@ export function UnitWork() {
 
   const teams = useListMyTeams({ query: { staleTime: 30_000 } });
   const result = useSearchWorkOrders(
-    { status: UNIT_TABS[tab], unitId: unitId || undefined, sort: [sortFor(tab)], page: 0, size },
+    { status: UNIT_TABS[tab], unitId: unitId || undefined, sort: [unitSort(tab)], page: 0, size },
     { query: { placeholderData: keepPreviousData, refetchInterval: 60_000 } },
   );
 
@@ -200,11 +207,11 @@ function WorkRow({
   const t = useTranslations("unit.work");
   const format = useFormatter();
   const titleId = useId();
-  const due = startsPending(wo.status) ? wo.responseDueAt : wo.resolutionDueAt;
+  const due = responsePending(wo.status) ? wo.responseDueAt : wo.resolutionDueAt;
   const at = due
     ? format.dateTime(new Date(due), { dateStyle: "medium", timeStyle: "short" })
     : null;
-  const actions = canAssign(wo.status) || canReturn(wo.status);
+  const actions = assignable(wo.status) || returnable(wo.status);
 
   return (
     <GlassCard
@@ -241,19 +248,19 @@ function WorkRow({
               <AlarmClock className="size-3.5" aria-hidden />
               {wo.overdue
                 ? t("overdue", { at })
-                : t(startsPending(wo.status) ? "responseDue" : "resolutionDue", { at })}
+                : t(responsePending(wo.status) ? "responseDue" : "resolutionDue", { at })}
             </span>
           ) : null}
         </p>
       </div>
       {actions ? (
         <div className="flex shrink-0 gap-2">
-          {canReturn(wo.status) ? (
+          {returnable(wo.status) ? (
             <GlassButton type="button" size="sm" onClick={onReturn}>
               {t("return")}
             </GlassButton>
           ) : null}
-          {canAssign(wo.status) ? (
+          {assignable(wo.status) ? (
             <GlassButton
               type="button"
               size="sm"

@@ -1,6 +1,8 @@
 import { activity, myReports } from "./my-reports";
 import { notifications } from "./notifications";
 import { report } from "./report";
+import { tasks } from "./tasks";
+import { unit } from "./unit";
 
 /** Every text of the app. Wording follows the web panel (web/messages/tr.json). */
 export const tr = {
@@ -55,6 +57,8 @@ export const tr = {
   myReports,
   activity,
   notifications,
+  tasks,
+  unit,
   tabs: {
     home: "Ana sayfa",
     myReports: "Bildirimlerim",
@@ -74,7 +78,6 @@ export const tr = {
   },
   lists: {
     myReportsEmpty: "Henüz bir bildiriminiz yok.",
-    workEmpty: "Açık iş yok.",
     reviewEmpty: "Değerlendirme bekleyen bildirim yok.",
     loading: "Yükleniyor…",
     total: (shown: number, total: number) =>

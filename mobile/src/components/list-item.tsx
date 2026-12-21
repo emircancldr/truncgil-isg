@@ -11,12 +11,15 @@ type Props = {
   subtitle?: string;
   /** Short state shown as a coloured badge, such as "Atandı". */
   badge?: string;
+  /** One more line, such as a deadline; red when `urgent`. */
+  note?: string;
+  urgent?: boolean;
   icon?: keyof typeof Ionicons.glyphMap;
   /** Makes the row a button with an arrow. */
   onPress?: () => void;
 };
 
-export function ListItem({ title, subtitle, badge, icon, onPress }: Props) {
+export function ListItem({ title, subtitle, badge, note, urgent, icon, onPress }: Props) {
   const colors = useColors();
   const content = (
     <>
@@ -26,6 +29,11 @@ export function ListItem({ title, subtitle, badge, icon, onPress }: Props) {
         {subtitle ? (
           <AppText variant="caption" color="textMuted">
             {subtitle}
+          </AppText>
+        ) : null}
+        {note ? (
+          <AppText variant="caption" color={urgent ? "danger" : "textMuted"}>
+            {note}
           </AppText>
         ) : null}
         {badge ? (
@@ -39,7 +47,7 @@ export function ListItem({ title, subtitle, badge, icon, onPress }: Props) {
       {onPress ? <Ionicons name="chevron-forward" size={18} color={colors.textMuted} /> : null}
     </>
   );
-  const spoken = [title, subtitle, badge].filter(Boolean).join(", ");
+  const spoken = [title, subtitle, note, badge].filter(Boolean).join(", ");
 
   return onPress ? (
     <Pressable

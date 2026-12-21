@@ -27,13 +27,13 @@ const VIDEO: ImagePicker.ImagePickerOptions = {
 };
 
 /** Opens the system camera or gallery; returns no files when the user closes it. */
-export async function pickMedia(source: MediaSource): Promise<PickedFile[]> {
+export async function pickMedia(source: MediaSource, photosOnly = false): Promise<PickedFile[]> {
   if (source === "gallery") {
     // The system gallery runs outside the app, so it needs no permission.
     return files(
       await ImagePicker.launchImageLibraryAsync({
         ...VIDEO,
-        mediaTypes: ["images", "videos"],
+        mediaTypes: photosOnly ? ["images"] : ["images", "videos"],
         allowsMultipleSelection: true,
         orderedSelection: true,
         selectionLimit: MAX_PHOTOS + 1,

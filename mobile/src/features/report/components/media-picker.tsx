@@ -18,30 +18,34 @@ const SOURCES: { source: MediaSource; icon: keyof typeof Ionicons.glyphMap }[] =
   { source: "gallery", icon: "images" },
 ];
 
+type Props = { media: ReturnType<typeof useMedia>; photosOnly?: boolean };
+
 /** Buttons for the camera and gallery, and the files chosen so far. */
-export function MediaPicker({ media }: { media: ReturnType<typeof useMedia> }) {
+export function MediaPicker({ media, photosOnly = false }: Props) {
   const colors = useColors();
   const t = tr.report.media;
   const photos = media.items.filter((m) => m.kind === "PHOTO");
   return (
     <View style={styles.column}>
       <View style={styles.sources}>
-        {SOURCES.map(({ source, icon }) => (
-          <Pressable
-            key={source}
-            accessibilityRole="button"
-            accessibilityLabel={t[source]}
-            onPress={() => void media.add(source)}
-            style={({ pressed }) => [styles.source, pressed ? styles.pressed : null]}
-          >
-            <Glass interactive style={styles.sourceGlass}>
-              <Ionicons name={icon} size={26} color={colors.primaryText} />
-              <AppText variant="caption" style={styles.sourceLabel}>
-                {t[source]}
-              </AppText>
-            </Glass>
-          </Pressable>
-        ))}
+        {SOURCES.filter(({ source }) => !photosOnly || source !== "video").map(
+          ({ source, icon }) => (
+            <Pressable
+              key={source}
+              accessibilityRole="button"
+              accessibilityLabel={t[source]}
+              onPress={() => void media.add(source)}
+              style={({ pressed }) => [styles.source, pressed ? styles.pressed : null]}
+            >
+              <Glass interactive style={styles.sourceGlass}>
+                <Ionicons name={icon} size={26} color={colors.primaryText} />
+                <AppText variant="caption" style={styles.sourceLabel}>
+                  {t[source]}
+                </AppText>
+              </Glass>
+            </Pressable>
+          ),
+        )}
       </View>
       {media.items.length > 0 ? (
         <View style={styles.tiles}>

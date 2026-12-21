@@ -75,6 +75,7 @@ export const report = {
     openSettings: "Ayarları aç",
     errors: {
       UNSUPPORTED: "Bu dosya türü desteklenmiyor. JPEG, PNG, MP4 veya MOV seçin.",
+      PHOTOS_ONLY: "Buraya yalnızca fotoğraf eklenebilir.",
       TOO_MANY_PHOTOS: "En fazla 5 fotoğraf ekleyebilirsiniz.",
       TOO_MANY_VIDEOS: "En fazla 1 video ekleyebilirsiniz.",
       VIDEO_TOO_BIG: "Video 50 MB'tan büyük olamaz.",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useGetMe, useSearchWorkOrders } from "@isg/api-client";
+import { TASK_SORT, TASK_TABS, type TaskTab } from "@isg/api-client/workorder";
 import { keepPreviousData } from "@tanstack/react-query";
 import { ChevronRight, ClipboardCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -12,7 +13,6 @@ import { LoadError } from "@/components/load-error";
 import { PriorityChip, WorkOrderStatusChip } from "@/features/isg/components/chips";
 
 import { DueLabel } from "./due-label";
-import { TASK_SORT, TASK_TABS, type TaskTab } from "./task-tabs";
 
 const PAGE = 20;
 

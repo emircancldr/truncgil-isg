@@ -1,4 +1,12 @@
-import { useGetReportTimeline, useListReportComments, type TimelineEntry } from "@isg/api-client";
+import {
+  useGetReportTimeline,
+  useGetWorkOrderTimeline,
+  useListReportComments,
+  useListWorkOrderComments,
+  type CommentView,
+  type CursorPageTimelineEntry,
+  type TimelineEntry,
+} from "@isg/api-client";
 import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/app-text";
@@ -6,14 +14,46 @@ import { dateTime } from "@/lib/format";
 import { tr } from "@/messages/tr";
 import { radius, spacing, useColors, type Colors } from "@/theme/theme";
 
+import { CommentForm } from "./comment-form";
+
 const LIMIT = 100;
 
-/** Everything that happened to a report, oldest first, with the comments in their place. */
-export function ReportTimeline({ id }: { id: string }) {
-  const t = tr.activity;
+type Props = { subject: "report" | "workOrder"; id: string };
+type Source = { id: string };
+
+/**
+ * Everything that happened to a report or a work order, oldest first, comments in their place,
+ * and a box to add one.
+ */
+export function Timeline({ subject, id }: Props) {
+  return (
+    <View style={styles.column}>
+      {subject === "report" ? <ReportEntries id={id} /> : <WorkOrderEntries id={id} />}
+      <CommentForm subject={subject} id={id} />
+    </View>
+  );
+}
+
+function ReportEntries({ id }: Source) {
   const timeline = useGetReportTimeline(id, { limit: LIMIT });
   const comments = useListReportComments(id, { limit: LIMIT });
-  const bodies = new Map((comments.data?.data.items ?? []).map((c) => [c.id, c.body]));
+  return <Entries timeline={timeline} comments={comments.data?.data.items} />;
+}
+
+function WorkOrderEntries({ id }: Source) {
+  const timeline = useGetWorkOrderTimeline(id, { limit: LIMIT });
+  const comments = useListWorkOrderComments(id, { limit: LIMIT });
+  return <Entries timeline={timeline} comments={comments.data?.data.items} />;
+}
+
+type EntriesProps = {
+  timeline: { isPending: boolean; isError: boolean; data?: { data: CursorPageTimelineEntry } };
+  comments: CommentView[] | undefined;
+};
+
+function Entries({ timeline, comments }: EntriesProps) {
+  const t = tr.activity;
+  const bodies = new Map((comments ?? []).map((c) => [c.id, c.body]));
 
   if (timeline.isPending) {
     return <AppText color="textMuted">{tr.lists.loading}</AppText>;
@@ -21,7 +61,7 @@ export function ReportTimeline({ id }: { id: string }) {
   if (timeline.isError) {
     return <AppText color="danger">{t.loadError}</AppText>;
   }
-  const entries = timeline.data.data.items ?? [];
+  const entries = timeline.data?.data.items ?? [];
   if (entries.length === 0) {
     return <AppText color="textMuted">{t.empty}</AppText>;
   }
@@ -81,6 +121,7 @@ function Entry({ entry, comment }: { entry: TimelineEntry; comment?: string }) {
 }
 
 const styles = StyleSheet.create({
+  column: { gap: spacing.xl },
   list: { gap: spacing.lg },
   entry: { flexDirection: "row", gap: spacing.md },
   dot: { width: 10, height: 10, borderRadius: 5, marginTop: 6 },
