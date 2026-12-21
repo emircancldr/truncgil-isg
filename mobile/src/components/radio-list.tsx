@@ -8,7 +8,7 @@ import { Glass } from "./glass/glass";
 
 type Props<T extends string> = {
   label: string;
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; detail?: string; disabled?: boolean }[];
   value: T;
   onChange: (value: T) => void;
 };
@@ -24,21 +24,30 @@ export function RadioList<T extends string>({ label, options, value, onChange }:
       <Glass style={styles.box}>
         {options.map((option) => {
           const checked = option.value === value;
+          const disabled = option.disabled ?? false;
           return (
             <Pressable
               key={option.value}
               accessibilityRole="radio"
-              accessibilityLabel={option.label}
-              accessibilityState={{ checked }}
+              accessibilityLabel={[option.label, option.detail].filter(Boolean).join(", ")}
+              accessibilityState={{ checked, disabled }}
+              disabled={disabled}
               onPress={() => onChange(option.value)}
-              style={styles.row}
+              style={[styles.row, disabled ? styles.disabled : null]}
             >
               <Ionicons
                 name={checked ? "radio-button-on" : "radio-button-off"}
                 size={22}
                 color={checked ? colors.primaryText : colors.textMuted}
               />
-              <AppText style={styles.text}>{option.label}</AppText>
+              <View style={styles.text}>
+                <AppText>{option.label}</AppText>
+                {option.detail ? (
+                  <AppText variant="caption" color="textMuted">
+                    {option.detail}
+                  </AppText>
+                ) : null}
+              </View>
             </Pressable>
           );
         })}
@@ -57,5 +66,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
   },
-  text: { flex: 1 },
+  text: { flex: 1, paddingVertical: spacing.sm },
+  disabled: { opacity: 0.5 },
 });

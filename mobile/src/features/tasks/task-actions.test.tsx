@@ -7,7 +7,10 @@ import { tr } from "@/messages/tr";
 import type { Task } from "./task-body";
 import { TaskActions } from "./task-actions";
 
-jest.mock("@/features/auth/auth-provider", () => ({ useUser: () => ({ id: "u1" }) }));
+let mockPermissions: string[] = [];
+jest.mock("@/features/auth/auth-provider", () => ({
+  useUser: () => ({ id: "u1", permissions: mockPermissions }),
+}));
 
 const mockFinish = jest.fn();
 let mockItems: object[] = [];
@@ -26,8 +29,32 @@ jest.mock("@/features/report/media/use-media", () => ({
 const mockStart = jest.fn();
 const mockHold = jest.fn();
 const mockResolve = jest.fn();
+const mockAssign = jest.fn();
+const mockReturn = jest.fn();
 jest.mock("@isg/api-client", () => ({
   ...jest.requireActual("@isg/api-client"),
+  assignWorkOrder: (...a: unknown[]) => mockAssign(...a),
+  returnWorkOrder: (...a: unknown[]) => mockReturn(...a),
+  useListMyTeams: () => ({
+    isPending: false,
+    isError: false,
+    data: {
+      data: [
+        {
+          unitId: "m1",
+          members: [
+            {
+              userId: "u2",
+              fullName: "Tolga Kılıç",
+              title: "Bakım Teknisyeni",
+              activeWorkOrders: 1,
+            },
+            { userId: "u3", fullName: "Volkan Acar", activeWorkOrders: 0 },
+          ],
+        },
+      ],
+    },
+  }),
   startWorkOrder: (...a: unknown[]) => mockStart(...a),
   holdWorkOrder: (...a: unknown[]) => mockHold(...a),
   resolveWorkOrder: (...a: unknown[]) => mockResolve(...a),
@@ -40,6 +67,7 @@ let client: QueryClient;
 beforeEach(() => {
   jest.clearAllMocks();
   mockItems = [];
+  mockPermissions = [];
   client = new QueryClient({
     defaultOptions: { queries: { gcTime: Infinity }, mutations: { gcTime: Infinity } },
   });
@@ -123,4 +151,29 @@ it("offers finishing again when held work is resumed", async () => {
   await rerender(again("ON_HOLD"));
   await rerender(again("IN_PROGRESS"));
   expect(screen.getByRole("button", { name: t.resolve })).toBeOnTheScreen();
+});
+
+it("lets the unit manager hand out unstarted work, not to its current holder", async () => {
+  mockPermissions = ["workorder.assign"];
+  mockAssign.mockResolvedValue({});
+  await show({ status: "ASSIGNED", assigneeId: "u2", unitId: "m1" });
+  expect(screen.queryByText(t.notYours)).not.toBeOnTheScreen();
+  expect(screen.getByRole("radio", { name: /^Tolga Kılıç, Şu an bu kişide/ })).toBeDisabled();
+
+  await fireEvent.press(screen.getByRole("radio", { name: "Volkan Acar, Boşta" }));
+  await fireEvent.press(screen.getByRole("button", { name: tr.unit.manage.reassign }));
+  expect(mockAssign).toHaveBeenCalledWith("w1", { assigneeId: "u3" }, version);
+});
+
+it("returns work to OHS only with a reason", async () => {
+  mockPermissions = ["workorder.assign"];
+  mockReturn.mockResolvedValue({});
+  await show({ status: "OPEN", assigneeId: undefined, unitId: "m1" });
+  await fireEvent.press(screen.getByRole("tab", { name: tr.unit.manage.return }));
+  await fireEvent.press(screen.getByRole("button", { name: tr.unit.return.submit }));
+  expect(screen.getByText(tr.unit.return.reasonRequired)).toBeOnTheScreen();
+
+  await fireEvent.changeText(screen.getByLabelText(tr.unit.return.reason), "Otomasyonun işi.");
+  await fireEvent.press(screen.getByRole("button", { name: tr.unit.return.submit }));
+  expect(mockReturn).toHaveBeenCalledWith("w1", { reason: "Otomasyonun işi." }, version);
 });
