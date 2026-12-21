@@ -1,3 +1,4 @@
+import type { RequestUploadPurpose } from "@isg/api-client";
 import { checkAddition, kindOf, type MediaKind, type MediaProblem } from "@isg/api-client/report";
 import { randomUUID } from "expo-crypto";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -25,14 +26,21 @@ export type MediaItem = {
   attachmentId?: string;
 };
 
-export type MediaError = MediaProblem | "DECODE" | "UPLOAD" | "CAMERA_DENIED" | "CAMERA_FAILED";
+export type MediaError =
+  MediaProblem | "PHOTOS_ONLY" | "DECODE" | "UPLOAD" | "CAMERA_DENIED" | "CAMERA_FAILED";
+
+type Options = {
+  /** EVIDENCE for the photos a technician takes after a repair. */
+  purpose?: RequestUploadPurpose;
+  photosOnly?: boolean;
+};
 
 /**
- * The photos and video of the report being written. Each file is checked against the API's
- * limits, photos become JPEGs of at most 2048 px, and files upload as soon as they are ready, so
- * little is left to wait for when the report is sent.
+ * The photos and video of a report, or the photos of a repair. Each file is checked against the
+ * API's limits, photos become JPEGs of at most 2048 px, and files upload as soon as they are
+ * ready, so little is left to wait for when the form is sent.
  */
-export function useMedia() {
+export function useMedia({ purpose = "REPORT", photosOnly = false }: Options = {}) {
   const [items, setItems] = useState<MediaItem[]>([]);
   const [error, setError] = useState<MediaError | null>(null);
   const itemsRef = useRef<MediaItem[]>([]);
@@ -58,6 +66,7 @@ export function useMedia() {
       update(localId, { status: "uploading", progress: 0 });
       try {
         const attachmentId = await uploadMedia(uri, mimeType, {
+          purpose,
           onProgress: (progress) => update(localId, { progress }),
           signal: controller.signal,
         });
@@ -73,7 +82,7 @@ export function useMedia() {
         uploads.current.delete(localId);
       }
     },
-    [update],
+    [purpose, update],
   );
 
   const addFiles = useCallback(
@@ -87,6 +96,10 @@ export function useMedia() {
         );
         if (problem || !kind) {
           setError(problem ?? "UNSUPPORTED");
+          continue;
+        }
+        if (photosOnly && kind !== "PHOTO") {
+          setError("PHOTOS_ONLY");
           continue;
         }
         const photo = kind === "PHOTO";
@@ -116,19 +129,19 @@ export function useMedia() {
         void startUpload(item);
       }
     },
-    [commit, startUpload, update],
+    [commit, photosOnly, startUpload, update],
   );
 
   const add = useCallback(
     async (source: MediaSource) => {
       setError(null);
       try {
-        await addFiles(await pickMedia(source));
+        await addFiles(await pickMedia(source, photosOnly));
       } catch (e) {
         setError(e instanceof CameraDeniedError ? "CAMERA_DENIED" : "CAMERA_FAILED");
       }
     },
-    [addFiles],
+    [addFiles, photosOnly],
   );
 
   const remove = useCallback(
@@ -165,9 +178,12 @@ export function useMedia() {
     [startUpload],
   );
 
+  // Only the report form picks up a photo Android kept, so it never lands in a repair by mistake.
   useEffect(() => {
-    void pendingMedia().then(addFiles, () => undefined);
-  }, [addFiles]);
+    if (purpose === "REPORT") {
+      void pendingMedia().then(addFiles, () => undefined);
+    }
+  }, [addFiles, purpose]);
 
   useEffect(() => {
     const active = uploads.current;

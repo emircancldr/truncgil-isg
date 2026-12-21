@@ -136,3 +136,23 @@ it("finishes the uploads for the report: missing files only, or all of them agai
   mockUpload.mockResolvedValueOnce("third").mockResolvedValueOnce("fourth");
   await act(async () => expect(await result.current.finish(true)).toEqual(["third", "fourth"]));
 });
+
+it("takes only photos for a repair and uploads them as evidence", async () => {
+  mockPending.mockResolvedValue([photo(9)]);
+  const { result } = await renderHook(() => useMedia({ purpose: "EVIDENCE", photosOnly: true }));
+
+  mockPick.mockResolvedValue([video(10), photo(1)]);
+  await act(() => result.current.add("gallery"));
+
+  await waitFor(() => expect(result.current.busy).toBe(false));
+  expect(mockPick).toHaveBeenCalledWith("gallery", true);
+  expect(result.current.error).toBe("PHOTOS_ONLY");
+  // A photo the report form left behind on Android is not taken over.
+  expect(mockPending).not.toHaveBeenCalled();
+  expect(result.current.items.map((m) => m.attachmentId)).toEqual(["att-file:///1.jpg"]);
+  expect(mockUpload).toHaveBeenCalledWith(
+    "file:///1.jpg",
+    "image/jpeg",
+    expect.objectContaining({ purpose: "EVIDENCE" }),
+  );
+});

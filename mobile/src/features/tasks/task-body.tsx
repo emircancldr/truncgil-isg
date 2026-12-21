@@ -13,6 +13,7 @@ import { tr } from "@/messages/tr";
 import { spacing } from "@/theme/theme";
 
 import { dueNote } from "./due";
+import { TaskActions } from "./task-actions";
 
 export type Task = WorkOrderDetail & { id: string };
 
@@ -37,10 +38,15 @@ export function TaskBody({ task }: { task: Task }) {
       <View style={styles.section}>
         {status ? <Badge label={status} /> : null}
         <AppText variant="heading">{task.title}</AppText>
-        <AppText color="textMuted">
+        <AppText color={due.urgent ? "danger" : "textMuted"}>
           {[tr.tasks.priority[task.priority ?? ""], due.note].filter(Boolean).join(" · ")}
         </AppText>
       </View>
+
+      <Card>
+        <AppText variant="heading">{tr.tasks.actions.title}</AppText>
+        <TaskActions task={task} />
+      </Card>
 
       <Card>
         {task.description ? <AppText>{task.description}</AppText> : null}

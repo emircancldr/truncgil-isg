@@ -14,6 +14,9 @@ jest.mock("react-native-maps", () => {
   return { __esModule: true, default: View, Marker: View };
 });
 
+// The actions have tests of their own.
+jest.mock("./task-actions", () => ({ TaskActions: () => null }));
+
 const mockOrder = jest.fn();
 const none = { data: { data: { items: [] } }, isPending: false, isError: false };
 jest.mock("@isg/api-client", () => ({
