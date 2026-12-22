@@ -1,4 +1,10 @@
-import { linkReport, rejectReport, reviewReport, type ReportDetail } from "@isg/api-client";
+import {
+  convertReport,
+  linkReport,
+  rejectReport,
+  reviewReport,
+  type ReportDetail,
+} from "@isg/api-client";
 
 import { AppText } from "@/components/app-text";
 import { Button } from "@/components/button";
@@ -47,7 +53,9 @@ export function ReviewPanel({ report }: Props) {
         <>
           <AppText color="textMuted">{t.reviewBody(dateTime(report.reviewedAt))}</AppText>
           <TriageActions
+            report={report}
             busy={command.pending}
+            onConvert={(body) => void command.run(() => convertReport(report.id, body, headers()))}
             onReject={(reason) =>
               void command.run(() => rejectReport(report.id, { reason }, headers()))
             }

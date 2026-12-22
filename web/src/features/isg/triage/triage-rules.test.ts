@@ -1,7 +1,6 @@
 import type { CatalogCategory } from "@isg/api-client";
+import { defaultTitle, previewDueDates, suggestRouting, TITLE_MAX } from "@isg/api-client/triage";
 import { describe, expect, it } from "vitest";
-
-import { defaultTitle, previewDueDates, suggestRouting, TITLE_MAX } from "./triage-rules";
 
 const categories: CatalogCategory[] = [
   { id: "elec", name: "Elektrik", defaultUnitId: "u-maint", defaultPriority: "P2" },

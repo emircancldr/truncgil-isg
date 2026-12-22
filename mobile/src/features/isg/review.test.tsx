@@ -22,6 +22,7 @@ const mockGet = jest.fn();
 const mockReview = jest.fn();
 const mockReject = jest.fn();
 const mockLink = jest.fn();
+const mockConvert = jest.fn();
 const mockOrders = jest.fn();
 jest.mock("@isg/api-client", () => ({
   ...jest.requireActual("@isg/api-client"),
@@ -30,6 +31,19 @@ jest.mock("@isg/api-client", () => ({
   rejectReport: (...a: unknown[]) => mockReject(...a),
   linkReport: (...a: unknown[]) => mockLink(...a),
   useSearchWorkOrders: (params: object) => mockOrders(params),
+  convertReport: (...a: unknown[]) => mockConvert(...a),
+  useListCatalogCategories: () => ({
+    data: {
+      data: [
+        { id: "c1", name: "Elektrik", defaultUnitId: "u1", defaultPriority: "P1" },
+        { id: "c2", name: "Diğer" },
+      ],
+    },
+  }),
+  useListCatalogUnits: () => ({ data: { data: [{ id: "u1", name: "Elektrik Bakım" }] } }),
+  useListSlaPolicies: () => ({
+    data: { data: [{ priority: "P1", responseMinutes: 60, resolutionMinutes: 480 }] },
+  }),
   useGetReport: (id: string) =>
     jest.requireActual("@tanstack/react-query").useQuery({
       queryKey: jest.requireActual("@isg/api-client").getGetReportQueryKey(id),
@@ -145,8 +159,9 @@ it("links the report to the chosen open work order", async () => {
   mockGet.mockResolvedValue({ data: underReview });
   mockLink.mockRejectedValue(new ApiError(409, { code: "REPORT_ALREADY_LINKED" }));
   await render(<ReportReview id="r1" onBack={jest.fn()} />, { wrapper: queryWrapper() });
-  const { link } = tr.isg.triage;
+  const { link, tabs } = tr.isg.triage;
 
+  await fireEvent.press(await screen.findByRole("tab", { name: tabs.link }));
   await fireEvent.press(await screen.findByRole("button", { name: link.submit }));
   expect(screen.getByText(link.required)).toBeOnTheScreen();
 
@@ -155,4 +170,35 @@ it("links the report to the chosen open work order", async () => {
 
   expect(mockLink).toHaveBeenCalledWith("r1", { workOrderId: "w1" }, version);
   expect(await screen.findByText(tr.tasks.errors.alreadyLinked)).toBeOnTheScreen();
+});
+
+it("opens a work order with the unit and priority the category suggests", async () => {
+  mockGet.mockResolvedValue({ data: { ...underReview, categoryId: "c1" } });
+  mockConvert.mockResolvedValue({});
+  await render(<ReportReview id="r1" onBack={jest.fn()} />, { wrapper: queryWrapper() });
+  const { convert } = tr.isg.triage;
+
+  expect(
+    await screen.findByRole("button", { name: `${convert.unit}: Elektrik Bakım` }),
+  ).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole("button", { name: convert.submit }));
+  expect(screen.getByText(convert.interimRequired)).toBeOnTheScreen();
+  expect(mockConvert).not.toHaveBeenCalled();
+
+  await fireEvent.changeText(
+    screen.getByLabelText(convert.interimRequiredLabel),
+    " Enerji kesildi. ",
+  );
+  await fireEvent.press(screen.getByRole("button", { name: convert.submit }));
+  expect(mockConvert).toHaveBeenCalledWith(
+    "r1",
+    {
+      title: "Pano kapağı açık kalmış",
+      unitId: "u1",
+      priority: "P1",
+      categoryId: "c1",
+      interimMeasure: "Enerji kesildi.",
+    },
+    version,
+  );
 });
