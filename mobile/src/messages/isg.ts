@@ -7,6 +7,17 @@ export const isg = {
     verifyEmpty: "Doğrulama bekleyen iş yok. Birimler bir onarımı tamamladığında burada görünecek.",
     due: (at: string) => `Termin: ${at}`,
   },
+  map: {
+    label: "İş emirlerinin tesis haritası",
+    loading: "Harita yükleniyor…",
+    loadError: "İşler yüklenemedi.",
+    count: (count: number) => (count === 0 ? "Haritada iş yok" : `Haritada ${count} iş`),
+    truncated: (count: number) => `Çok fazla iş var; ilk ${count} tanesi gösteriliyor.`,
+    pin: (woNo: string, title: string) => `${woNo}: ${title}`,
+    overdue: "gecikmiş",
+    open: "Ayrıntıları aç",
+    close: "Kartı kapat",
+  },
   verify: {
     title: "Doğrulama",
     notFound: "İş emri bulunamadı.",

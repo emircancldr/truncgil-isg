@@ -32,8 +32,8 @@ function workTab(area: Area, manager: boolean) {
 }
 
 /**
- * The tabs of the user's area: home, the area's own work, notifications with the unread count,
- * profile. The folder name makes three
+ * The tabs of the user's area: home, the area's own work, the map for OHS, notifications with
+ * the unread count, profile. The folder name makes three
  * route groups that share these files; the root layout opens only the group of the user.
  * The bar is the system's own: Liquid Glass on iOS 26, Material on Android.
  */
@@ -44,7 +44,8 @@ export default function AreaTabs() {
   if (!user) {
     return null;
   }
-  const work = workTab(areaOf(user), canAssign(user));
+  const area = areaOf(user);
+  const work = workTab(area, canAssign(user));
   return (
     <NativeTabs
       tintColor={colors.primaryText}
@@ -60,6 +61,12 @@ export default function AreaTabs() {
         <NativeTabs.Trigger.Label>{work.title}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={work.sf} md={work.md} />
       </NativeTabs.Trigger>
+      {area === "isg" ? (
+        <NativeTabs.Trigger name="harita">
+          <NativeTabs.Trigger.Label>{tr.tabs.map}</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf="map.fill" md="map" />
+        </NativeTabs.Trigger>
+      ) : null}
       <NativeTabs.Trigger name="bildirim-merkezi">
         <NativeTabs.Trigger.Label>{tr.tabs.notifications}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="bell.fill" md="notifications" />

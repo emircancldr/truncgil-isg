@@ -67,6 +67,7 @@ export const tr = {
     unitWork: "Birim işleri",
     myTasks: "Görevlerim",
     review: "Değerlendirme",
+    map: "Harita",
     profile: "Profil",
     notifications: "Bildirimler",
   },
