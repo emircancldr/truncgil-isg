@@ -8,6 +8,8 @@
     ".": "./src/index.ts",
     "./zod": "./src/zod.ts",
     "./report": "./src/report/index.ts",
+    "./map": "./src/map/index.ts",
+    "./triage": "./src/triage/index.ts",
     "./workorder": "./src/workorder/index.ts"
   },
   "scripts": {

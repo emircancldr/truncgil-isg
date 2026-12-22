@@ -27,7 +27,12 @@ export function describeProblem(error: unknown): CommandProblem {
     case 412:
     case 428:
       return {
-        message: error.code === "INVALID_TRANSITION" ? t.transition : t.conflict,
+        message:
+          error.code === "INVALID_TRANSITION"
+            ? t.transition
+            : error.code === "REPORT_ALREADY_LINKED"
+              ? t.alreadyLinked
+              : t.conflict,
         conflict: true,
       };
     case 422:

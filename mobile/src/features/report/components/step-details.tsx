@@ -1,11 +1,12 @@
-import { useListCatalogCategories, useSearchCatalogEquipment } from "@isg/api-client";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useSearchCatalogEquipment } from "@isg/api-client";
+import { useDeferredValue, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { ChoiceField, type Choice } from "@/components/choice-field";
 import { tr } from "@/messages/tr";
 import { spacing } from "@/theme/theme";
 
+import { CategoryField } from "./category-field";
 import { DescriptionField } from "./description-field";
 
 type Props = {
@@ -29,39 +30,6 @@ export function StepDetails(props: Props) {
 }
 
 type FieldProps = { value?: Choice; onChange: (choice: Choice | undefined) => void };
-
-const lower = (text: string) => text.toLocaleLowerCase("tr");
-
-function CategoryField(props: FieldProps) {
-  const t = tr.report.details;
-  const [query, setQuery] = useState("");
-  const { data, isPending } = useListCatalogCategories({ query: { staleTime: 10 * 60_000 } });
-  // Each main category followed by its own, which carry its name below theirs.
-  const all = useMemo(() => {
-    const categories = data?.data ?? [];
-    return categories
-      .filter((c) => !c.parentId)
-      .flatMap((root) => [root, ...categories.filter((c) => c.parentId === root.id)])
-      .map((c): Choice => ({
-        id: c.id ?? "",
-        title: c.name ?? "",
-        subtitle: categories.find((parent) => parent.id === c.parentId)?.name,
-      }));
-  }, [data]);
-  const wanted = lower(query.trim());
-  return (
-    <ChoiceField
-      {...props}
-      label={t.category}
-      placeholder={t.noCategory}
-      searchLabel={t.categorySearch}
-      query={query}
-      onQuery={setQuery}
-      choices={all.filter((c) => lower(`${c.title} ${c.subtitle ?? ""}`).includes(wanted))}
-      emptyText={isPending ? tr.lists.loading : t.noMatch}
-    />
-  );
-}
 
 function EquipmentField(props: FieldProps) {
   const t = tr.report.details;

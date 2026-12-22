@@ -75,6 +75,10 @@ function RootNavigator() {
       <Stack.Protected guard={area === "unit"}>
         <Stack.Screen name="gorev/[id]" />
       </Stack.Protected>
+      <Stack.Protected guard={area === "isg"}>
+        <Stack.Screen name="inceleme/[id]" />
+        <Stack.Screen name="dogrulama/[id]" />
+      </Stack.Protected>
       <Stack.Protected guard={stage === "login"}>
         <Stack.Screen name="(auth)/giris" />
       </Stack.Protected>

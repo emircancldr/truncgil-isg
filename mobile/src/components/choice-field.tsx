@@ -26,11 +26,13 @@ type Props = {
   onQuery: (query: string) => void;
   /** Stands in for an empty list, such as "type two letters". */
   emptyText: string;
+  /** False for a required field, which can only be changed, not emptied. */
+  clearable?: boolean;
 };
 
 /** A field whose value is picked from a searchable list that opens over the page. */
 export function ChoiceField(props: Props) {
-  const { label, placeholder, value, onChange } = props;
+  const { label, placeholder, value, onChange, clearable = true } = props;
   const colors = useColors();
   const [open, setOpen] = useState(false);
   const close = () => {
@@ -53,9 +55,11 @@ export function ChoiceField(props: Props) {
           <AppText color={value ? "text" : "textMuted"} style={styles.grow}>
             {value?.title ?? placeholder}
           </AppText>
-          {value ? null : <Ionicons name="chevron-down" size={18} color={colors.textMuted} />}
+          {value && clearable ? null : (
+            <Ionicons name="chevron-down" size={18} color={colors.textMuted} />
+          )}
         </Pressable>
-        {value ? (
+        {value && clearable ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${label}: ${tr.choice.clear}`}

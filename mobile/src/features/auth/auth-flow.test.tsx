@@ -4,6 +4,7 @@ import { act, fireEvent, renderRouter, screen, waitFor } from "expo-router/testi
 
 // The map is native code; the form is only opened here, not walked through.
 jest.mock("@/features/report/components/location-map", () => ({ LocationMap: () => null }));
+jest.mock("@/features/isg/work-map", () => ({ WorkMap: () => null }));
 
 const mockApi = {
   login: jest.fn(),

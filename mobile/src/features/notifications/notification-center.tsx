@@ -15,6 +15,7 @@ import { Button } from "@/components/button";
 import { FormAlert } from "@/components/form-alert";
 import { Screen } from "@/components/screen";
 import { Segmented } from "@/components/segmented";
+import type { Area } from "@/features/auth/stage";
 import { tr } from "@/messages/tr";
 import { spacing, useColors } from "@/theme/theme";
 
@@ -27,15 +28,15 @@ type Filter = "all" | "unread";
 
 type Props = {
   onOpen: (target: Target) => void;
-  /** Whether the user has the task screens, to open news about a work order there. */
-  tasks: boolean;
+  /** Decides which screen news opens: the screens differ between the areas. */
+  area: Area;
 };
 
 /**
  * Every notification of the user, newest first: opening one marks it read and shows its
  * report or task, and all can be marked read at once (UAT-09).
  */
-export function NotificationCenter({ onOpen, tasks }: Props) {
+export function NotificationCenter({ onOpen, area }: Props) {
   const colors = useColors();
   const t = tr.notifications;
   const queryClient = useQueryClient();
@@ -68,7 +69,7 @@ export function NotificationCenter({ onOpen, tasks }: Props) {
     if (n.id && !n.readAt) {
       readOne.mutate(n.id);
     }
-    const target = notificationTarget(n, tasks);
+    const target = notificationTarget(n, area);
     if (target) {
       onOpen(target);
     }

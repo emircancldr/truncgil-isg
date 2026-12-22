@@ -609,11 +609,18 @@ onu kaldırırsan `main` dalından GitHub Container Registry'ye gönderilen son 
 - üç adımlı bildirim formu: fotoğraf, video, haritada konum, Türkçe sesle yazma
 - QR ile bildirim: alan veya ekipman etiketi okutulunca yer ve ekipman forma dolar
 - Bildirimlerim: kaydırdıkça yüklenen liste, durum, zaman çizelgesi ve kapanış fotoğrafları
-- bildirim merkezi: sekme çubuğunda okunmamış sayısı; iş emri bildirimleri birim personeline görevi açar
+- bildirim merkezi: sekme çubuğunda okunmamış sayısı; iş emri bildirimleri birim personeline görevi,
+  İSG uzmanına doğrulama ekranını açar
 - Görevlerim: aktif ve tamamlanan işler; işe başlama, nedenle bekletme, devam etme, onarım sonrası
   fotoğraf ve notla tamamlama
 - Birim işleri: birim sorumlusu için durum sekmeleri, personelin iş yüküne bakarak atama ve gerekçeyle
   İSG'ye iade
+- Değerlendirme: İSG uzmanı için bekleyen bildirimler; incelemeye alma, birim ve öncelik önerisiyle
+  iş emrine dönüştürme, açık bir işe bağlama ya da gerekçeyle reddetme
+- Doğrulama: tamamlanan onarımda önce ve sonra fotoğrafları; doğrulayıp kapatma ya da gerekçeyle geri
+  gönderme
+- Harita: İSG uzmanı için açık işler tesis haritasında (renk durumu, büyüklük önceliği, kırmızı halka
+  gecikmeyi gösterir); iğneye dokununca yüzen cam özet kartı
 - yorumlar: bildirim ve görev geçmişinin altından yorum yazılır
 - kayıt başkası tarafından değiştirildiyse (409) kullanıcı uyarılır ve güncel hâl yüklenir
 

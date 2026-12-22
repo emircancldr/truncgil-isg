@@ -57,6 +57,7 @@ export const tasks = {
     conflict:
       "Bu kayıt siz bakarken başka biri tarafından değiştirildi. Güncel hâli yüklendi; kontrol edip yeniden deneyin.",
     transition: "Kaydın durumu değişmiş, bu işlem artık yapılamıyor. Güncel hâli yüklendi.",
+    alreadyLinked: "Bu bildirim zaten bir iş emrine bağlı. Güncel hâli yüklendi.",
     rule: "İşlem kurallara uymadığı için yapılamadı.",
     validation: "Formdaki bilgileri kontrol edin.",
     forbidden: "Bu işlem için yetkiniz yok.",
@@ -71,6 +72,12 @@ export const tasks = {
       INVALID_ATTACHMENT:
         "Fotoğraflardan biri kullanılamıyor (süresi dolmuş ya da başka bir işe ait). Kaldırıp yeniden ekleyin.",
       REASON_REQUIRED: "Gerekçe yazın.",
+      WORK_ORDER_NOT_OPEN: "Seçilen iş emri kapanmış ya da iptal edilmiş. Açık bir iş emri seçin.",
+      INTERIM_MEASURE_REQUIRED:
+        "Kritik (P1) iş emrinde onarıma kadar alınacak geçici önlemi yazın.",
+      INVALID_UNIT: "Seçilen birim artık aktif değil. Başka bir birim seçin.",
+      INVALID_CATEGORY: "Seçilen kategori artık aktif değil.",
+      NO_SLA_POLICY: "Bu öncelik için tanımlı bir termin politikası yok. Yöneticiye bildirin.",
     } as Record<string, string>,
   },
   holdReasons: {

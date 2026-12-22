@@ -1,6 +1,7 @@
 "use client";
 
-import { linkReport, useSearchWorkOrders, type SearchWorkOrdersParams } from "@isg/api-client";
+import { linkReport, useSearchWorkOrders } from "@isg/api-client";
+import { LINKABLE_STATUSES } from "@isg/api-client/workorder";
 import { keepPreviousData } from "@tanstack/react-query";
 import { Check, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -17,16 +18,6 @@ import { useCommand } from "../use-command";
 import { input, SubmitButton } from "./form-parts";
 import type { TriageTarget } from "./triage-actions";
 
-/** Work orders a duplicate may join: everything not closed or cancelled. */
-export const OPEN_STATUSES: SearchWorkOrdersParams["status"] = [
-  "OPEN",
-  "ASSIGNED",
-  "IN_PROGRESS",
-  "ON_HOLD",
-  "RETURNED",
-  "RESOLVED",
-];
-
 /** Links the report to an open work order for the same hazard as a duplicate. */
 export function LinkForm({ report }: { report: TriageTarget }) {
   const t = useTranslations("isg.triage");
@@ -35,7 +26,7 @@ export function LinkForm({ report }: { report: TriageTarget }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const found = useSearchWorkOrders(
-    { q: q || undefined, status: OPEN_STATUSES, size: 8 },
+    { q: q || undefined, status: LINKABLE_STATUSES, size: 8 },
     { query: { placeholderData: keepPreviousData } },
   );
   const link = useCommand({

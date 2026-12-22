@@ -6,6 +6,15 @@ import {
   useListCatalogUnits,
   useListSlaPolicies,
 } from "@isg/api-client";
+import {
+  defaultTitle,
+  FALLBACK_PRIORITY,
+  previewDueDates,
+  PRIORITIES,
+  suggestRouting,
+  TITLE_MAX,
+  type Priority,
+} from "@isg/api-client/triage";
 import { CalendarClock, Sparkles } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo, useState, type FormEvent } from "react";
@@ -20,15 +29,6 @@ import { useCommand } from "../use-command";
 
 import { Field, input, SubmitButton } from "./form-parts";
 import type { TriageTarget } from "./triage-actions";
-import {
-  defaultTitle,
-  FALLBACK_PRIORITY,
-  previewDueDates,
-  PRIORITIES,
-  suggestRouting,
-  TITLE_MAX,
-  type Priority,
-} from "./triage-rules";
 
 const LOOKUP = { query: { staleTime: 10 * 60_000 } };
 
