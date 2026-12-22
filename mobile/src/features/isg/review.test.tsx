@@ -20,10 +20,16 @@ jest.mock("@/components/point-map", () => ({ PointMap: () => null }));
 const mockSearch = jest.fn();
 const mockGet = jest.fn();
 const mockReview = jest.fn();
+const mockReject = jest.fn();
+const mockLink = jest.fn();
+const mockOrders = jest.fn();
 jest.mock("@isg/api-client", () => ({
   ...jest.requireActual("@isg/api-client"),
   searchReports: (params: object) => mockSearch(params),
   reviewReport: (...a: unknown[]) => mockReview(...a),
+  rejectReport: (...a: unknown[]) => mockReject(...a),
+  linkReport: (...a: unknown[]) => mockLink(...a),
+  useSearchWorkOrders: (params: object) => mockOrders(params),
   useGetReport: (id: string) =>
     jest.requireActual("@tanstack/react-query").useQuery({
       queryKey: jest.requireActual("@isg/api-client").getGetReportQueryKey(id),
@@ -43,7 +49,21 @@ const report = {
   context: { reporterName: "Ayşe Demir", siteName: "Gebze", locationName: "Pres hattı" },
 };
 
-beforeEach(() => jest.clearAllMocks());
+const underReview = { ...report, status: "UNDER_REVIEW", version: 3 };
+const version = { headers: { "If-Match": '"3"' } };
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockOrders.mockReturnValue({
+    isPending: false,
+    isError: false,
+    data: {
+      data: {
+        content: [{ id: "w1", woNo: "IE-2026-000003", title: "Pano kapağı", status: "ASSIGNED" }],
+      },
+    },
+  });
+});
 
 it("lists the reports waiting for a decision, the oldest first", async () => {
   mockSearch.mockResolvedValue({
@@ -103,4 +123,36 @@ it("reloads a report someone else changed meanwhile and says so", async () => {
 
   expect(await screen.findByText(tr.tasks.errors.conflict)).toBeOnTheScreen();
   await waitFor(() => expect(mockGet).toHaveBeenCalledTimes(2));
+});
+
+it("rejects only with a reason", async () => {
+  mockGet.mockResolvedValue({ data: underReview });
+  mockReject.mockResolvedValue({});
+  await render(<ReportReview id="r1" onBack={jest.fn()} />, { wrapper: queryWrapper() });
+  const triage = tr.isg.triage;
+
+  await fireEvent.press(await screen.findByRole("tab", { name: triage.tabs.reject }));
+  await fireEvent.press(screen.getByRole("button", { name: triage.reject.submit }));
+  expect(screen.getByText(triage.reject.required)).toBeOnTheScreen();
+  expect(mockReject).not.toHaveBeenCalled();
+
+  await fireEvent.changeText(screen.getByLabelText(triage.reject.reason), " Tesis dışı. ");
+  await fireEvent.press(screen.getByRole("button", { name: triage.reject.submit }));
+  expect(mockReject).toHaveBeenCalledWith("r1", { reason: "Tesis dışı." }, version);
+});
+
+it("links the report to the chosen open work order", async () => {
+  mockGet.mockResolvedValue({ data: underReview });
+  mockLink.mockRejectedValue(new ApiError(409, { code: "REPORT_ALREADY_LINKED" }));
+  await render(<ReportReview id="r1" onBack={jest.fn()} />, { wrapper: queryWrapper() });
+  const { link } = tr.isg.triage;
+
+  await fireEvent.press(await screen.findByRole("button", { name: link.submit }));
+  expect(screen.getByText(link.required)).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByRole("radio", { name: /^Pano kapağı/ }));
+  await fireEvent.press(screen.getByRole("button", { name: link.submit }));
+
+  expect(mockLink).toHaveBeenCalledWith("r1", { workOrderId: "w1" }, version);
+  expect(await screen.findByText(tr.tasks.errors.alreadyLinked)).toBeOnTheScreen();
 });

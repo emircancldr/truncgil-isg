@@ -1,4 +1,4 @@
-import { reviewReport, type ReportDetail } from "@isg/api-client";
+import { linkReport, rejectReport, reviewReport, type ReportDetail } from "@isg/api-client";
 
 import { AppText } from "@/components/app-text";
 import { Button } from "@/components/button";
@@ -10,6 +10,7 @@ import { dateTime } from "@/lib/format";
 import { tr } from "@/messages/tr";
 
 import { reportKeys } from "./keys";
+import { TriageActions } from "./triage-actions";
 
 type Props = { report: ReportDetail & { id: string } };
 
@@ -17,6 +18,7 @@ type Props = { report: ReportDetail & { id: string } };
 export function ReviewPanel({ report }: Props) {
   const t = tr.isg.review;
   const command = useCommand(reportKeys(report.id));
+  const headers = () => ({ headers: ifMatch(report.version) });
   const linked = report.context?.workOrder;
   const work = linked
     ? [linked.woNo, tr.workOrderStatus[linked.status ?? ""]].filter(Boolean).join(" · ")
@@ -34,16 +36,27 @@ export function ReviewPanel({ report }: Props) {
             label={t.start}
             icon="eye"
             busy={command.pending}
-            onPress={() =>
-              void command.run(() => reviewReport(report.id, { headers: ifMatch(report.version) }))
-            }
+            onPress={() => void command.run(() => reviewReport(report.id, headers()))}
           />
         </>
       );
       break;
     case "UNDER_REVIEW":
       title = t.reviewTitle;
-      body = <AppText color="textMuted">{t.reviewBody(dateTime(report.reviewedAt))}</AppText>;
+      body = (
+        <>
+          <AppText color="textMuted">{t.reviewBody(dateTime(report.reviewedAt))}</AppText>
+          <TriageActions
+            busy={command.pending}
+            onReject={(reason) =>
+              void command.run(() => rejectReport(report.id, { reason }, headers()))
+            }
+            onLink={(workOrderId) =>
+              void command.run(() => linkReport(report.id, { workOrderId }, headers()))
+            }
+          />
+        </>
+      );
       break;
     case "CONVERTED":
     case "DUPLICATE": {

@@ -50,3 +50,13 @@ export function assignable(status: Status): boolean {
 }
 
 export const returnable = assignable;
+
+/** Work orders a duplicate report may join: everything not closed or cancelled. */
+export const LINKABLE_STATUSES: SearchWorkOrdersStatusItem[] = [
+  "OPEN",
+  "ASSIGNED",
+  "IN_PROGRESS",
+  "ON_HOLD",
+  "RETURNED",
+  "RESOLVED",
+];
