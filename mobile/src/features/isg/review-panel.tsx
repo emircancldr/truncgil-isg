@@ -5,6 +5,7 @@ import {
   reviewReport,
   type ReportDetail,
 } from "@isg/api-client";
+import { router } from "expo-router";
 
 import { AppText } from "@/components/app-text";
 import { Button } from "@/components/button";
@@ -73,6 +74,16 @@ export function ReviewPanel({ report }: Props) {
       body = (
         <>
           {work ? <AppText variant="label">{work}</AppText> : null}
+          {linked?.id && linked.status === "RESOLVED" ? (
+            <Button
+              label={tr.isg.verify.open}
+              icon="checkmark-done"
+              variant="secondary"
+              onPress={() =>
+                router.navigate({ pathname: "/dogrulama/[id]", params: { id: linked.id! } })
+              }
+            />
+          ) : null}
           <AppText color="textMuted">{converted ? t.convertedBody : t.linkedBody}</AppText>
         </>
       );

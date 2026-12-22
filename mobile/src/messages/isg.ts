@@ -2,6 +2,37 @@
 export const isg = {
   queue: {
     reportedAgo: (ago: string) => `Bildirildi: ${ago}`,
+    tabsLabel: "Bekleyen işler",
+    tabs: { review: "İnceleme", verify: "Doğrulama" },
+    verifyEmpty: "Doğrulama bekleyen iş yok. Birimler bir onarımı tamamladığında burada görünecek.",
+    due: (at: string) => `Termin: ${at}`,
+  },
+  verify: {
+    title: "Doğrulama",
+    notFound: "İş emri bulunamadı.",
+    loadError: "İş emri yüklenemedi.",
+    resolvedAt: (at: string) => `Tamamlandı: ${at}`,
+    reopened: (count: number) => `${count} kez geri gönderildi`,
+    before: "Önce: bildirilen durum",
+    after: "Sonra: onarım sonrası",
+    noPhotos: "Fotoğraf eklenmemiş.",
+    history: "Geçmiş ve yorumlar",
+    decide: "Kararınız",
+    notResolved: "Bu iş henüz tamamlanmadı; birim onarımı bitirince doğrulayabilirsiniz.",
+    finished: (at: string) => `Bu iş sonuçlandı (${at}).`,
+    open: "Doğrulama ekranını aç",
+    actions: {
+      decision: "Doğrulama kararı",
+      tabs: { verify: "Kapat", reopen: "Geri gönder" },
+      verifyBody:
+        "Onarım sonrası fotoğrafları kontrol ettiyseniz işi kapatın. İş emri ve bağlı tüm bildirimler kapanır, bildiren kişiler sonucu görür.",
+      verify: "Doğrula ve kapat",
+      reopenReason: "Geri gönderme gerekçesi",
+      reopenHint:
+        "İş aynı kişiye geri döner ve çalışılıyor durumuna geçer; neyin eksik olduğunu yazın.",
+      reopen: "İşi geri gönder",
+      reasonRequired: "Gerekçe yazın.",
+    },
   },
   review: {
     notFound: "Bildirim bulunamadı.",

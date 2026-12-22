@@ -5,6 +5,7 @@ import {
   type SearchReportsParams,
 } from "@isg/api-client";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 
 import { RecordList, type Row } from "@/features/lists/record-list";
 import { reportRow } from "@/features/lists/rows";
@@ -27,8 +28,10 @@ function queueRow(report: ReportSummary): Row {
   };
 }
 
+type Props = { header: ReactNode; onOpen: (id: string) => void };
+
 /** Reports waiting for a decision, the longest waiting on top; more load while scrolling. */
-export function ReviewQueue({ onOpen }: { onOpen: (id: string) => void }) {
+export function ReviewQueue({ header, onOpen }: Props) {
   const query = useInfiniteQuery({
     queryKey: [...getSearchReportsQueryKey(WAITING), "pages"],
     queryFn: ({ pageParam, signal }) => searchReports({ ...WAITING, page: pageParam }, { signal }),
@@ -42,6 +45,7 @@ export function ReviewQueue({ onOpen }: { onOpen: (id: string) => void }) {
     <RecordList
       title={tr.tabs.review}
       emptyText={tr.lists.reviewEmpty}
+      header={header}
       rows={pages?.flatMap((page) => page.data.content ?? []).map(queueRow)}
       total={pages?.[0]?.data.totalElements ?? 0}
       query={query}

@@ -106,6 +106,8 @@ it("opens the screen of the user's area", () => {
     id: "r1",
   });
   expect(notificationTarget(work, "unit")).toEqual({ kind: "task", id: "w1" });
+  expect(notificationTarget(work, "isg")).toEqual({ kind: "verify", id: "w1" });
+  expect(notificationTarget(rejected, "isg")).toEqual(report);
   expect(notificationTarget(work, "employee")).toBeNull();
 });
 

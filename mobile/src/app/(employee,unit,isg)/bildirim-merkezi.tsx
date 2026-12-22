@@ -9,6 +9,7 @@ const SCREENS = {
   report: "/bildirim/[id]",
   review: "/inceleme/[id]",
   task: "/gorev/[id]",
+  verify: "/dogrulama/[id]",
 } as const satisfies Record<Target["kind"], string>;
 
 export default function NotificationsScreen() {

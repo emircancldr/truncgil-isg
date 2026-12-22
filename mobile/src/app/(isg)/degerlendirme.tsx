@@ -1,9 +1,10 @@
 import { router } from "expo-router";
 
-import { ReviewQueue } from "@/features/isg/review-queue";
+import { WorkQueue } from "@/features/isg/work-queue";
 
-const open = (id: string) => router.navigate({ pathname: "/inceleme/[id]", params: { id } });
+const review = (id: string) => router.navigate({ pathname: "/inceleme/[id]", params: { id } });
+const verify = (id: string) => router.navigate({ pathname: "/dogrulama/[id]", params: { id } });
 
 export default function ReviewScreen() {
-  return <ReviewQueue onOpen={open} />;
+  return <WorkQueue onReview={review} onVerify={verify} />;
 }
