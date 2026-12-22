@@ -1,3 +1,4 @@
+import { isg } from "./isg";
 import { activity, myReports } from "./my-reports";
 import { notifications } from "./notifications";
 import { report } from "./report";
@@ -59,6 +60,7 @@ export const tr = {
   notifications,
   tasks,
   unit,
+  isg,
   tabs: {
     home: "Ana sayfa",
     myReports: "Bildirimlerim",

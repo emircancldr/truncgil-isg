@@ -66,7 +66,7 @@ async function setup() {
   const onOpen = jest.fn();
   await render(
     <QueryClientProvider client={client}>
-      <NotificationCenter onOpen={onOpen} tasks={false} />
+      <NotificationCenter onOpen={onOpen} area="employee" />
     </QueryClientProvider>,
   );
   return onOpen;
@@ -95,13 +95,18 @@ it("lists only unread ones on request and marks all read", async () => {
   await waitFor(() => expect(mockReadAll).toHaveBeenCalled());
 });
 
-it("opens a report, and a work order as a task for unit staff only", () => {
+it("opens the screen of the user's area", () => {
   const report = { kind: "report", id: "r1" };
   const work = { type: "SLA_THRESHOLD", reportId: "r1", workOrderId: "w1" } as const;
-  expect(notificationTarget({ type: "REPORT_REJECTED", reportId: "r1" }, false)).toEqual(report);
-  expect(notificationTarget({ type: "COMMENT_ADDED", reportId: "r1" }, true)).toEqual(report);
-  expect(notificationTarget(work, true)).toEqual({ kind: "task", id: "w1" });
-  expect(notificationTarget(work, false)).toBeNull();
+  const rejected = { type: "REPORT_REJECTED", reportId: "r1" } as const;
+  expect(notificationTarget(rejected, "employee")).toEqual(report);
+  expect(notificationTarget({ type: "COMMENT_ADDED", reportId: "r1" }, "unit")).toEqual(report);
+  expect(notificationTarget({ type: "REPORT_SUBMITTED", reportId: "r1" }, "isg")).toEqual({
+    kind: "review",
+    id: "r1",
+  });
+  expect(notificationTarget(work, "unit")).toEqual({ kind: "task", id: "w1" });
+  expect(notificationTarget(work, "employee")).toBeNull();
 });
 
 it("writes the badge and the age of a notification", () => {
