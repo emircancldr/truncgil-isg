@@ -4,7 +4,7 @@ import { NetworkError } from "@/features/auth/transport";
 
 import type { MediaItem } from "../media/use-media";
 import { queueStore, type QueuedReport } from "./db";
-import { discardQueued, queueReport, sendQueued } from "./queue";
+import { discardQueued, queueReport, sendAll, sendQueued } from "./queue";
 
 jest.mock("expo-sqlite", () => jest.requireActual("@/test/sqlite"));
 
@@ -101,4 +101,27 @@ it("never sends one person's report in another's session", async () => {
   expect(mockSubmit).not.toHaveBeenCalled();
   expect(await queueStore("user-2", discardQueued).waiting()).toEqual([]);
   expect(await kept("k4")).toMatchObject({ state: "pending" });
+});
+
+it("sends a report once when asked twice at the same time", async () => {
+  await queue("k5");
+
+  const [first, second] = await Promise.all([sendQueued("k5", USER), sendQueued("k5", USER)]);
+
+  expect(second).toBe(first);
+  expect(mockUpload).toHaveBeenCalledTimes(1);
+  expect(mockSubmit).toHaveBeenCalledTimes(1);
+});
+
+it("sends the waiting reports and stops at the first that has to wait", async () => {
+  const userId = "user-3";
+  for (const key of ["a1", "a2", "a3"]) {
+    await queueReport({ key, userId, report, media: [] });
+  }
+  mockSubmit.mockResolvedValueOnce({ data: {} }).mockRejectedValue(new NetworkError());
+
+  const outcomes = await sendAll(userId);
+
+  expect(outcomes.map((o) => o.status)).toEqual(["sent", "waiting"]);
+  expect(mockSubmit).toHaveBeenCalledTimes(2);
 });

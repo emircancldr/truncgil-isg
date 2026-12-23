@@ -50,7 +50,7 @@ it("names each file with its state and lets it be retried or removed", async () 
   expect(value.retry).toHaveBeenCalledWith("m2");
   await fireEvent.press(screen.getByRole("button", { name: "1. fotoğraf: kaldır" }));
   expect(value.remove).toHaveBeenCalledWith("m1");
-  expect(screen.getByRole("alert")).toHaveTextContent(/Yükleme başarısız/);
+  expect(screen.getByRole("alert")).toHaveTextContent(new RegExp(tr.report.media.uploadLater));
 });
 
 it("offers the settings when the camera is not allowed", async () => {

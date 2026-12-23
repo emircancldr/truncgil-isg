@@ -18,10 +18,15 @@ const SOURCES: { source: MediaSource; icon: keyof typeof Ionicons.glyphMap }[] =
   { source: "gallery", icon: "images" },
 ];
 
-type Props = { media: ReturnType<typeof useMedia>; photosOnly?: boolean };
+type Props = {
+  media: ReturnType<typeof useMedia>;
+  photosOnly?: boolean;
+  /** A file that did not upload now is uploaded when the form is sent, even much later. */
+  sentLater?: boolean;
+};
 
 /** Buttons for the camera and gallery, and the files chosen so far. */
-export function MediaPicker({ media, photosOnly = false }: Props) {
+export function MediaPicker({ media, photosOnly = false, sentLater = false }: Props) {
   const colors = useColors();
   const t = tr.report.media;
   const photos = media.items.filter((m) => m.kind === "PHOTO");
@@ -60,7 +65,11 @@ export function MediaPicker({ media, photosOnly = false }: Props) {
           ))}
         </View>
       ) : null}
-      {media.error ? <FormAlert message={t.errors[media.error]} /> : null}
+      {media.error ? (
+        <FormAlert
+          message={media.error === "UPLOAD" && sentLater ? t.uploadLater : t.errors[media.error]}
+        />
+      ) : null}
       {media.error === "CAMERA_DENIED" ? (
         <Button
           label={t.openSettings}

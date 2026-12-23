@@ -56,12 +56,31 @@ export const isRefusal = (error: unknown): error is ApiError =>
   error.status < 500 &&
   ![401, 403, 408, 425, 429].includes(error.status);
 
+const underWay = new Map<string, Promise<SendOutcome>>();
+
 /**
- * Sends one queued report: uploads the files that have no attachment id yet, then submits with
+ * Sends one queued report. A call for a report that is already on its way gets the same result,
+ * so the form and a retry in the background never upload its files twice.
+ */
+export function sendEntry<F extends QueuedFile>(
+  key: string,
+  store: QueueStore<QueuedEntry<F>>,
+  deps: SendDeps<F>,
+): Promise<SendOutcome> {
+  let sending = underWay.get(key);
+  if (!sending) {
+    sending = send(key, store, deps).finally(() => underWay.delete(key));
+    underWay.set(key, sending);
+  }
+  return sending;
+}
+
+/**
+ * Uploads the files that have no attachment id yet, then submits with
  * the report's Idempotency-Key. Files uploaded long ago may have been removed by the API's
  * nightly cleanup of unlinked uploads (INVALID_ATTACHMENT); they are uploaded once more.
  */
-export async function sendEntry<F extends QueuedFile>(
+async function send<F extends QueuedFile>(
   key: string,
   store: QueueStore<QueuedEntry<F>>,
   deps: SendDeps<F>,

@@ -8,6 +8,14 @@ import { dropFiles, keepFile, keptUri } from "./files";
 
 type NewReport = Pick<QueuedReport, "key" | "userId" | "report"> & { media: MediaItem[] };
 
+const listeners = new Set<() => void>();
+
+/** Tells when another report has been queued; returns how to stop being told. */
+export function onQueued(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
 /**
  * Writes a report and copies of its files to the phone, before anything is sent: from here on a
  * lost connection or a closed app does not lose it.
@@ -25,11 +33,25 @@ export async function queueReport({ media, ...entry }: NewReport): Promise<void>
     state: "pending",
     attempts: 0,
   });
+  listeners.forEach((listener) => listener());
 }
 
 export async function discardQueued(key: string): Promise<void> {
   await deleteReport(key);
   dropFiles(key);
+}
+
+/** Sends every report of this person that is waiting, the oldest first. */
+export async function sendAll(userId: string): Promise<SendOutcome[]> {
+  const outcomes: SendOutcome[] = [];
+  for (const { key } of await queueStore(userId, discardQueued).waiting()) {
+    const outcome = await sendQueued(key, userId);
+    outcomes.push(outcome);
+    if (outcome.status === "waiting") {
+      break; // Still no connection: the rest would fail the same way.
+    }
+  }
+  return outcomes;
 }
 
 export function sendQueued(key: string, userId: string): Promise<SendOutcome> {

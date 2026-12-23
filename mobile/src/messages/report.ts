@@ -76,6 +76,7 @@ export const report = {
     uploading: (percent: number) => `Yükleniyor %${percent}`,
     uploaded: "Yüklendi",
     openSettings: "Ayarları aç",
+    uploadLater: "Dosya şimdi yüklenemedi. Devam edebilirsiniz; gönderirken yeniden denenir.",
     errors: {
       UNSUPPORTED: "Bu dosya türü desteklenmiyor. JPEG, PNG, MP4 veya MOV seçin.",
       PHOTOS_ONLY: "Buraya yalnızca fotoğraf eklenebilir.",

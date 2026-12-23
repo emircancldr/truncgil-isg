@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "@/features/auth/auth-provider";
 import { areaOf, canReport, stageOf } from "@/features/auth/stage";
 import { UnreachableScreen } from "@/features/auth/unreachable-screen";
+import { useQueueSync } from "@/features/report/queue/use-queue-sync";
 import { createQueryClient, refetchOnReturn } from "@/lib/query-client";
 import { useColors } from "@/theme/theme";
 
@@ -30,6 +31,13 @@ function RootNavigator() {
   const { state } = useAuth();
   const colors = useColors();
   const loading = state.status === "loading";
+  const user = state.status === "signedIn" ? state.user : null;
+  // Waiting reports are sent only for a person who is past sign-in and may report.
+  useQueueSync(
+    user && stageOf(user) === "ready" && areaOf(user) !== null && canReport(user)
+      ? user.id
+      : undefined,
+  );
 
   useEffect(() => {
     if (!loading) {
