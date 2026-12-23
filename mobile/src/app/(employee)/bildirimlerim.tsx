@@ -4,6 +4,7 @@ import { router } from "expo-router";
 
 import { RecordList } from "@/features/lists/record-list";
 import { reportRow } from "@/features/lists/rows";
+import { PendingReports } from "@/features/report/queue/pending-reports";
 import { tr } from "@/messages/tr";
 
 const PAGE = 20;
@@ -22,6 +23,7 @@ export default function MyReportsScreen() {
     <RecordList
       title={tr.tabs.myReports}
       emptyText={tr.lists.myReportsEmpty}
+      header={<PendingReports />}
       rows={pages?.flatMap((page) => page.data.content ?? []).map(reportRow)}
       total={pages?.[0]?.data.totalElements ?? 0}
       query={query}

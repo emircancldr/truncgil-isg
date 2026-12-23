@@ -33,8 +33,24 @@ export const report = {
     title: "Bildiriminiz alındı",
     body: (reportNo: string) =>
       `${reportNo} numarasıyla kaydedildi. İSG uzmanı değerlendirdiğinde size bildirim gelecek.`,
+    queuedTitle: "Bildirim kaydedildi",
+    queuedBody:
+      "Sunucuya ulaşılamadı. Bildirim bu telefonda saklanıyor, bağlantı gelince gönderilecek.",
     another: "Yeni bildirim",
     home: "Tamam",
+  },
+  queue: {
+    title: "Bu telefonda bekleyenler",
+    pending: "Gönderilmeyi bekliyor",
+    sending: "Gönderiliyor…",
+    failed: "Gönderilemedi",
+    files: (n: number) => (n === 0 ? "Ek yok" : `${n} ek`),
+    sendNow: "Şimdi gönder",
+    unreached: "Sunucuya ulaşılamadı. Bağlantı gelince yeniden denenecek.",
+    discard: "Sil",
+    discardTitle: "Bildirim silinsin mi?",
+    discardBody: "Bu bildirim gönderilmeden silinecek.",
+    keep: "Vazgeç",
   },
   /** By the API's error codes. */
   errors: {
@@ -73,6 +89,7 @@ export const report = {
     uploading: (percent: number) => `Yükleniyor %${percent}`,
     uploaded: "Yüklendi",
     openSettings: "Ayarları aç",
+    uploadLater: "Dosya şimdi yüklenemedi. Devam edebilirsiniz; gönderirken yeniden denenir.",
     errors: {
       UNSUPPORTED: "Bu dosya türü desteklenmiyor. JPEG, PNG, MP4 veya MOV seçin.",
       PHOTOS_ONLY: "Buraya yalnızca fotoğraf eklenebilir.",

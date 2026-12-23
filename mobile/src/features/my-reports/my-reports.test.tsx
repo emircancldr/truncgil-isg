@@ -8,6 +8,8 @@ jest.mock(
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
 
+jest.mock("@/features/report/queue/pending-reports", () => ({ PendingReports: () => null }));
+
 const mockNavigate = jest.fn();
 jest.mock("expo-router", () => ({ router: { navigate: (...a: unknown[]) => mockNavigate(...a) } }));
 

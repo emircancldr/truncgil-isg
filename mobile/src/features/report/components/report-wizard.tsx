@@ -30,7 +30,7 @@ export function ReportWizard({ onClose, onAnother, startScanning }: Props) {
   const form = useReportForm(startScanning);
   const t = tr.report;
   const { step, sitesQuery, submitting } = form;
-  const done = form.reportNo !== undefined;
+  const done = form.done !== undefined;
   const title = t.steps[STEPS[step]];
 
   function close() {
@@ -66,8 +66,8 @@ export function ReportWizard({ onClose, onAnother, startScanning }: Props) {
     }
   }, [t, step, title]);
 
-  if (form.reportNo !== undefined) {
-    return <DoneScreen reportNo={form.reportNo} onAnother={onAnother} onClose={onClose} />;
+  if (form.done) {
+    return <DoneScreen reportNo={form.done.reportNo} onAnother={onAnother} onClose={onClose} />;
   }
 
   const send = submitting ? t.submitting : form.uploading ? t.uploading : t.submit;

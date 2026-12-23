@@ -1,4 +1,4 @@
-import type { SubmitReport } from "@isg/api-client";
+import type { QueuedEntry, QueuedFile } from "@isg/api-client/queue";
 import type { MediaKind } from "@isg/api-client/report";
 import Dexie, { type EntityTable } from "dexie";
 
@@ -7,28 +7,12 @@ import Dexie, { type EntityTable } from "dexie";
  * connection (implementation plan, section 11.2; UAT-10). Photos and videos are stored as blobs;
  * an attachment id is remembered once a file is uploaded, so it is not uploaded twice.
  */
-export type QueuedMedia = {
-  localId: string;
+export type QueuedMedia = QueuedFile & {
   kind: MediaKind;
-  mimeType: string;
   blob: Blob;
-  attachmentId?: string;
 };
 
-export type QueueState = "pending" | "sending" | "failed";
-
-export type QueuedReport = {
-  /** The Idempotency-Key: sending again never creates a second report. */
-  key: string;
-  createdAt: number;
-  report: Omit<SubmitReport, "attachmentIds">;
-  media: QueuedMedia[];
-  state: QueueState;
-  attempts: number;
-  /** API error code of the last refused attempt, such as OUTSIDE_SITE. */
-  errorCode?: string;
-  errorMessage?: string;
-};
+export type QueuedReport = QueuedEntry<QueuedMedia>;
 
 class OfflineDatabase extends Dexie {
   reports!: EntityTable<QueuedReport, "key">;

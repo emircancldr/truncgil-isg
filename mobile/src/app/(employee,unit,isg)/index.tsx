@@ -8,6 +8,7 @@ import { ListItem } from "@/components/list-item";
 import { Screen } from "@/components/screen";
 import { useUser } from "@/features/auth/auth-provider";
 import { areaOf, canAssign, canReport, mainRole } from "@/features/auth/stage";
+import { PendingReports } from "@/features/report/queue/pending-reports";
 import { tr } from "@/messages/tr";
 import { spacing } from "@/theme/theme";
 
@@ -55,6 +56,7 @@ export default function HomeScreen() {
           />
         </View>
       ) : null}
+      <PendingReports />
       <View style={{ gap: spacing.md }}>
         <AppText variant="heading">{tr.home.shortcuts}</AppText>
         <ListItem title={title} icon={icon} onPress={() => router.navigate(href)} />

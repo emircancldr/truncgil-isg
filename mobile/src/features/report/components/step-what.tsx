@@ -42,7 +42,7 @@ export function StepWhat({ type, onType, media }: Props) {
             {photoRequired(type) ? t.media.required : t.media.optional}
           </AppText>
         </View>
-        <MediaPicker media={media} />
+        <MediaPicker media={media} sentLater />
       </View>
     </View>
   );
