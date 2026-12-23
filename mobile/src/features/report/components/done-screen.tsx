@@ -9,27 +9,37 @@ import { Screen } from "@/components/screen";
 import { tr } from "@/messages/tr";
 import { spacing, useColors } from "@/theme/theme";
 
-type Props = { reportNo: string; onAnother: () => void; onClose: () => void };
+type Props = { reportNo?: string; onAnother: () => void; onClose: () => void };
 
-/** Tells that the report is saved, with the number to ask about it. */
+/**
+ * Tells that the report is saved: with the number to ask about it, or, without one, that it waits
+ * on the phone to be sent.
+ */
 export function DoneScreen({ reportNo, onAnother, onClose }: Props) {
   const colors = useColors();
   const t = tr.report.done;
+  const queued = reportNo === undefined;
+  const title = queued ? t.queuedTitle : t.title;
+  const body = queued ? t.queuedBody : t.body(reportNo);
 
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(`${t.title}. ${t.body(reportNo)}`);
-  }, [t, reportNo]);
+    AccessibilityInfo.announceForAccessibility(`${title}. ${body}`);
+  }, [title, body]);
 
   return (
     <Screen centered>
       <View style={styles.message}>
         <Glass primary style={styles.mark}>
-          <Ionicons name="checkmark" size={48} color={colors.onPrimary} />
+          <Ionicons
+            name={queued ? "cloud-offline" : "checkmark"}
+            size={48}
+            color={colors.onPrimary}
+          />
         </Glass>
         <AppText variant="title" style={styles.text}>
-          {t.title}
+          {title}
         </AppText>
-        <AppText style={styles.text}>{t.body(reportNo)}</AppText>
+        <AppText style={styles.text}>{body}</AppText>
       </View>
       <View style={styles.buttons}>
         <Button label={t.home} onPress={onClose} />

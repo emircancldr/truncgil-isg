@@ -10,11 +10,14 @@ import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 
 import type { Choice } from "@/components/choice-field";
+import { useUser } from "@/features/auth/auth-provider";
+import { tr } from "@/messages/tr";
 
 import { useMedia } from "./media/use-media";
 import { usePlace } from "./place/use-place";
 import { useLabel } from "./qr/use-label";
-import { sendReport, submitErrorMessage } from "./submit";
+import { discardQueued, queueReport, sendQueued } from "./queue/queue";
+import { refusalMessage, reportBody } from "./submit";
 
 export const STEPS = ["what", "where", "details"] as const;
 
@@ -26,6 +29,7 @@ const CATALOG = { query: { staleTime: 10 * 60_000 } };
  */
 export function useReportForm(startScanning = false) {
   const queryClient = useQueryClient();
+  const userId = useUser()?.id;
   const sitesQuery = useListCatalogSites(CATALOG);
   const areasQuery = useListCatalogAreas(CATALOG);
   const sites = sitesQuery.data?.data ?? [];
@@ -43,7 +47,7 @@ export function useReportForm(startScanning = false) {
   const label = useLabel({ onPlace: place.pinAt, onEquipment: setEquipment }, startScanning);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [reportNo, setReportNo] = useState<string>();
+  const [done, setDone] = useState<{ reportNo?: string }>();
 
   const { pin } = place;
   const last = step === STEPS.length - 1;
@@ -54,13 +58,13 @@ export function useReportForm(startScanning = false) {
   ];
 
   async function submit() {
-    if (!type || !pin) {
+    if (!type || !pin || !userId) {
       return;
     }
     setSubmitting(true);
     setError(null);
     try {
-      const draft = {
+      const report = reportBody({
         type,
         pin,
         note,
@@ -68,13 +72,24 @@ export function useReportForm(startScanning = false) {
         categoryId: category?.id,
         equipmentId: equipment?.id,
         locationId: label.label?.locationId || undefined,
-      };
-      const report = await sendReport(key, draft, media.finish);
-      void queryClient.invalidateQueries({ queryKey: getListMyReportsQueryKey() });
-      void queryClient.invalidateQueries({ queryKey: getSearchReportsQueryKey() });
-      setReportNo(report.reportNo ?? "");
-    } catch (e) {
-      setError(submitErrorMessage(e));
+      });
+      await queueReport({ key, userId, report, media: media.items });
+      const outcome = await sendQueued(key, userId);
+      if (outcome.status === "failed") {
+        // Still on the form: the user fixes it instead of keeping a refused copy in the queue.
+        await discardQueued(key);
+        setError(refusalMessage(outcome.code));
+        return;
+      }
+      if (outcome.status === "sent") {
+        void queryClient.invalidateQueries({ queryKey: getListMyReportsQueryKey() });
+        void queryClient.invalidateQueries({ queryKey: getSearchReportsQueryKey() });
+        setDone({ reportNo: outcome.report.reportNo ?? "" });
+      } else {
+        setDone({});
+      }
+    } catch {
+      setError(tr.errors.generic);
     } finally {
       setSubmitting(false);
     }
@@ -93,8 +108,8 @@ export function useReportForm(startScanning = false) {
     /** Files are still on their way while the last step is open. */
     uploading: last && media.busy,
     error,
-    /** Set once the report is saved. */
-    reportNo,
+    /** Set once the report is saved; without a number while it waits on the phone. */
+    done,
     /** Something would be lost by leaving. */
     dirty: type !== undefined || media.items.length > 0 || label.label !== undefined,
     what: { type, onType: setType, media },

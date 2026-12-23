@@ -33,6 +33,9 @@ export const report = {
     title: "Bildiriminiz alındı",
     body: (reportNo: string) =>
       `${reportNo} numarasıyla kaydedildi. İSG uzmanı değerlendirdiğinde size bildirim gelecek.`,
+    queuedTitle: "Bildirim kaydedildi",
+    queuedBody:
+      "Sunucuya ulaşılamadı. Bildirim bu telefonda saklanıyor, bağlantı gelince gönderilecek.",
     another: "Yeni bildirim",
     home: "Tamam",
   },

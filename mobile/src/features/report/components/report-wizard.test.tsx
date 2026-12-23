@@ -1,9 +1,7 @@
-import { ApiError } from "@isg/api-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Alert, BackHandler } from "react-native";
 
-import { NetworkError } from "@/features/auth/transport";
 import { tr } from "@/messages/tr";
 
 import type { MediaItem } from "../media/use-media";
@@ -18,7 +16,16 @@ jest.mock(
 let mockId = 0;
 jest.mock("expo-crypto", () => ({ randomUUID: () => `key-${++mockId}` }));
 
-const mockSubmit = jest.fn();
+const mockQueue = jest.fn();
+const mockSend = jest.fn();
+const mockDiscard = jest.fn();
+jest.mock("../queue/queue", () => ({
+  queueReport: (...args: unknown[]) => mockQueue(...args),
+  sendQueued: (...args: unknown[]) => mockSend(...args),
+  discardQueued: (...args: unknown[]) => mockDiscard(...args),
+}));
+jest.mock("@/features/auth/auth-provider", () => ({ useUser: () => ({ id: "user-1" }) }));
+
 const mockResolve = jest.fn();
 let mockScan: (result: { data: string }) => void;
 jest.mock("expo-camera", () => ({
@@ -30,7 +37,6 @@ jest.mock("expo-camera", () => ({
 }));
 jest.mock("@isg/api-client", () => ({
   ...jest.requireActual("@isg/api-client"),
-  submitReport: (...args: unknown[]) => mockSubmit(...args),
   resolveQrCode: () => mockResolve(),
   useListCatalogSites: () => ({ data: { data: [] }, error: null }),
   useListCatalogAreas: () => ({ data: { data: [] } }),
@@ -43,7 +49,6 @@ const mockMedia = {
   items: [] as Partial<MediaItem>[],
   error: null,
   busy: false,
-  finish: jest.fn(),
 };
 jest.mock("../media/use-media", () => ({ useMedia: () => mockMedia }));
 
@@ -71,8 +76,11 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockMedia.items = [photo];
   mockMedia.busy = false;
-  mockMedia.finish.mockResolvedValue([PHOTO]);
-  mockSubmit.mockReset().mockResolvedValue({ data: { reportNo: "BLD-2026-000042" } });
+  mockQueue.mockResolvedValue(undefined);
+  mockSend.mockReset().mockResolvedValue({
+    status: "sent",
+    report: { reportNo: "BLD-2026-000042" },
+  });
 });
 
 const wizard = (startScanning = false) => (
@@ -103,35 +111,51 @@ it("asks for a type and its photo before going on", async () => {
   expect(screen.getByLabelText(`${t.step(2, 3)}, ${t.steps.where}`)).toBeOnTheScreen();
 });
 
-it("sends the report and shows its number", async () => {
+it("queues the report, sends it and shows its number", async () => {
   await fillIn();
   await press(t.submit);
 
-  expect(mockSubmit).toHaveBeenCalledWith(
-    expect.objectContaining({ type: "FAULT", attachmentIds: [PHOTO] }),
-    expect.anything(),
+  const key = `key-${mockId}`;
+  expect(mockQueue).toHaveBeenCalledWith(
+    expect.objectContaining({
+      key,
+      userId: "user-1",
+      report: expect.objectContaining({ type: "FAULT", description: "Pompa kaçırıyor" }),
+      media: [photo],
+    }),
   );
+  expect(mockSend).toHaveBeenCalledWith(key, "user-1");
   expect(screen.getByText(/BLD-2026-000042/)).toBeOnTheScreen();
   await press(t.done.another);
   expect(onAnother).toHaveBeenCalled();
 });
 
-it("keeps the form after a failure and sends it again under the same key", async () => {
-  mockSubmit.mockRejectedValueOnce(new NetworkError());
+it("says the report is kept on the phone when the API cannot be reached", async () => {
+  mockSend.mockResolvedValue({ status: "waiting" });
   await fillIn();
   await press(t.submit);
-  expect(screen.getByRole("alert")).toHaveTextContent(new RegExp(tr.errors.network));
+
+  expect(screen.getByText(t.done.queuedTitle)).toBeOnTheScreen();
+  expect(screen.getByText(t.done.queuedBody)).toBeOnTheScreen();
+  expect(mockDiscard).not.toHaveBeenCalled();
+});
+
+it("stays on a refused form, unqueues it and sends again under the same key", async () => {
+  mockSend.mockResolvedValueOnce({ status: "failed", code: "OUTSIDE_SITE" });
+  await fillIn();
+  await press(t.submit);
+  expect(screen.getByRole("alert")).toHaveTextContent(new RegExp(t.errors.OUTSIDE_SITE));
   expect(screen.getByLabelText(t.details.description)).toHaveProp("value", "Pompa kaçırıyor");
+  expect(mockDiscard).toHaveBeenCalledWith(`key-${mockId}`);
 
   await press(t.submit);
 
-  const keys = mockSubmit.mock.calls.map(([, options]) => options.headers["Idempotency-Key"]);
-  expect(keys).toEqual([`key-${mockId}`, `key-${mockId}`]);
+  expect(mockSend.mock.calls.map(([key]) => key)).toEqual([`key-${mockId}`, `key-${mockId}`]);
   expect(screen.getByText(t.done.title)).toBeOnTheScreen();
 });
 
 it("drops an old error when the user goes back to fix it", async () => {
-  mockSubmit.mockRejectedValueOnce(new ApiError(422, { code: "OUTSIDE_SITE" }));
+  mockSend.mockResolvedValueOnce({ status: "failed", code: "OUTSIDE_SITE" });
   await fillIn();
   await press(t.submit);
   expect(screen.getByText(t.errors.OUTSIDE_SITE)).toBeOnTheScreen();
@@ -164,9 +188,10 @@ it("sends the place and equipment of a scanned label", async () => {
   await fireEvent.changeText(screen.getByLabelText(t.details.description), "Basınç yüksek");
   await press(t.submit);
 
-  expect(mockSubmit).toHaveBeenCalledWith(
-    expect.objectContaining({ locationId: LOCATION, equipmentId: EQUIPMENT }),
-    expect.anything(),
+  expect(mockQueue).toHaveBeenCalledWith(
+    expect.objectContaining({
+      report: expect.objectContaining({ locationId: LOCATION, equipmentId: EQUIPMENT }),
+    }),
   );
 });
 
