@@ -10,7 +10,7 @@ type NewReport = Pick<QueuedReport, "key" | "userId" | "report"> & { media: Medi
 
 const listeners = new Set<() => void>();
 
-/** Tells when another report has been queued; returns how to stop being told. */
+/** Tells when a report has been queued to be sent; returns how to stop being told. */
 export function onQueued(listener: () => void): () => void {
   listeners.add(listener);
   return () => void listeners.delete(listener);
@@ -52,6 +52,18 @@ export async function sendAll(userId: string): Promise<SendOutcome[]> {
     }
   }
   return outcomes;
+}
+
+/** "Send now" on a waiting or refused report: it gets another chance. */
+export async function retryQueued(key: string, userId: string): Promise<SendOutcome> {
+  await queueStore(userId, discardQueued).update(key, {
+    state: "pending",
+    errorCode: undefined,
+    errorMessage: undefined,
+  });
+  // If it still cannot go, the background retries have to know about it again.
+  listeners.forEach((listener) => listener());
+  return sendQueued(key, userId);
 }
 
 export function sendQueued(key: string, userId: string): Promise<SendOutcome> {

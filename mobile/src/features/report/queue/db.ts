@@ -35,6 +35,15 @@ type Row = Omit<QueuedReport, "report" | "media" | "errorCode" | "errorMessage">
 
 let opened: Promise<SQLiteDatabase> | undefined;
 
+const listeners = new Set<() => void>();
+const changed = () => listeners.forEach((listener) => listener());
+
+/** Tells when the queue changes, for the screens that list it; returns how to stop. */
+export function onQueueChange(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
 function database(): Promise<SQLiteDatabase> {
   opened ??= openDatabaseAsync("isg-offline.db").then(async (db) => {
     await db.execAsync(SCHEMA);
@@ -69,11 +78,23 @@ export async function insertReport(entry: QueuedReport): Promise<void> {
       JSON.stringify(entry.media),
     ],
   );
+  changed();
 }
 
 export async function deleteReport(key: string): Promise<void> {
   const db = await database();
   await db.runAsync("DELETE FROM reports WHERE key = ?", [key]);
+  changed();
+}
+
+/** Everything of this person still on the phone, the newest first. */
+export async function listReports(userId: string): Promise<QueuedReport[]> {
+  const db = await database();
+  const rows = await db.getAllAsync<Row>(
+    "SELECT * FROM reports WHERE userId = ? ORDER BY createdAt DESC",
+    [userId],
+  );
+  return rows.map(toReport);
 }
 
 /** The queue of one person, as the shared sending rules read and change it. */
@@ -100,6 +121,7 @@ export function queueStore(
         `UPDATE reports SET ${columns.map((c) => `${c} = ?`).join(", ")} WHERE key = ?`,
         [...values, key],
       );
+      changed();
     },
     remove,
     async waiting() {

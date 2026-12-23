@@ -39,6 +39,19 @@ export const report = {
     another: "Yeni bildirim",
     home: "Tamam",
   },
+  queue: {
+    title: "Bu telefonda bekleyenler",
+    pending: "Gönderilmeyi bekliyor",
+    sending: "Gönderiliyor…",
+    failed: "Gönderilemedi",
+    files: (n: number) => (n === 0 ? "Ek yok" : `${n} ek`),
+    sendNow: "Şimdi gönder",
+    unreached: "Sunucuya ulaşılamadı. Bağlantı gelince yeniden denenecek.",
+    discard: "Sil",
+    discardTitle: "Bildirim silinsin mi?",
+    discardBody: "Bu bildirim gönderilmeden silinecek.",
+    keep: "Vazgeç",
+  },
   /** By the API's error codes. */
   errors: {
     OUTSIDE_SITE: "Pin tesis sınırının dışında. Haritada tesis üzerine taşıyın.",
