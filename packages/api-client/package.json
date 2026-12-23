@@ -9,6 +9,7 @@
     "./zod": "./src/zod.ts",
     "./report": "./src/report/index.ts",
     "./map": "./src/map/index.ts",
+    "./queue": "./src/queue/index.ts",
     "./triage": "./src/triage/index.ts",
     "./workorder": "./src/workorder/index.ts"
   },
