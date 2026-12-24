@@ -625,11 +625,13 @@ onu kaldırırsan `main` dalından GitHub Container Registry'ye gönderilen son 
 - kayıt başkası tarafından değiştirildiyse (409) kullanıcı uyarılır ve güncel hâl yüklenir
 - çevrimdışı kuyruk: bildirim önce telefonda (SQLite) ekleriyle saklanır; bağlantı dönünce ya da
   uygulama öne gelince aynı `Idempotency-Key` ile gönderilir, bekleyenler listede görünür
+- push bildirimleri: giriş yapınca izin sorulur ve telefon sunucuya kaydedilir, çıkışta kayıt
+  silinir; bildirime dokununca ilgili bildirim ya da görev açılır ve okundu sayılır
 
 Kuyruk, bağlantı uygulama açıkken koparsa çalışır. Uygulama bağlantı yokken açılırsa "sunucuya
 ulaşılamıyor" ekranı görünür.
 
-Sesle yazma Expo Go'da bulunmaz, geliştirme derlemesi ister. Android'de harita için
+Sesle yazma ve push bildirimleri Expo Go'da çalışmaz, geliştirme derlemesi ister. Android'de harita için
 `GOOGLE_MAPS_ANDROID_KEY` gerekir.
 
 Görsel dil web ile aynıdır: kartlar, düğmeler ve alanlar ortak `Glass` bileşeniyle çizilir. iOS 26'da
@@ -650,6 +652,18 @@ başlatılırken de fotoğraf yüklemeleri için `S3_PUBLIC_ENDPOINT=http://<bil
 verilir. API'ye USB yönlendirmesiyle (`adb reverse`) bağlanılırsa uçak modu bağlantıyı kesmez.
 Xiaomi telefonlarda bilgisayardan kurulum için geliştirici seçeneklerinde "USB üzerinden yükle" de
 açık olmalıdır.
+
+**Push bildirimleri:** Android için Firebase projesine `com.truncgil.isg` uygulaması eklenir ve
+`google-services.json` `mobile/` klasörüne konur (git'e girmez; EAS derlemelerinde
+`GOOGLE_SERVICES_JSON` dosya değişkeni). API, hizmet hesabı anahtarının yoluyla
+(`FCM_SERVICE_ACCOUNT`) başlatılır. iPhone'a gerçek bildirim için Apple Developer hesabı ve `APNS_*`
+değişkenleri gerekir; hesap yokken iOS simülatöründe, API'nin gönderdiği biçimde bir dosyayla denenir:
+
+```bash
+# deneme.apns: {"aps":{"alert":{"title":"Deneme","body":"Görev atandı"}},
+#               "body":{"notificationType":"WORK_ORDER_ASSIGNED","workOrderId":"<iş emri kimliği>"}}
+xcrun simctl push booted com.truncgil.isg deneme.apns
+```
 
 Yenileme anahtarı telefonun güvenli deposunda (Keychain / Keystore) tutulur, erişim anahtarı yalnızca
 bellektedir. `pnpm ios` ve `pnpm android` geliştirme derlemesi üretir. EAS profilleri
