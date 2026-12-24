@@ -1,6 +1,7 @@
 package com.truncgil.isg.notification.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.contains;
@@ -14,6 +15,7 @@ import static org.mockito.Mockito.when;
 import com.truncgil.isg.notification.application.DeliveryStore.DueDelivery;
 import com.truncgil.isg.notification.domain.NotificationType;
 import com.truncgil.isg.notification.domain.Platform;
+import com.truncgil.isg.notification.domain.PushMessage;
 import com.truncgil.isg.notification.domain.SendResult;
 import com.truncgil.isg.user.UserDirectory;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -26,6 +28,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 class DeliveryDispatcherTest {
 
@@ -58,6 +61,21 @@ class DeliveryDispatcherTest {
                 DeliveryDispatcher.BATCH);
         verify(deliveries).markSent(d.id(), NOW);
         assertThat(outcomes("PUSH", "sent")).isEqualTo(1);
+    }
+
+    @Test
+    void aPushTellsTheAppWhichRecordToOpenAndWhatToMarkRead() {
+        DueDelivery d = due(push(Platform.IOS, 0));
+        when(ios.send(any())).thenReturn(new SendResult.Sent());
+
+        dispatcher.dispatch(NOW);
+
+        ArgumentCaptor<PushMessage> sent = ArgumentCaptor.forClass(PushMessage.class);
+        verify(ios).send(sent.capture());
+        assertThat(sent.getValue().data()).containsOnly(
+                entry("notificationId", d.notificationId().toString()),
+                entry("notificationType", "WORK_ORDER_ASSIGNED"),
+                entry("workOrderId", d.workOrderId().toString()));
     }
 
     @Test
@@ -135,12 +153,12 @@ class DeliveryDispatcherTest {
     private static DueDelivery push(Platform platform, int attempts) {
         return new DueDelivery(UUID.randomUUID(), "PUSH", UUID.randomUUID(), platform, "token",
                 attempts, UUID.randomUUID(), NotificationType.WORK_ORDER_ASSIGNED, "Başlık",
-                "Metin", null, UUID.randomUUID());
+                "Metin", null, UUID.randomUUID(), UUID.randomUUID());
     }
 
     private static DueDelivery email(int attempts) {
         return new DueDelivery(UUID.randomUUID(), "EMAIL", null, null, null, attempts,
                 UUID.randomUUID(), NotificationType.REPORT_REJECTED, "Başlık", "Metin",
-                UUID.randomUUID(), null);
+                UUID.randomUUID(), null, UUID.randomUUID());
     }
 }

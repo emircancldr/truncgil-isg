@@ -1,6 +1,7 @@
 import {
   getGetUnreadNotificationCountQueryKey,
   getListNotificationsQueryKey,
+  markNotificationRead,
 } from "@isg/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Notifications from "expo-notifications";
@@ -55,7 +56,9 @@ export function usePushOpen(area: Area | null) {
     );
     // Handled once; a later sign-in must not open it again.
     Notifications.clearLastNotificationResponse();
-    refresh();
+    // Read, as when it is opened from the notification center; the badge follows either way.
+    const id = text(data.notificationId);
+    void (id ? markNotificationRead(id) : Promise.resolve()).catch(() => undefined).then(refresh);
     if (target) {
       openTarget(target);
     }

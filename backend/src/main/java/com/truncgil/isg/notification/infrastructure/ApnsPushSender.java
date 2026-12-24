@@ -82,7 +82,9 @@ class ApnsPushSender implements PushSender, AutoCloseable {
 
     @Override
     public SendResult send(PushMessage message) {
-        Map<String, Object> payload = new LinkedHashMap<>(message.data());
+        Map<String, Object> payload = new LinkedHashMap<>();
+        // expo-notifications hands the app the "body" object of a remote notification as its data.
+        payload.put("body", message.data());
         payload.put("aps", Map.of("alert", Map.of("title", message.title(),
                 "body", message.body()), "sound", "default"));
         HttpRequest request = HttpRequest.newBuilder(

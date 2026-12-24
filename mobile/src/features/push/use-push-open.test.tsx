@@ -21,6 +21,12 @@ jest.mock("expo-notifications", () => ({
   },
 }));
 
+const mockMarkRead = jest.fn();
+jest.mock("@isg/api-client", () => ({
+  ...jest.requireActual("@isg/api-client"),
+  markNotificationRead: (...args: unknown[]) => mockMarkRead(...args),
+}));
+
 const mockNavigate = jest.fn();
 jest.mock("expo-router", () => ({
   router: { navigate: (...args: unknown[]) => mockNavigate(...args) },
@@ -46,6 +52,7 @@ const open = (area: Area | null) =>
 beforeEach(() => {
   jest.clearAllMocks();
   mockResponse = null;
+  mockMarkRead.mockResolvedValue({});
 });
 
 it("opens the task of a tapped assignment", async () => {
@@ -61,6 +68,17 @@ it("opens a new report on the review screen for the OHS specialist", async () =>
   await open("isg");
 
   expect(mockNavigate).toHaveBeenCalledWith({ pathname: "/inceleme/[id]", params: { id: "r1" } });
+});
+
+it("marks the tapped notification read", async () => {
+  mockResponse = tapped({
+    notificationId: "n1",
+    notificationType: "REPORT_CLOSED",
+    reportId: "r1",
+  });
+  await open("employee");
+
+  expect(mockMarkRead).toHaveBeenCalledWith("n1");
 });
 
 it("waits for sign-in before opening", async () => {
