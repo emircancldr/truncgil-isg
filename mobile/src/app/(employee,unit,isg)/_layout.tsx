@@ -1,4 +1,7 @@
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { NativeTabs } from "expo-router/native-tabs";
+import type { ComponentProps } from "react";
+import { Platform } from "react-native";
 
 import { useUser } from "@/features/auth/auth-provider";
 import { areaOf, canAssign, type Area } from "@/features/auth/stage";
@@ -6,7 +9,17 @@ import { badgeText, useUnreadCount } from "@/features/notifications/use-unread";
 import { tr } from "@/messages/tr";
 import { useColors } from "@/theme/theme";
 
-/** The one tab that differs between the areas; icons are SF Symbols and Material Symbols. */
+/**
+ * SF Symbols on iOS. Android draws Material icons from @expo/vector-icons, because the router's
+ * own `md` names need expo-symbols.
+ */
+function tabIcon<S>(sf: S, material: ComponentProps<typeof MaterialIcons>["name"]) {
+  return Platform.OS === "ios"
+    ? { sf }
+    : { src: <NativeTabs.Trigger.VectorIcon family={MaterialIcons} name={material} /> };
+}
+
+/** The one tab that differs between the areas. */
 function workTab(area: Area, manager: boolean) {
   const tabs = {
     employee: {
@@ -25,7 +38,7 @@ function workTab(area: Area, manager: boolean) {
       name: "degerlendirme",
       title: tr.tabs.review,
       sf: "checkmark.shield.fill",
-      md: "verified_user",
+      md: "verified-user",
     },
   } as const;
   return tabs[area];
@@ -55,26 +68,26 @@ export default function AreaTabs() {
     >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>{tr.tabs.home}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
+        <NativeTabs.Trigger.Icon {...tabIcon("house.fill", "home")} />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name={work.name}>
         <NativeTabs.Trigger.Label>{work.title}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={work.sf} md={work.md} />
+        <NativeTabs.Trigger.Icon {...tabIcon(work.sf, work.md)} />
       </NativeTabs.Trigger>
       {area === "isg" ? (
         <NativeTabs.Trigger name="harita">
           <NativeTabs.Trigger.Label>{tr.tabs.map}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf="map.fill" md="map" />
+          <NativeTabs.Trigger.Icon {...tabIcon("map.fill", "map")} />
         </NativeTabs.Trigger>
       ) : null}
       <NativeTabs.Trigger name="bildirim-merkezi">
         <NativeTabs.Trigger.Label>{tr.tabs.notifications}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="bell.fill" md="notifications" />
+        <NativeTabs.Trigger.Icon {...tabIcon("bell.fill", "notifications")} />
         <NativeTabs.Trigger.Badge hidden={!unread}>{unread}</NativeTabs.Trigger.Badge>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="profil">
         <NativeTabs.Trigger.Label>{tr.tabs.profile}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="person.fill" md="person" />
+        <NativeTabs.Trigger.Icon {...tabIcon("person.fill", "person")} />
       </NativeTabs.Trigger>
     </NativeTabs>
   );
