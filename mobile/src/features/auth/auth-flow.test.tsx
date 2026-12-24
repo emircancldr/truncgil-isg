@@ -10,6 +10,7 @@ jest.mock("@/features/report/queue/pending-reports", () => ({ PendingReports: ()
 jest.mock("@/features/push/use-push-registration", () => ({
   usePushRegistration: () => undefined,
 }));
+jest.mock("@/features/push/use-push-open", () => ({ usePushOpen: () => undefined }));
 
 const mockApi = {
   login: jest.fn(),
