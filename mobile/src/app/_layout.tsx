@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "@/features/auth/auth-provider";
 import { areaOf, canReport, stageOf } from "@/features/auth/stage";
 import { UnreachableScreen } from "@/features/auth/unreachable-screen";
+import { usePushOpen } from "@/features/push/use-push-open";
+import { usePushRegistration } from "@/features/push/use-push-registration";
 import { useQueueSync } from "@/features/report/queue/use-queue-sync";
 import { createQueryClient, refetchOnReturn } from "@/lib/query-client";
 import { useColors } from "@/theme/theme";
@@ -38,6 +40,9 @@ function RootNavigator() {
       ? user.id
       : undefined,
   );
+  const pushArea = user && stageOf(user) === "ready" ? areaOf(user) : null;
+  usePushRegistration(pushArea ? user?.id : undefined);
+  usePushOpen(pushArea);
 
   useEffect(() => {
     if (!loading) {

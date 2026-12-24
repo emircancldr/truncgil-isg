@@ -60,7 +60,7 @@ class ApnsPushSenderTest {
         assertThat(token.getJWTClaimsSet().getIssuer()).isEqualTo("TEAM123456");
         assertThat(json.readTree(request.body()).path("aps").path("alert").path("title")
                 .asString()).isEqualTo("WO-2026-000001 size atandı");
-        assertThat(json.readTree(request.body()).path("workOrderId").asString())
+        assertThat(json.readTree(request.body()).path("body").path("workOrderId").asString())
                 .isEqualTo("0193f0aa-0000-7000-8000-000000000001");
     }
 

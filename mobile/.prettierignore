@@ -4,3 +4,4 @@ ios/
 android/
 assets/
 expo-env.d.ts
+google-services.json

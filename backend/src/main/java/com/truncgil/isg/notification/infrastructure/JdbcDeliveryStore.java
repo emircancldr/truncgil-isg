@@ -48,7 +48,7 @@ class JdbcDeliveryStore implements DeliveryStore {
         return jdbc.sql("""
                         SELECT d.id, d.channel, d.device_id, d.attempt_count, ud.platform,
                                ud.push_token, n.recipient_id, n.type, n.title, n.body,
-                               n.report_id, n.work_order_id
+                               n.report_id, n.work_order_id, n.id AS notification_id
                         FROM notification_delivery d
                         JOIN notification n ON n.id = d.notification_id
                         LEFT JOIN user_device ud ON ud.id = d.device_id
@@ -116,6 +116,7 @@ class JdbcDeliveryStore implements DeliveryStore {
                 rs.getObject("recipient_id", UUID.class),
                 NotificationType.valueOf(rs.getString("type")), rs.getString("title"),
                 rs.getString("body"), rs.getObject("report_id", UUID.class),
-                rs.getObject("work_order_id", UUID.class));
+                rs.getObject("work_order_id", UUID.class),
+                rs.getObject("notification_id", UUID.class));
     }
 }

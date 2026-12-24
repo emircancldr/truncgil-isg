@@ -33,6 +33,6 @@ public interface DeliveryStore {
      */
     record DueDelivery(UUID id, String channel, UUID deviceId, Platform platform,
             String pushToken, int attemptCount, UUID recipientId, NotificationType type,
-            String title, String body, UUID reportId, UUID workOrderId) {
+            String title, String body, UUID reportId, UUID workOrderId, UUID notificationId) {
     }
 }

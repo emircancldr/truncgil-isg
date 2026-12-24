@@ -1,8 +1,8 @@
 import { useGetUnreadNotificationCount } from "@isg/api-client";
 
 /**
- * How many notifications wait to be read, for the tab badge. Asked again every minute and when
- * the app comes back to the front; push notifications will tell it at once later.
+ * How many notifications wait to be read, for the tab badge. Asked again every minute, when the
+ * app comes back to the front, and at once when a push arrives.
  */
 export function useUnreadCount(): number {
   const { data } = useGetUnreadNotificationCount({ query: { refetchInterval: 60_000 } });

@@ -88,6 +88,7 @@ public class DeliveryDispatcher {
             return new SendResult.Skipped("Push for " + d.platform() + " is not configured.");
         }
         Map<String, String> data = new HashMap<>();
+        data.put("notificationId", d.notificationId().toString());
         data.put("notificationType", d.type().name());
         Optional.ofNullable(d.reportId()).ifPresent(id -> data.put("reportId", id.toString()));
         Optional.ofNullable(d.workOrderId())
