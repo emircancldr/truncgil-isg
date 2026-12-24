@@ -7,6 +7,9 @@ jest.mock("@/features/report/components/location-map", () => ({ LocationMap: () 
 jest.mock("@/features/isg/work-map", () => ({ WorkMap: () => null }));
 jest.mock("@/features/report/queue/use-queue-sync", () => ({ useQueueSync: () => undefined }));
 jest.mock("@/features/report/queue/pending-reports", () => ({ PendingReports: () => null }));
+jest.mock("@/features/push/use-push-registration", () => ({
+  usePushRegistration: () => undefined,
+}));
 
 const mockApi = {
   login: jest.fn(),

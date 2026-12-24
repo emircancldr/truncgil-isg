@@ -18,6 +18,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { unregisterPush } from "@/features/push/device";
 import { tokens } from "@/lib/api";
 
 import { SessionEndedError } from "./token-manager";
@@ -96,6 +97,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await reload();
       },
       async signOut() {
+        // While the session still works; the next person on this phone must not get these.
+        await unregisterPush().catch(() => undefined);
         const refreshToken = await tokens.refreshToken();
         await tokens.clear();
         leave();

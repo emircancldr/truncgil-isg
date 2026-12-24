@@ -45,6 +45,9 @@ web-build/
 *.p8
 *.p12
 *.mobileprovision
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json
 
 # --- iOS / Xcode ---
 DerivedData/

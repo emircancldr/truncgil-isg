@@ -23,6 +23,7 @@
       "expo-router",
       "expo-secure-store",
       "expo-font",
+      ["expo-notifications", { "defaultChannel": "default" }],
       [
         "expo-image-picker",
         {
