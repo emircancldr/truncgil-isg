@@ -623,6 +623,11 @@ onu kaldırırsan `main` dalından GitHub Container Registry'ye gönderilen son 
   gecikmeyi gösterir); iğneye dokununca yüzen cam özet kartı
 - yorumlar: bildirim ve görev geçmişinin altından yorum yazılır
 - kayıt başkası tarafından değiştirildiyse (409) kullanıcı uyarılır ve güncel hâl yüklenir
+- çevrimdışı kuyruk: bildirim önce telefonda (SQLite) ekleriyle saklanır; bağlantı dönünce ya da
+  uygulama öne gelince aynı `Idempotency-Key` ile gönderilir, bekleyenler listede görünür
+
+Kuyruk, bağlantı uygulama açıkken koparsa çalışır. Uygulama bağlantı yokken açılırsa "sunucuya
+ulaşılamıyor" ekranı görünür.
 
 Sesle yazma Expo Go'da bulunmaz, geliştirme derlemesi ister. Android'de harita için
 `GOOGLE_MAPS_ANDROID_KEY` gerekir.
@@ -638,6 +643,13 @@ cp mobile/.env.example mobile/.env.local   # API adresi: simülatör, emülatör
 pnpm install
 cd mobile && pnpm start --go               # i: iOS simülatörü, a: Android emülatörü
 ```
+
+**Gerçek Android telefonda uçak modu denemesi:** telefon ve bilgisayar aynı Wi-Fi'da olmalıdır.
+`mobile/.env.local` içinde `EXPO_PUBLIC_API_URL=http://<bilgisayarın ağ adresi>:8080`, API
+başlatılırken de fotoğraf yüklemeleri için `S3_PUBLIC_ENDPOINT=http://<bilgisayarın ağ adresi>:8333`
+verilir. API'ye USB yönlendirmesiyle (`adb reverse`) bağlanılırsa uçak modu bağlantıyı kesmez.
+Xiaomi telefonlarda bilgisayardan kurulum için geliştirici seçeneklerinde "USB üzerinden yükle" de
+açık olmalıdır.
 
 Yenileme anahtarı telefonun güvenli deposunda (Keychain / Keystore) tutulur, erişim anahtarı yalnızca
 bellektedir. `pnpm ios` ve `pnpm android` geliştirme derlemesi üretir. EAS profilleri
