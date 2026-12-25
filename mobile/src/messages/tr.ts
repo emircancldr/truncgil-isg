@@ -53,6 +53,11 @@ export const tr = {
   },
   unreachable: { title: "Bağlantı kurulamadı", retry: "Tekrar dene", retrying: "Deneniyor…" },
   choice: { clear: "seçimi temizle", close: "Kapat" },
+  notFound: {
+    title: "Sayfa bulunamadı",
+    body: "Açmak istediğiniz sayfa yok ya da hesabınızla açılamıyor.",
+    home: "Ana sayfaya dön",
+  },
   signOut: "Çıkış yap",
   report,
   myReports,
