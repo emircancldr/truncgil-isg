@@ -104,6 +104,7 @@ export function ConvertForm({ report, busy, onSend }: Props) {
       <UnitField
         units={units.data?.data ?? []}
         loading={units.isPending}
+        onRetry={units.isError ? () => void units.refetch() : undefined}
         value={unitId}
         suggested={!chosenUnit && suggestion.unitId !== undefined}
         onChange={setChosenUnit}

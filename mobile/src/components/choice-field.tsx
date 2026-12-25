@@ -7,6 +7,8 @@ import { tr } from "@/messages/tr";
 import { radius, spacing, TOUCH_TARGET, useColors } from "@/theme/theme";
 
 import { AppText } from "./app-text";
+import { Button } from "./button";
+import { FormAlert } from "./form-alert";
 import { Backdrop } from "./glass/backdrop";
 import { Glass } from "./glass/glass";
 import { IconButton } from "./icon-button";
@@ -26,6 +28,8 @@ type Props = {
   onQuery: (query: string) => void;
   /** Stands in for an empty list, such as "type two letters". */
   emptyText: string;
+  /** Set when the list could not be read, so that it is not taken for an empty one. */
+  onRetry?: () => void;
   /** False for a required field, which can only be changed, not emptied. */
   clearable?: boolean;
 };
@@ -111,7 +115,16 @@ function ChoiceList({ label, searchLabel, choices, query, onQuery, ...props }: L
         keyExtractor={(choice) => choice.id}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + spacing.xl }]}
-        ListEmptyComponent={<AppText color="textMuted">{props.emptyText}</AppText>}
+        ListEmptyComponent={
+          props.onRetry ? (
+            <View style={styles.failed}>
+              <FormAlert message={tr.choice.loadError} />
+              <Button label={tr.unreachable.retry} variant="secondary" onPress={props.onRetry} />
+            </View>
+          ) : (
+            <AppText color="textMuted">{props.emptyText}</AppText>
+          )
+        }
         renderItem={({ item }) => (
           <Pressable
             accessibilityRole="button"
@@ -154,6 +167,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   sheet: { flex: 1 },
+  failed: { gap: spacing.md },
   header: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.xl },
   search: { paddingHorizontal: spacing.xl },
   list: { padding: spacing.xl, gap: spacing.sm },
