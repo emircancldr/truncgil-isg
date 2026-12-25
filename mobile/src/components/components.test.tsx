@@ -1,8 +1,19 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { router } from "expo-router";
+import { Dimensions } from "react-native";
+
+import NotFoundScreen from "../app/+not-found";
 
 import { Button } from "./button";
 import { ListItem } from "./list-item";
+import { Segmented } from "./segmented";
 import { TextField } from "./text-field";
+
+jest.mock("expo-router", () => ({ router: { replace: jest.fn() } }));
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 
 describe("Button", () => {
   it("ignores presses while busy", async () => {
@@ -40,5 +51,41 @@ describe("TextField", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Şifreyi göster" }));
     expect(screen.getByLabelText("Şifre").props.secureTextEntry).toBe(false);
     expect(screen.getByRole("button", { name: "Şifreyi gizle" })).toBeOnTheScreen();
+  });
+});
+
+describe("Segmented", () => {
+  const tabs = (
+    <Segmented
+      label="Görev durumu"
+      value="active"
+      onChange={jest.fn()}
+      options={[
+        { value: "active", label: "Aktif" },
+        { value: "done", label: "Tamamlanan" },
+      ]}
+    />
+  );
+  const window = Dimensions.get("window");
+  afterEach(() => Dimensions.set({ window }));
+
+  it("shares the width between two tabs", async () => {
+    Dimensions.set({ window: { ...window, fontScale: 1 } });
+    await render(tabs);
+    expect(screen.getByRole("tab", { name: "Aktif" })).toHaveStyle({ flex: 1, minHeight: 48 });
+  });
+
+  it("lets the tabs keep their width when the text is large", async () => {
+    Dimensions.set({ window: { ...window, fontScale: 2 } });
+    await render(tabs);
+    expect(screen.getByRole("tab", { name: "Aktif" })).not.toHaveStyle({ flex: 1 });
+  });
+});
+
+describe("NotFoundScreen", () => {
+  it("offers the way back to the home screen", async () => {
+    await render(<NotFoundScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Ana sayfaya dön" }));
+    expect(router.replace).toHaveBeenCalledWith("/");
   });
 });

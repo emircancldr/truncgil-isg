@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { radius, spacing, TOUCH_TARGET, useColors } from "@/theme/theme";
 
@@ -14,12 +14,13 @@ type Props<T extends string> = {
 };
 
 /**
- * A glass row of tabs for switching a list. Two or three share the width; more scroll
- * sideways, so long Turkish labels and large text never squeeze.
+ * A glass row of tabs for switching a list. Two or three share the width; more, or large
+ * text, scroll sideways, so long Turkish labels are never broken apart.
  */
 export function Segmented<T extends string>({ label, options, value, onChange }: Props<T>) {
   const colors = useColors();
-  const scroll = options.length > 3;
+  const { fontScale } = useWindowDimensions();
+  const scroll = options.length > 3 || fontScale > 1.3;
   const tabs = options.map((option) => {
     const selected = option.value === value;
     return (
@@ -58,7 +59,7 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
 const styles = StyleSheet.create({
   bar: { flexDirection: "row", padding: spacing.xs, borderRadius: radius.pill },
   tab: {
-    minHeight: TOUCH_TARGET - spacing.sm,
+    minHeight: TOUCH_TARGET,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.pill,

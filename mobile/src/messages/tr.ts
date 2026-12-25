@@ -52,7 +52,16 @@ export const tr = {
     generic: "Bir sorun oluştu. Lütfen tekrar deneyin.",
   },
   unreachable: { title: "Bağlantı kurulamadı", retry: "Tekrar dene", retrying: "Deneniyor…" },
-  choice: { clear: "seçimi temizle", close: "Kapat" },
+  choice: {
+    clear: "seçimi temizle",
+    close: "Kapat",
+    loadError: "Liste yüklenemedi. Bağlantınızı kontrol edin.",
+  },
+  notFound: {
+    title: "Sayfa bulunamadı",
+    body: "Açmak istediğiniz sayfa yok ya da hesabınızla açılamıyor.",
+    home: "Ana sayfaya dön",
+  },
   signOut: "Çıkış yap",
   report,
   myReports,

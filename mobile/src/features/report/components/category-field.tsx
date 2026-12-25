@@ -17,7 +17,9 @@ const lower = (text: string) => text.toLocaleLowerCase("tr");
 export function CategoryField({ label, placeholder, ...props }: Props) {
   const t = tr.report.details;
   const [query, setQuery] = useState("");
-  const { data, isPending } = useListCatalogCategories({ query: { staleTime: 10 * 60_000 } });
+  const { data, isPending, isError, refetch } = useListCatalogCategories({
+    query: { staleTime: 10 * 60_000 },
+  });
   // Each main category followed by its own, which carry its name below theirs.
   const all = useMemo(() => {
     const categories = data?.data ?? [];
@@ -41,6 +43,7 @@ export function CategoryField({ label, placeholder, ...props }: Props) {
       onQuery={setQuery}
       choices={all.filter((c) => lower(`${c.title} ${c.subtitle ?? ""}`).includes(wanted))}
       emptyText={isPending ? tr.lists.loading : t.noMatch}
+      onRetry={isError ? () => void refetch() : undefined}
     />
   );
 }

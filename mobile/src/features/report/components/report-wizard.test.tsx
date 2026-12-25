@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Alert, BackHandler } from "react-native";
 
 import { tr } from "@/messages/tr";
@@ -83,9 +83,14 @@ beforeEach(() => {
   });
 });
 
-const wizard = (startScanning = false) => (
+const wizard = (startScanning = false, labelCode?: string) => (
   <QueryClientProvider client={new QueryClient()}>
-    <ReportWizard onClose={onClose} onAnother={onAnother} startScanning={startScanning} />
+    <ReportWizard
+      onClose={onClose}
+      onAnother={onAnother}
+      startScanning={startScanning}
+      labelCode={labelCode}
+    />
   </QueryClientProvider>
 );
 const press = (name: string) => fireEvent.press(screen.getByRole("button", { name }));
@@ -162,6 +167,25 @@ it("drops an old error when the user goes back to fix it", async () => {
 
   await press(t.back);
   expect(screen.queryByText(t.errors.OUTSIDE_SITE)).not.toBeOnTheScreen();
+});
+
+it("fills the place from a label code that came with the link", async () => {
+  mockResolve.mockResolvedValue({
+    data: {
+      location: { id: "l1", name: "Kazan dairesi" },
+      center: { coordinates: [37.31, 37.03] },
+    },
+  });
+  await render(wizard(false, "E-7KQ2MZP9HX"));
+
+  await waitFor(() => expect(mockResolve).toHaveBeenCalledTimes(1));
+  expect(mockPlace.pinAt).toHaveBeenCalledWith([37.31, 37.03]);
+});
+
+it("ignores a link code that is not a label", async () => {
+  await render(wizard(false, "merhaba"));
+
+  expect(mockResolve).not.toHaveBeenCalled();
 });
 
 it("sends the place and equipment of a scanned label", async () => {

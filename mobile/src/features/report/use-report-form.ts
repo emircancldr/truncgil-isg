@@ -27,7 +27,7 @@ const CATALOG = { query: { staleTime: 10 * 60_000 } };
  * Everything the three steps fill in, which step is open, and sending it all. With
  * `startScanning` the form opens on the QR camera, for "QR ile bildir".
  */
-export function useReportForm(startScanning = false) {
+export function useReportForm(startScanning = false, labelCode?: string) {
   const queryClient = useQueryClient();
   const userId = useUser()?.id;
   const sitesQuery = useListCatalogSites(CATALOG);
@@ -44,7 +44,11 @@ export function useReportForm(startScanning = false) {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<Choice>();
   const [equipment, setEquipment] = useState<Choice>();
-  const label = useLabel({ onPlace: place.pinAt, onEquipment: setEquipment }, startScanning);
+  const label = useLabel(
+    { onPlace: place.pinAt, onEquipment: setEquipment },
+    startScanning,
+    labelCode,
+  );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ reportNo?: string }>();

@@ -52,6 +52,7 @@ function EquipmentField(props: FieldProps) {
         subtitle: [item.code, item.locationName].filter(Boolean).join(" · "),
       }))}
       emptyText={!enabled ? t.typeMore : results.isFetching ? tr.lists.loading : t.noMatch}
+      onRetry={enabled && results.isError ? () => void results.refetch() : undefined}
     />
   );
 }

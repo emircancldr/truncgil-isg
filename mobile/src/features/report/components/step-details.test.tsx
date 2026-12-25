@@ -122,3 +122,15 @@ it("searches equipment from two letters on", async () => {
 
   expect(onEquipment).toHaveBeenCalledWith(expect.objectContaining({ id: "q" }));
 });
+
+it("says so when the categories cannot be read, and reads them again", async () => {
+  const refetch = jest.fn();
+  mockCategories.mockReturnValue({ isPending: false, isError: true, refetch });
+  await render(<Form />);
+  await fireEvent.press(screen.getByRole("button", { name: `${t.category}: ${t.noCategory}` }));
+
+  expect(screen.getByText(tr.choice.loadError)).toBeOnTheScreen();
+  expect(screen.queryByText(t.noMatch)).toBeNull();
+  await fireEvent.press(screen.getByRole("button", { name: tr.unreachable.retry }));
+  expect(refetch).toHaveBeenCalled();
+});

@@ -21,7 +21,7 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store",
+      ["expo-secure-store", { "faceIDPermission": false }],
       "expo-font",
       ["expo-notifications", { "defaultChannel": "default" }],
       [
@@ -43,6 +43,10 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "Bildirimin yerini tesis haritasında işaretlemek için konumunuz kullanılır.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "locationFullAccuracyPermission": false,
+          "motionUsagePermission": false,
           "isAndroidBackgroundLocationEnabled": false
         }
       ],

@@ -706,6 +706,21 @@ verisi yüklenmiş hâlde başlatır ve aynı testleri çalıştırır. Bir test
 ekran görüntüleri ve servis kayıtları `e2e-report` adıyla iner. `main`'e birleşmede testlerden geçen
 imajlar `latest` ve `sha-<commit>` etiketleriyle GitHub Container Registry'ye gönderilir.
 
+Mobilde [Maestro](https://maestro.dev) ile iki akış vardır (`mobile/.maestro`): karekod
+etiketinden bildirim ve teknisyenin görevi fotoğrafla tamamlaması. Demo verisiyle çalışan API,
+Metro ve geliştirme derlemesi kurulu bir iOS simülatörü ister; uygulamanın verisini ve
+simülatörün anahtar zincirini siler. Android'de henüz denenmedi.
+
+```bash
+maestro test -e PASSWORD='<demo şifresi>' \
+  -e 'DEV_URL=truncgilisg://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081' \
+  mobile/.maestro
+```
+
+Simülatörde kamera olmadığı için karekod akışı etiket kodunu bağlantıyla verir
+(`truncgilisg://yeni-bildirim?etiket=E-DMEP223456`). Görev akışı her çalıştığında API üzerinden
+kendine yeni bir görev açar.
+
 `docs/api/openapi.yaml` dondurulmuş API sözleşmesidir; `OpenApiContractTest` çalışan API'nin
 sözleşmesini bu dosyayla karşılaştırır ve fark varsa test kırılır. API'yi bilerek değiştirdiysen
 dosyayı yeniden üret ve farkı commit'e ekle:

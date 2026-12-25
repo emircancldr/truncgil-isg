@@ -1,0 +1,50 @@
+# Starts the app with nothing stored and signs in as ${LOGIN}.
+appId: com.truncgil.isg
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+# A development build loads its bundle from Metro; a release build needs no address.
+- runFlow:
+    when:
+      true: ${DEV_URL != ''}
+    commands:
+      - openLink: ${DEV_URL}
+      - tapOn:
+          text: "Open|Aç"
+          optional: true
+      # The developer menu covers the first screen of a fresh install.
+      - extendedWaitUntil:
+          visible: "Continue|Reload|Hoş geldiniz"
+          timeout: 90000
+      - tapOn:
+          text: "Continue"
+          optional: true
+      - runFlow:
+          when:
+            visible: "Reload"
+          commands:
+            - tapOn:
+                point: "91%,48%"
+- extendedWaitUntil:
+    visible: "Hoş geldiniz"
+    timeout: 90000
+- tapOn:
+    text: "Sicil no veya e-posta"
+    index: 1
+- inputText: ${LOGIN}
+- tapOn:
+    text: "Şifre"
+    index: 1
+- inputText: ${PASSWORD}
+- tapOn: "Giriş yap"
+# The system asks about notifications and offers to save the password, in no fixed order.
+- tapOn:
+    text: "Not Now|Şimdi Değil|Sonra"
+    optional: true
+- tapOn:
+    text: "Allow|İzin Ver"
+    optional: true
+- tapOn:
+    text: "Not Now|Şimdi Değil|Sonra"
+    optional: true

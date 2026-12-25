@@ -1,6 +1,6 @@
 import { ApiError, resolveQrCode } from "@isg/api-client";
-import type { LngLat } from "@isg/api-client/report";
-import { useCallback, useState } from "react";
+import { parseQrCode, type LngLat } from "@isg/api-client/report";
+import { useCallback, useEffect, useState } from "react";
 
 import type { Choice } from "@/components/choice-field";
 import { errorMessage } from "@/features/auth/error-message";
@@ -20,7 +20,12 @@ type Callbacks = {
  * Scanning a location or equipment label (UAT-09): the API tells what it stands for, and the
  * form takes its place, its equipment and the point to put the pin on.
  */
-export function useLabel({ onPlace, onEquipment }: Callbacks, startScanning = false) {
+export function useLabel(
+  { onPlace, onEquipment }: Callbacks,
+  startScanning = false,
+  /** A code that came with the link that opened the form. */
+  linked?: string,
+) {
   const [label, setLabel] = useState<Label>();
   const [scanning, setScanning] = useState(startScanning);
   const [resolving, setResolving] = useState(false);
@@ -57,6 +62,16 @@ export function useLabel({ onPlace, onEquipment }: Callbacks, startScanning = fa
     },
     [onEquipment, onPlace],
   );
+
+  useEffect(() => {
+    const code = linked && parseQrCode(linked);
+    if (!code) {
+      return;
+    }
+    // After the first paint, so the form is there to show that the label is being read.
+    const timer = setTimeout(() => void apply(code));
+    return () => clearTimeout(timer);
+  }, [linked, apply]);
 
   return {
     label,

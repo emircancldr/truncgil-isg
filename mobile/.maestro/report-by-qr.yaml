@@ -1,0 +1,35 @@
+# A report from a QR label: the link stands in for the camera, which a simulator lacks.
+appId: com.truncgil.isg
+env:
+  LOGIN: ${LOGIN || 'calisan01'}
+  DEV_URL: ${DEV_URL || ''}
+---
+- runFlow: common/sign-in.yaml
+- extendedWaitUntil:
+    visible: "QR ile bildir"
+    timeout: 30000
+- openLink: "truncgilisg://yeni-bildirim?etiket=E-DMEP223456"
+- tapOn:
+    text: "Open|Aç"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*Ne gördünüz.*"
+    timeout: 20000
+- tapOn: "Ramak kala.*"
+- tapOn: "Devam"
+- extendedWaitUntil:
+    visible: ".*EEM binası ana dağıtım panosu.*"
+    timeout: 30000
+- tapOn: "Devam"
+# The box reads as its label followed by the placeholder.
+- tapOn: "Açıklama Ne gördünüz.*"
+- inputText: "Maestro: pano kapagi acik kalmis"
+- tapOn: ".*Ayrıntılar.*"
+- scrollUntilVisible:
+    element: "Gönder"
+- tapOn: "Gönder"
+- extendedWaitUntil:
+    visible: "Bildiriminiz alındı"
+    timeout: 30000
+- takeScreenshot: report-by-qr
+- tapOn: "Tamam"
