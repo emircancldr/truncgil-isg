@@ -1,0 +1,14 @@
+# Picks the newest picture in the iOS photo picker; "Galeriden seç" is already tapped.
+appId: com.truncgil.isg
+---
+- extendedWaitUntil:
+    visible:
+      id: "PXGGridLayout-Info"
+    timeout: 20000
+- tapOn:
+    id: "PXGGridLayout-Info"
+    index: 0
+- tapOn: "Bitti|Ekle|Add|Done"
+- extendedWaitUntil:
+    visible: ".*Yüklendi.*"
+    timeout: 60000

@@ -1,0 +1,61 @@
+# A technician starts an assigned task and completes it with a photo and a note.
+appId: com.truncgil.isg
+env:
+  LOGIN: ${LOGIN || 'personel.elk1'}
+  DEV_URL: ${DEV_URL || ''}
+  API_URL: ${API_URL || 'http://localhost:8080'}
+---
+- runScript: scripts/new-task.js
+- runFlow: common/sign-in.yaml
+- extendedWaitUntil:
+    visible: ".*Görevlerim.*"
+    timeout: 30000
+- tapOn:
+    text: ".*Görevlerim.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Aktif"
+    timeout: 30000
+- scrollUntilVisible:
+    element: ".*${output.title}.*"
+    centerElement: true
+    # A new task is at the end of the list.
+    timeout: 90000
+- tapOn: ".*${output.title}.*"
+- extendedWaitUntil:
+    visible: "Sıradaki adım"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "İşe başla"
+- tapOn: "İşe başla"
+- extendedWaitUntil:
+    visible: "Onarım sonrası fotoğraflar"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Galeriden seç"
+    centerElement: true
+- tapOn: "Galeriden seç"
+- runFlow: common/pick-photo.yaml
+# The label and the box carry the same name; the box is the second.
+- scrollUntilVisible:
+    element:
+      text: "Yapılan iş"
+      index: 1
+    centerElement: true
+- tapOn:
+    text: "Yapılan iş"
+    index: 1
+- inputText: "Maestro: sigorta degistirildi"
+# A tap outside the box closes the keyboard.
+- tapOn:
+    text: "Yapılan iş"
+    index: 0
+- scrollUntilVisible:
+    element: "İşi tamamla"
+- tapOn: "İşi tamamla"
+# The message is at the top, above the screen's scroll position.
+- scrollUntilVisible:
+    element: "İş tamamlandı.*"
+    direction: UP
+    timeout: 30000
+- takeScreenshot: complete-task
