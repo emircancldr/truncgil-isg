@@ -23,11 +23,13 @@ type Props = {
   onAnother: () => void;
   /** Opens on the QR camera. */
   startScanning?: boolean;
+  /** A label code to fill the place from, without the camera. */
+  labelCode?: string;
 };
 
 /** The report form in three steps: what was seen, where, and the details. */
-export function ReportWizard({ onClose, onAnother, startScanning }: Props) {
-  const form = useReportForm(startScanning);
+export function ReportWizard({ onClose, onAnother, startScanning, labelCode }: Props) {
+  const form = useReportForm(startScanning, labelCode);
   const t = tr.report;
   const { step, sitesQuery, submitting } = form;
   const done = form.done !== undefined;
