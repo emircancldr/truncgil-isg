@@ -2,6 +2,7 @@
   "expo": {
     "name": "Trunçgil İSG",
     "slug": "truncgil-isg",
+    "owner": "emircancaldir",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -66,6 +67,9 @@
           "dark": { "backgroundColor": "#141312", "image": "./assets/images/splash-icon-dark.png" }
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": { "projectId": "413ce44b-a0f6-4432-a29d-6f8133d2d2d5" }
+    }
   }
 }
