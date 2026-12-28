@@ -84,6 +84,7 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={area !== null}>
         <Stack.Screen name="bildirim/[id]" />
+        <Stack.Screen name="hakkinda" />
       </Stack.Protected>
       <Stack.Protected guard={area === "unit"}>
         <Stack.Screen name="gorev/[id]" />

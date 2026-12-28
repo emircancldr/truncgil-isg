@@ -8,7 +8,8 @@ plugins {
 }
 
 group = "com.truncgil"
-version = "0.0.1-SNAPSHOT"
+// The same number as the web panel and the mobile app (mobile/src/features/about/version.test.ts).
+version = "0.1.0"
 description = "Truncgil ISG reporting API"
 
 java {

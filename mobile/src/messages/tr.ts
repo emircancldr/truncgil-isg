@@ -100,6 +100,19 @@ export const tr = {
     email: "E-posta",
     role: "Rol",
     changePassword: "Şifre değiştir",
+    about: "Hakkında",
+  },
+  about: {
+    title: "Hakkında",
+    back: "Geri",
+    app: "Uygulama sürümü",
+    server: "Sunucu sürümü",
+    serverUnknown: "Öğrenilemedi",
+    address: "Sunucu adresi",
+    mismatch:
+      "Uygulama ile sunucunun sürümü farklı. Bazı ekranlar beklendiği gibi çalışmayabilir; uygulamanın güncel sürümünü kurun.",
+    maps: "Harita verileri: iOS'ta Apple Haritalar; Android'de OpenFreeMap, © OpenMapTiles, © OpenStreetMap katkıda bulunanlar.",
+    company: "İş sağlığı ve güvenliği bildirim sistemi",
   },
   roles: {
     EMPLOYEE: "Çalışan",
