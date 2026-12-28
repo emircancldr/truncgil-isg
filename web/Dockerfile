@@ -7,6 +7,8 @@ RUN corepack enable
 WORKDIR /repo
 # Package manifests first: the install layer stays cached until dependencies change.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+# pnpm-workspace.yaml names the patch files; the install stops when one is missing.
+COPY patches patches
 COPY web/package.json web/
 COPY packages/api-client/package.json packages/api-client/
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
