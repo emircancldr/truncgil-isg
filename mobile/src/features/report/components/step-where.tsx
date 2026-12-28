@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import type { CatalogArea, CatalogSite } from "@isg/api-client";
 import { areaAt, LOOSE_FIX_METERS } from "@isg/api-client/report";
 import { useEffect } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/app-text";
 import { FormAlert } from "@/components/form-alert";
@@ -68,7 +68,7 @@ export function StepWhere({ sites, areas, place, note, onNote }: Props) {
           </View>
         ) : null}
         <AppText variant="caption" color="textMuted">
-          {place.locating ? t.locating : t.hint}
+          {place.locating ? t.locating : Platform.OS === "android" ? t.hintTap : t.hint}
           {accuracy !== undefined && !loose ? ` ${t.accuracy(Math.round(accuracy))}` : ""}
         </AppText>
       </View>

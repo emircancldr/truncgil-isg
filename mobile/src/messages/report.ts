@@ -106,6 +106,7 @@ export const report = {
   where: {
     map: "Tesis haritası",
     hint: "Pinin yerini değiştirmek için haritaya dokunun veya pini basılı tutup sürükleyin.",
+    hintTap: "Pinin yerini değiştirmek için haritada doğru yere dokunun.",
     locate: "Konumumu bul",
     locating: "Konum alınıyor…",
     gpsDenied: "Konum izni verilmedi; pini haritada kendiniz yerleştirin.",

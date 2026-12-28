@@ -36,15 +36,15 @@
 
 ## ✨ Bir bakışta
 
-|  | Ne sağlar |
-| --- | --- |
-| 📸 **Hızlı bildirim** | Çalışan tehlikeyi telefondan fotoğraf, video, sesle yazdırılan açıklama ve harita konumuyla bildirir. QR etiketi okutunca alan ve ekipman kendiliğinden dolar. İnternet yoksa bildirim cihazda bekler, bağlantı gelince gider. |
-| 🦺 **İSG triyajı** | Bildirimler bekleme süresine göre sıralanır. İSG uzmanı reddeder, açık bir işe bağlar ya da önceliği ve sorumlu birimi seçerek iş emrine dönüştürür. Terminler otomatik hesaplanır. |
-| 🔧 **Takipli onarım** | Birim sorumlusu işi personele atar. Personel başlatır, gerekirse nedenini seçerek bekletir, "sonra" fotoğrafıyla tamamlar. İSG önce ve sonra fotoğraflarını yan yana görerek doğrular. |
-| ⏰ **Termin ve eskalasyon** | Süresi yaklaşan ve geçen işler üç kademede üst kademeye bildirilir. Her adım zaman çizelgesine yazılır, kim, ne zaman, ne yaptı görünür. |
-| 🗺️ **Harita ve dashboard** | Açık işler kampüs haritasında durum ve önceliğe göre renklenir, bildirim yoğunluğu ısı katmanıyla görünür. Dashboard müdahale ve çözüm sürelerini, termine uyumu ve dağılımları gösterir. |
-| 📄 **Kanıtlanabilir çıktılar** | Filtreli listeler Excel olarak, her iş emri önce ve sonra fotoğrafları, zaman çizelgesi ve onaylarıyla PDF kapanış formu olarak iner. |
-| 🔐 **Güvenli ve denetlenebilir** | Rol ve birim bazlı yetki, httpOnly oturum çerezleri, kilitlenen hesaplar, kişisel veri okumalarının denetim kaydı ve KVKK onayı. |
+|                                  | Ne sağlar                                                                                                                                                                                                                      |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 📸 **Hızlı bildirim**            | Çalışan tehlikeyi telefondan fotoğraf, video, sesle yazdırılan açıklama ve harita konumuyla bildirir. QR etiketi okutunca alan ve ekipman kendiliğinden dolar. İnternet yoksa bildirim cihazda bekler, bağlantı gelince gider. |
+| 🦺 **İSG triyajı**               | Bildirimler bekleme süresine göre sıralanır. İSG uzmanı reddeder, açık bir işe bağlar ya da önceliği ve sorumlu birimi seçerek iş emrine dönüştürür. Terminler otomatik hesaplanır.                                            |
+| 🔧 **Takipli onarım**            | Birim sorumlusu işi personele atar. Personel başlatır, gerekirse nedenini seçerek bekletir, "sonra" fotoğrafıyla tamamlar. İSG önce ve sonra fotoğraflarını yan yana görerek doğrular.                                         |
+| ⏰ **Termin ve eskalasyon**      | Süresi yaklaşan ve geçen işler üç kademede üst kademeye bildirilir. Her adım zaman çizelgesine yazılır, kim, ne zaman, ne yaptı görünür.                                                                                       |
+| 🗺️ **Harita ve dashboard**       | Açık işler kampüs haritasında durum ve önceliğe göre renklenir, bildirim yoğunluğu ısı katmanıyla görünür. Dashboard müdahale ve çözüm sürelerini, termine uyumu ve dağılımları gösterir.                                      |
+| 📄 **Kanıtlanabilir çıktılar**   | Filtreli listeler Excel olarak, her iş emri önce ve sonra fotoğrafları, zaman çizelgesi ve onaylarıyla PDF kapanış formu olarak iner.                                                                                          |
+| 🔐 **Güvenli ve denetlenebilir** | Rol ve birim bazlı yetki, httpOnly oturum çerezleri, kilitlenen hesaplar, kişisel veri okumalarının denetim kaydı ve KVKK onayı.                                                                                               |
 
 **Rakamlarla (gün 15):** 13 iş modülü · 108 API işlemi · 561 backend testi · 151 web testi · OpenStreetMap'ten alınmış 39 binalık gerçek kampüs.
 
@@ -200,17 +200,17 @@ stateDiagram-v2
 
 ### Kim ne yapar
 
-| İşlem | Çalışan | Birim personeli | Birim sorumlusu | İSG uzmanı | Üst yönetim | Sistem yöneticisi |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: |
-| Bildirim oluşturma ve kendi bildirimlerini izleme | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Atanan işi başlatma, bekletme, tamamlama |  | ✅ | ✅ |  |  |  |
-| Birime gelen işi atama, yeniden atama, İSG'ye iade |  |  | ✅ |  |  |  |
-| Bildirim değerlendirme, iş emri açma, öncelik ve termin |  |  |  | ✅ |  |  |
-| Onarımı doğrulama, geri gönderme, iptal |  |  |  | ✅ |  |  |
-| İş emirlerini görüntüleme |  | Kendi | Birimi | Tümü | Tümü |  |
-| Dashboard, harita, Excel ve PDF raporlar |  |  | Birimi | Tümü | Tümü |  |
-| Kullanıcı, rol, birim, alan, kategori, ekipman ve ayar yönetimi |  |  |  |  |  | ✅ |
-| Denetim kaydını görüntüleme |  |  |  |  |  | ✅ |
+| İşlem                                                           | Çalışan | Birim personeli | Birim sorumlusu | İSG uzmanı | Üst yönetim | Sistem yöneticisi |
+| --------------------------------------------------------------- | :-----: | :-------------: | :-------------: | :--------: | :---------: | :---------------: |
+| Bildirim oluşturma ve kendi bildirimlerini izleme               |   ✅    |       ✅        |       ✅        |     ✅     |     ✅      |        ✅         |
+| Atanan işi başlatma, bekletme, tamamlama                        |         |       ✅        |       ✅        |            |             |                   |
+| Birime gelen işi atama, yeniden atama, İSG'ye iade              |         |                 |       ✅        |            |             |                   |
+| Bildirim değerlendirme, iş emri açma, öncelik ve termin         |         |                 |                 |     ✅     |             |                   |
+| Onarımı doğrulama, geri gönderme, iptal                         |         |                 |                 |     ✅     |             |                   |
+| İş emirlerini görüntüleme                                       |         |      Kendi      |     Birimi      |    Tümü    |    Tümü     |                   |
+| Dashboard, harita, Excel ve PDF raporlar                        |         |                 |     Birimi      |    Tümü    |    Tümü     |                   |
+| Kullanıcı, rol, birim, alan, kategori, ekipman ve ayar yönetimi |         |                 |                 |            |             |        ✅         |
+| Denetim kaydını görüntüleme                                     |         |                 |                 |            |             |        ✅         |
 
 ## 🏗️ Mimari
 
@@ -241,14 +241,14 @@ flowchart TB
     class API core
 ```
 
-| Katman | Teknoloji | Neden |
-| --- | --- | --- |
-| API | Java 25, Spring Boot 4, Spring Modulith, JPA, Flyway | Modüller arası sınırlar testle korunur; olaylar aynı işlemde kaydedilir, kaybolmaz ([ADR-0001](docs/adr/0001-modular-monolith.md)) |
-| Veri | PostgreSQL 18, PostGIS, JTS | Konum, alan ve ısı haritası sorguları veritabanında, Türkçe tam metin arama |
-| Dosya | SeaweedFS (S3), imzalı yükleme adresleri | Fotoğraf ve video sunucudan geçmez; konum bilgisi silinir, SHA-256 özeti saklanır |
-| Web | Next.js 16 (Cache Components), React 19, TanStack Query, MapLibre GL, Terra Draw, Recharts | Anında açılan sayfalar, çevrimdışı bildirim kuyruğu, kampüse kilitli harita ([ADR-0002](docs/adr/0002-web-bff-and-liquid-glass.md)) |
-| Sözleşme | OpenAPI 3, orval ile üretilen istemci | API değişince test kırılır, istemci yeniden üretilir |
-| İzleme | Actuator, Prometheus, Grafana, alarm kuralları | İstek hızı, hata oranı, p95, açık ve geciken iş sayıları |
+| Katman   | Teknoloji                                                                                  | Neden                                                                                                                               |
+| -------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| API      | Java 25, Spring Boot 4, Spring Modulith, JPA, Flyway                                       | Modüller arası sınırlar testle korunur; olaylar aynı işlemde kaydedilir, kaybolmaz ([ADR-0001](docs/adr/0001-modular-monolith.md))  |
+| Veri     | PostgreSQL 18, PostGIS, JTS                                                                | Konum, alan ve ısı haritası sorguları veritabanında, Türkçe tam metin arama                                                         |
+| Dosya    | SeaweedFS (S3), imzalı yükleme adresleri                                                   | Fotoğraf ve video sunucudan geçmez; konum bilgisi silinir, SHA-256 özeti saklanır                                                   |
+| Web      | Next.js 16 (Cache Components), React 19, TanStack Query, MapLibre GL, Terra Draw, Recharts | Anında açılan sayfalar, çevrimdışı bildirim kuyruğu, kampüse kilitli harita ([ADR-0002](docs/adr/0002-web-bff-and-liquid-glass.md)) |
+| Sözleşme | OpenAPI 3, orval ile üretilen istemci                                                      | API değişince test kırılır, istemci yeniden üretilir                                                                                |
+| İzleme   | Actuator, Prometheus, Grafana, alarm kuralları                                             | İstek hızı, hata oranı, p95, açık ve geciken iş sayıları                                                                            |
 
 ## 🗓️ Yol haritası
 
@@ -295,30 +295,30 @@ pnpm dev
 
 <http://localhost:3000> adresini aç ve bir demo kullanıcısıyla gir. Tüm demo şifreleri `DEMO_PASSWORD` değeridir.
 
-| Kullanıcı | Rol | Ne görür |
-| --- | --- | --- |
-| `calisan01` … `calisan08` | Çalışan | Bildirim formu, kendi bildirimleri |
-| `isg1` … `isg3` | İSG uzmanı | Değerlendirme, doğrulama, tüm harita ve dashboard |
+| Kullanıcı                      | Rol             | Ne görür                                                   |
+| ------------------------------ | --------------- | ---------------------------------------------------------- |
+| `calisan01` … `calisan08`      | Çalışan         | Bildirim formu, kendi bildirimleri                         |
+| `isg1` … `isg3`                | İSG uzmanı      | Değerlendirme, doğrulama, tüm harita ve dashboard          |
 | `sorumlu.elk`, `sorumlu.mek` … | Birim sorumlusu | Birim işleri, atama, birimiyle sınırlı harita ve dashboard |
-| `personel.elk1` … | Birim personeli | Görevlerim, başlat, beklet, tamamla |
-| `yonetim1`, `yonetim2` | Üst yönetim | Tüm harita, dashboard ve çıktılar |
+| `personel.elk1` …              | Birim personeli | Görevlerim, başlat, beklet, tamamla                        |
+| `yonetim1`, `yonetim2`         | Üst yönetim     | Tüm harita, dashboard ve çıktılar                          |
 
 ## 🛠️ Geliştirici rehberi
 
 <details>
 <summary><b>Klasörler ve gereksinimler</b></summary>
 
-| Klasör | İçerik |
-| --- | --- |
-| `backend/` | Spring Boot API (Java 25, Spring Modulith) |
-| `web/` | Next.js web paneli ve PWA |
-| `mobile/` | React Native (Expo) uygulaması: iOS ve Android (geliştiriliyor) |
-| `packages/` | OpenAPI'den üretilen ortak API istemcisi |
-| `infra/` | Docker Compose, Caddy, Prometheus, Grafana, yedekleme betikleri |
-| `docs/adr/` | Mimari karar kayıtları |
-| `docs/api/` | OpenAPI sözleşmesi ve Bruno istekleri |
-| `docs/erd/` | Veri modeli |
-| `docs/screenshots/` | README ekran görüntüleri |
+| Klasör              | İçerik                                                          |
+| ------------------- | --------------------------------------------------------------- |
+| `backend/`          | Spring Boot API (Java 25, Spring Modulith)                      |
+| `web/`              | Next.js web paneli ve PWA                                       |
+| `mobile/`           | React Native (Expo) uygulaması: iOS ve Android (geliştiriliyor) |
+| `packages/`         | OpenAPI'den üretilen ortak API istemcisi                        |
+| `infra/`            | Docker Compose, Caddy, Prometheus, Grafana, yedekleme betikleri |
+| `docs/adr/`         | Mimari karar kayıtları                                          |
+| `docs/api/`         | OpenAPI sözleşmesi ve Bruno istekleri                           |
+| `docs/erd/`         | Veri modeli                                                     |
+| `docs/screenshots/` | README ekran görüntüleri                                        |
 
 - JDK 25
 - Docker Desktop (Compose v2, en az 6 GB bellek)
@@ -356,11 +356,11 @@ pnpm dev
 
 4. Kontrol et:
 
-   | Adres | Beklenen |
-   | --- | --- |
-   | <http://localhost:8080/actuator/health> | `{"status":"UP"}` |
-   | <http://localhost:8080/v3/api-docs> | OpenAPI sözleşmesi |
-   | <http://localhost:8080/swagger-ui.html> | API arayüzü |
+   | Adres                                         | Beklenen                                    |
+   | --------------------------------------------- | ------------------------------------------- |
+   | <http://localhost:8080/actuator/health>       | `{"status":"UP"}`                           |
+   | <http://localhost:8080/v3/api-docs>           | OpenAPI sözleşmesi                          |
+   | <http://localhost:8080/swagger-ui.html>       | API arayüzü                                 |
    | <http://localhost:8080/.well-known/jwks.json> | Token imza anahtarı (yalnızca açık anahtar) |
 
 </details>
@@ -413,13 +413,13 @@ pnpm generate   # packages/api-client: fonksiyonlar, TanStack Query hook'ları, 
 <details>
 <summary><b>Giriş ve oturum</b></summary>
 
-| Uç nokta | Açıklama |
-| --- | --- |
-| `POST /api/v1/auth/login` | Sicil no veya e-posta ile giriş; access token (15 dk) ve refresh token (14 gün) döner |
-| `POST /api/v1/auth/refresh` | Refresh token'ı yenisiyle değiştirir; kullanılmış token tekrar gelirse oturum kapanır |
-| `POST /api/v1/auth/logout` | O oturumu kapatır |
-| `POST /api/v1/auth/password` | Şifre değiştirir, tüm oturumları kapatıp yeni token çifti döner |
-| `GET /api/v1/me` | Profil, roller, izinler, birim üyelikleri (birim kodu ve adıyla) |
+| Uç nokta                     | Açıklama                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------- |
+| `POST /api/v1/auth/login`    | Sicil no veya e-posta ile giriş; access token (15 dk) ve refresh token (14 gün) döner |
+| `POST /api/v1/auth/refresh`  | Refresh token'ı yenisiyle değiştirir; kullanılmış token tekrar gelirse oturum kapanır |
+| `POST /api/v1/auth/logout`   | O oturumu kapatır                                                                     |
+| `POST /api/v1/auth/password` | Şifre değiştirir, tüm oturumları kapatıp yeni token çifti döner                       |
+| `GET /api/v1/me`             | Profil, roller, izinler, birim üyelikleri (birim kodu ve adıyla)                      |
 
 Beş hatalı şifre hesabı 15 dakika kilitler; bir adresten dakikada en fazla 10 giriş isteği kabul edilir.
 
@@ -444,18 +444,18 @@ Diğer profillerde anahtar zorunludur; yoksa uygulama başlamaz.
 `GET` yanıtındaki `ETag` değeri `If-Match` başlığıyla gönderilir; başlık yoksa `428`, kayıt bu arada
 değiştiyse `409` döner.
 
-| Uç nokta | Açıklama |
-| --- | --- |
-| `/api/v1/admin/sites`, `/locations`, `/units`, `/categories`, `/equipment` | Tesis, alan ağacı (GeoJSON alan çizimi), birim, kategori, ekipman; pasife alma ve geri etkinleştirme |
-| `/api/v1/admin/users` | Kullanıcı listeleme, oluşturma (geçici şifre), pasife alma, şifre sıfırlama, rol ve birim atama |
-| `/api/v1/admin/users/bulk-assign` | Filtre veya id listesiyle toplu rol ve birim atama |
-| `/api/v1/admin/users/import` | Excel/CSV ile personel aktarma, önizleme, hata raporu, şablon |
-| `/api/v1/admin/roles`, `/permissions` | Özel roller (izin setleri); sistem rolleri salt okunur |
-| `/api/v1/admin/settings` | Sistem ayarları (firma adı, push, e-posta, yapay zekâ modu, saklama süresi); değişiklikler denetim kaydına yazılır |
-| `GET /api/v1/company`, `/company/logo.png`, `PUT`, `DELETE /api/v1/admin/company/logo` | Firma adı ve logosu; menüde ve kapanış formunda görünür |
-| `/api/v1/admin/sla-policies` | Önceliklerin müdahale ve çözüm süreleri; değişiklik açık işlerin terminini değiştirmez |
-| `GET /api/v1/admin/audit-logs` | Denetim kaydı: yönetim işlemleri, başkasının kaydına erişim denemeleri, kişisel veri okumaları |
-| `GET /api/v1/qr/{code}` | QR etiketinden alan, ekipman ve harita merkezi (tüm kullanıcılar) |
+| Uç nokta                                                                               | Açıklama                                                                                                           |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `/api/v1/admin/sites`, `/locations`, `/units`, `/categories`, `/equipment`             | Tesis, alan ağacı (GeoJSON alan çizimi), birim, kategori, ekipman; pasife alma ve geri etkinleştirme               |
+| `/api/v1/admin/users`                                                                  | Kullanıcı listeleme, oluşturma (geçici şifre), pasife alma, şifre sıfırlama, rol ve birim atama                    |
+| `/api/v1/admin/users/bulk-assign`                                                      | Filtre veya id listesiyle toplu rol ve birim atama                                                                 |
+| `/api/v1/admin/users/import`                                                           | Excel/CSV ile personel aktarma, önizleme, hata raporu, şablon                                                      |
+| `/api/v1/admin/roles`, `/permissions`                                                  | Özel roller (izin setleri); sistem rolleri salt okunur                                                             |
+| `/api/v1/admin/settings`                                                               | Sistem ayarları (firma adı, push, e-posta, yapay zekâ modu, saklama süresi); değişiklikler denetim kaydına yazılır |
+| `GET /api/v1/company`, `/company/logo.png`, `PUT`, `DELETE /api/v1/admin/company/logo` | Firma adı ve logosu; menüde ve kapanış formunda görünür                                                            |
+| `/api/v1/admin/sla-policies`                                                           | Önceliklerin müdahale ve çözüm süreleri; değişiklik açık işlerin terminini değiştirmez                             |
+| `GET /api/v1/admin/audit-logs`                                                         | Denetim kaydı: yönetim işlemleri, başkasının kaydına erişim denemeleri, kişisel veri okumaları                     |
+| `GET /api/v1/qr/{code}`                                                                | QR etiketinden alan, ekipman ve harita merkezi (tüm kullanıcılar)                                                  |
 
 </details>
 
@@ -631,8 +631,9 @@ onu kaldırırsan `main` dalından GitHub Container Registry'ye gönderilen son 
 Kuyruk, bağlantı uygulama açıkken koparsa çalışır. Uygulama bağlantı yokken açılırsa "sunucuya
 ulaşılamıyor" ekranı görünür.
 
-Sesle yazma ve push bildirimleri Expo Go'da çalışmaz, geliştirme derlemesi ister. Android'de harita için
-`GOOGLE_MAPS_ANDROID_KEY` gerekir.
+Sesle yazma ve push bildirimleri Expo Go'da çalışmaz, geliştirme derlemesi ister. Haritalar anahtar
+istemez: iOS'ta Apple Haritalar, Android'de web paneliyle aynı MapLibre ve OpenFreeMap kullanılır.
+Android'de pin haritaya dokunarak yerleştirilir, sürükleme yoktur.
 
 Görsel dil web ile aynıdır: kartlar, düğmeler ve alanlar ortak `Glass` bileşeniyle çizilir. iOS 26'da
 sistemin kendi Liquid Glass'ı, Android'de yarı saydam yüzey görünür
