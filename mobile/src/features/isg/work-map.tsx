@@ -2,23 +2,18 @@ import { useGetWorkOrderMap, useListCatalogAreas, useListCatalogSites } from "@i
 import { toPins } from "@isg/api-client/map";
 import { sitesBounds } from "@isg/api-client/report";
 import { useMemo, useState } from "react";
-import { ActivityIndicator, StyleSheet, useColorScheme, View } from "react-native";
-import MapView from "react-native-maps";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/app-text";
 import { Button } from "@/components/button";
 import { Glass } from "@/components/glass/glass";
-import { SiteShapes } from "@/components/site-shapes";
-import { regionOf } from "@/features/report/place/region";
 import { tr } from "@/messages/tr";
 import { radius, spacing, useColors } from "@/theme/theme";
 
 import { PinCard } from "./pin-card";
-import { PinMarker } from "./pin-marker";
+import { WorkMapCanvas } from "./work-map-canvas";
 
-/** Turkey, when no site boundary is drawn. */
-const FALLBACK = { latitude: 39, longitude: 35.2, latitudeDelta: 12, longitudeDelta: 12 };
 const CATALOG = { query: { staleTime: 5 * 60_000 } };
 
 /**
@@ -28,7 +23,6 @@ const CATALOG = { query: { staleTime: 5 * 60_000 } };
 export function WorkMap({ onOpen }: { onOpen: (id: string) => void }) {
   const t = tr.isg.map;
   const colors = useColors();
-  const scheme = useColorScheme() === "dark" ? "dark" : "light";
   // The bottom inset includes the tab bar, which floats over the map.
   const { top, bottom } = useSafeAreaInsets();
   const sites = useListCatalogSites(CATALOG);
@@ -57,31 +51,16 @@ export function WorkMap({ onOpen }: { onOpen: (id: string) => void }) {
 
   return (
     <View style={styles.fill}>
-      <MapView
-        style={StyleSheet.absoluteFill}
-        accessibilityLabel={t.label}
-        initialRegion={bounds ? regionOf(bounds) : FALLBACK}
-        userInterfaceStyle={scheme}
-        showsPointsOfInterests={false}
-        toolbarEnabled={false}
-        rotateEnabled={false}
-        pitchEnabled={false}
-        onPress={({ nativeEvent }) => {
-          if (nativeEvent.action !== "marker-press") {
-            setSelectedId(null);
-          }
-        }}
-      >
-        <SiteShapes sites={sites.data?.data ?? []} areas={areas.data?.data ?? []} />
-        {pins.map((pin) => (
-          <PinMarker
-            key={`${pin.id}-${pin.status}-${pin.overdue}-${pin.id === selectedId}`}
-            pin={pin}
-            selected={pin.id === selectedId}
-            onSelect={setSelectedId}
-          />
-        ))}
-      </MapView>
+      <WorkMapCanvas
+        label={t.label}
+        sites={sites.data?.data ?? []}
+        areas={areas.data?.data ?? []}
+        bounds={bounds}
+        pins={pins}
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+        top={top}
+      />
       <View pointerEvents="box-none" style={[styles.top, { top: top + spacing.sm }]}>
         <Glass style={styles.summary}>
           <AppText variant="label" color={result.isError ? "danger" : "text"}>

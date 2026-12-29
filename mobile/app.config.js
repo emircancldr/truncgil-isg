@@ -11,8 +11,4 @@ const googleServicesFile =
 module.exports = ({ config }) => ({
   ...config,
   android: { ...config.android, ...(googleServicesFile && { googleServicesFile }) },
-  plugins: [
-    ...config.plugins,
-    ["react-native-maps", { androidGoogleMapsApiKey: process.env.GOOGLE_MAPS_ANDROID_KEY }],
-  ],
 });
