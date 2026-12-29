@@ -16,6 +16,7 @@
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
     "@isg/api-client": "workspace:*",
+    "@maplibre/maplibre-react-native": "11.5.2",
     "@react-native-community/netinfo": "12.0.1",
     "@tanstack/react-query": "5.108.7",
     "expo": "~58.1.3",
@@ -53,6 +54,7 @@
   "devDependencies": {
     "@react-native/jest-preset": "0.88.2",
     "@testing-library/react-native": "^14.1.0",
+    "@types/geojson": "7946.0.16",
     "@types/jest": "^30",
     "@types/react": "~19.3.0",
     "eslint": "^9",
@@ -61,5 +63,19 @@
     "jest-expo": "~58.0.0",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3"
+  },
+  "expo": {
+    "autolinking": {
+      "ios": {
+        "exclude": [
+          "@maplibre/maplibre-react-native"
+        ]
+      },
+      "android": {
+        "exclude": [
+          "react-native-maps"
+        ]
+      }
+    }
   }
 }
