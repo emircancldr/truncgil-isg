@@ -667,10 +667,65 @@ xcrun simctl push booted com.truncgil.isg deneme.apns
 ```
 
 Yenileme anahtarı telefonun güvenli deposunda (Keychain / Keystore) tutulur, erişim anahtarı yalnızca
-bellektedir. `pnpm ios` ve `pnpm android` geliştirme derlemesi üretir. EAS profilleri
-[mobile/eas.json](mobile/eas.json) dosyasındadır: `development` (simülatör) ve `preview` (iç dağıtım,
-Android'de APK). EAS derlemelerinde `EXPO_PUBLIC_API_URL`, Expo projesindeki aynı adlı ortamda
-tanımlanır.
+bellektedir. `pnpm ios` ve `pnpm android` geliştirme derlemesi üretir.
+
+</details>
+
+<details>
+<summary><b>Telefona test derlemesi kurma (Android APK, iPhone)</b></summary>
+
+Test derlemesi mağazada değildir. Sürüm numarası uygulamada **Profil → Hakkında** ekranında görünür;
+mobil, web ve API aynı numarayı taşır.
+
+Canlı sunucu olana kadar test derlemeleri aynı Wi-Fi'daki bir bilgisayarda çalışan API'ye bağlanır.
+API adresi derlenirken uygulamaya gömülür; bu yüzden bilgisayarın ağ adresi değişirse yeniden
+derlemek gerekir (modemden sabit adres vermek bunu önler). API'yi telefona açık başlat:
+
+```bash
+cd backend && S3_PUBLIC_ENDPOINT=http://<bilgisayarın ağ adresi>:8333 DEMO_PASSWORD='en-az-10-karakter' SPRING_PROFILES_ACTIVE=local,demo ./gradlew bootRun
+```
+
+**Android: hazır APK'yı kurma**
+
+1. Telefonda [GitHub Releases](https://github.com/emircancldr/truncgil-isg/releases) sayfasından
+   `.apk` dosyasını indir ve aç.
+2. Tarayıcı için "Bilinmeyen uygulamaları yükle" iznini ver; Play Protect uyarısında "Yine de yükle"
+   seçilir (uygulama Play Store'da olmadığı için çıkar).
+3. Uygulamayı aç, bir demo kullanıcısıyla gir.
+
+**Android: APK üretme (EAS)**
+
+Profiller [mobile/eas.json](mobile/eas.json) dosyasındadır: `development` (simülatör), `preview` (iç
+dağıtım, Android'de APK) ve `production` (mağaza). Expo projesinin `preview` ortamında iki değişken
+tanımlı olmalıdır: `EXPO_PUBLIC_API_URL` (API adresi) ve `GOOGLE_SERVICES_JSON` (Firebase dosyası,
+gizli dosya değişkeni).
+
+```bash
+cd mobile
+npx eas-cli@28.5.0 env:list --environment preview
+npx eas-cli@28.5.0 build -p android --profile preview
+```
+
+Adres `http://` ile başlıyorsa [mobile/app.config.js](mobile/app.config.js) Android'de düz HTTP'ye izin
+verir; `https://` adresinde izin kapalı kalır.
+
+**iPhone: Xcode ile kurma**
+
+Apple Developer hesabı ve Xcode gerekir; `ios/` klasörü depoda yoktur, Expo üretir. Önce
+`mobile/.env.local` içinde `EXPO_PUBLIC_API_URL=http://<bilgisayarın ağ adresi>:8080` yazılır.
+
+```bash
+cd mobile && npx expo prebuild -p ios && xed ios
+```
+
+1. Xcode'da **Signing & Capabilities** altında kendi ekibini seç.
+2. **Product → Scheme → Edit Scheme → Run → Build Configuration: Release** (Debug, Metro
+   sunucusunu arar).
+3. Telefonu kabloyla bağla, üstte cihaz olarak seç ve ▶︎ ile kur. Telefonda **Geliştirici Modu** açık
+   olmalı; ilk açılışta "yerel ağ" izni verilmelidir, yoksa uygulama API'ye ulaşamaz.
+
+Adres değişince `.env.local` güncellenip ▶︎ ile yeniden kurulur. Xcode'un "Update to recommended
+settings" önerisi uygulanmaz: `ios/` bir sonraki `prebuild`'de yeniden üretilir.
 
 </details>
 

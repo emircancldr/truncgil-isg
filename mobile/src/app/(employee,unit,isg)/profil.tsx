@@ -39,6 +39,11 @@ export default function ProfileScreen() {
         icon="key"
         onPress={() => router.push("/sifre-degistir")}
       />
+      <ListItem
+        title={tr.profile.about}
+        icon="information-circle"
+        onPress={() => router.push("/hakkinda")}
+      />
       <Button label={tr.signOut} variant="secondary" onPress={() => void signOut()} />
     </Screen>
   );
