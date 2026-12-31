@@ -48,13 +48,4 @@ class SettingDefinitionTest {
         assertThatThrownBy(() -> SettingDefinition.COMPANY_NAME.validate(5))
                 .isInstanceOf(BusinessRuleException.class);
     }
-
-    @Test
-    void choicesTakeOnlyTheirOptions() {
-        assertThat(SettingDefinition.AI_MODE.options()).containsExactly("OFF");
-        assertThat(SettingDefinition.AI_MODE.validate("OFF")).isEqualTo("OFF");
-        assertThatThrownBy(() -> SettingDefinition.AI_MODE.validate("CLOUD"))
-                .isInstanceOf(BusinessRuleException.class)
-                .hasMessageContaining("OFF");
-    }
 }

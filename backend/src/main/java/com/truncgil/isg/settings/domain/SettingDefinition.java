@@ -2,7 +2,6 @@ package com.truncgil.isg.settings.domain;
 
 import com.truncgil.isg.shared.domain.BusinessRuleException;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -16,33 +15,28 @@ public enum SettingDefinition {
             "Push bildirimleri (iOS ve Android)", 0, 0),
     EMAIL_ENABLED("notification.email.enabled", Kind.BOOLEAN,
             "E-posta bildirimleri; SMTP sunucusu tanımlı olmalıdır", 0, 0),
-    AI_MODE("ai.mode", Kind.CHOICE, "Yapay zekâ modu", 0, 0, "OFF"),
     RETENTION_DAYS("privacy.retention-days", Kind.INTEGER,
             "Kişisel verilerin anonimleştirilmeden önce saklandığı gün sayısı", 30, 3650);
 
     /** Value type of a setting. */
-    public enum Kind { BOOLEAN, INTEGER, TEXT, CHOICE }
+    public enum Kind { BOOLEAN, INTEGER, TEXT }
 
     private final String key;
     private final Kind kind;
     private final String description;
     private final int min;
     private final int max;
-    private final List<String> options;
 
     /**
      * @param min smallest number, or shortest text
      * @param max largest number, or longest text
-     * @param options the values of a choice
      */
-    SettingDefinition(String key, Kind kind, String description, int min, int max,
-            String... options) {
+    SettingDefinition(String key, Kind kind, String description, int min, int max) {
         this.key = key;
         this.kind = kind;
         this.description = description;
         this.min = min;
         this.max = max;
-        this.options = List.of(options);
     }
 
     public static Optional<SettingDefinition> byKey(String key) {
@@ -75,12 +69,6 @@ public enum SettingDefinition {
                 }
                 yield text.strip();
             }
-            case CHOICE -> {
-                if (!(value instanceof String choice) || !options.contains(choice)) {
-                    throw invalid("must be one of " + String.join(", ", options));
-                }
-                yield choice;
-            }
         };
     }
 
@@ -98,10 +86,5 @@ public enum SettingDefinition {
 
     public String description() {
         return description;
-    }
-
-    /** The values of a choice; empty for the other kinds. */
-    public List<String> options() {
-        return options;
     }
 }

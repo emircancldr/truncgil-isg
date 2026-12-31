@@ -11,8 +11,7 @@ import * as zod from 'zod';
 export const ListSettingsResponseItem = zod.object({
   "description": zod.string().optional(),
   "key": zod.string().optional(),
-  "kind": zod.enum(['BOOLEAN', 'INTEGER', 'TEXT', 'CHOICE']).optional(),
-  "options": zod.array(zod.string()).optional(),
+  "kind": zod.enum(['BOOLEAN', 'INTEGER', 'TEXT']).optional(),
   "updatedAt": zod.iso.datetime({"offset":true}).optional(),
   "updatedBy": zod.uuid().optional(),
   "value": zod.unknown().optional(),
@@ -27,8 +26,7 @@ export const GetSettingParams = zod.object({
 export const GetSettingResponse = zod.object({
   "description": zod.string().optional(),
   "key": zod.string().optional(),
-  "kind": zod.enum(['BOOLEAN', 'INTEGER', 'TEXT', 'CHOICE']).optional(),
-  "options": zod.array(zod.string()).optional(),
+  "kind": zod.enum(['BOOLEAN', 'INTEGER', 'TEXT']).optional(),
   "updatedAt": zod.iso.datetime({"offset":true}).optional(),
   "updatedBy": zod.uuid().optional(),
   "value": zod.unknown().optional(),
@@ -53,8 +51,7 @@ export const UpdateSettingBody = zod.object({
 export const UpdateSettingResponse = zod.object({
   "description": zod.string().optional(),
   "key": zod.string().optional(),
-  "kind": zod.enum(['BOOLEAN', 'INTEGER', 'TEXT', 'CHOICE']).optional(),
-  "options": zod.array(zod.string()).optional(),
+  "kind": zod.enum(['BOOLEAN', 'INTEGER', 'TEXT']).optional(),
   "updatedAt": zod.iso.datetime({"offset":true}).optional(),
   "updatedBy": zod.uuid().optional(),
   "value": zod.unknown().optional(),

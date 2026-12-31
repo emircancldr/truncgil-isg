@@ -13,5 +13,4 @@ export const SettingViewKind = {
   BOOLEAN: 'BOOLEAN',
   INTEGER: 'INTEGER',
   TEXT: 'TEXT',
-  CHOICE: 'CHOICE',
 } as const;

@@ -4,7 +4,6 @@
 
 INSERT INTO system_setting (key, value)
 VALUES ('company.name', '""'::jsonb),
-       ('ai.mode', '"OFF"'::jsonb),
        ('notification.push.enabled', 'true'::jsonb),
        ('notification.email.enabled', 'false'::jsonb),
        ('privacy.retention-days', '1825'::jsonb)

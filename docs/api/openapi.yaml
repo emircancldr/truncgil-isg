@@ -4576,11 +4576,6 @@ components:
           - BOOLEAN
           - INTEGER
           - TEXT
-          - CHOICE
-        options:
-          type: array
-          items:
-            type: string
         updatedAt:
           type: string
           format: date-time

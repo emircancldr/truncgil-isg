@@ -160,7 +160,6 @@ erDiagram
 | Anahtar | Tür | Varsayılan | Açıklama |
 | --- | --- | --- | --- |
 | `company.name` | text (en çok 100) | `""` | Firma adı; menüde ve kapanış formunda görünür |
-| `ai.mode` | choice (`OFF`) | `"OFF"` | Yapay zekâ modu; diğer modlar yapay zekâ modülüyle eklenecek |
 | `notification.push.enabled` | boolean | `true` | Push bildirimleri |
 | `notification.email.enabled` | boolean | `false` | E-posta bildirimleri |
 | `privacy.retention-days` | integer (30–3650) | `1825` | Kişisel verilerin anonimleştirilmeden önce saklanacağı gün (KVKK görevi sonra eklenecek) |
