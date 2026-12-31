@@ -1,0 +1,7 @@
+# Load test additions to infra/docker-compose.yml. Started by infra/load/load.sh under its own
+# project name, so its containers, ports and volumes never touch the development ones.
+services:
+  api:
+    environment:
+      # Every virtual user signs in from the same address; the limit would refuse them.
+      ISG_SECURITY_AUTH_LOGINREQUESTSPERMINUTE: 100000
