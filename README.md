@@ -262,15 +262,16 @@ gantt
 
     section API
     Altyapı, kimlik, yetki, ana veri          :done, a1, 2026-11-30, 5d
-    Bildirim, iş emri, termin, raporlar       :done, a2, 2026-12-07, 5d
+    Bildirim, iş emri, termin, raporlar       :done, a2, 2026-12-07, 3d
     section Web paneli
-    Oturum, PWA formu, İSG ve birim ekranları :done, w1, 2026-12-14, 4d
-    Harita ve dashboard                       :done, w2, 2026-12-18, 1d
-    Yönetim ekranları, uçtan uca testler      :active, w3, 2026-12-21, 2d
+    PWA formu, İSG ve birim ekranları, harita :done, w1, 2026-12-10, 2d
+    Yönetim ekranları, uçtan uca testler      :done, w2, 2026-12-14, 2d
     section Mobil
-    Expo uygulaması, push, çevrimdışı kuyruk  :m1, 2026-12-23, 9d
-    section Yapay zekâ
-    Öneriler, risk skoru, mükerrer tespiti    :ai, 2027-01-06, 3d
+    Expo uygulaması, push, çevrimdışı kuyruk  :done, m1, 2026-12-16, 8d
+    iOS ve Android derlemeleri                :done, m2, 2026-12-28, 2d
+    section Sağlamlaştırma
+    Yük testi ve hızlandırma                  :active, s1, 2026-12-31, 3d
+    Birden çok kopya, yedekleme, uç durumlar  :s2, 2027-01-06, 3d
     section Sürüm
     Sürüm 1.0 ve final demo                   :milestone, v1, 2027-01-11, 0d
 ```
@@ -451,7 +452,7 @@ değiştiyse `409` döner.
 | `/api/v1/admin/users/bulk-assign`                                                      | Filtre veya id listesiyle toplu rol ve birim atama                                                                 |
 | `/api/v1/admin/users/import`                                                           | Excel/CSV ile personel aktarma, önizleme, hata raporu, şablon                                                      |
 | `/api/v1/admin/roles`, `/permissions`                                                  | Özel roller (izin setleri); sistem rolleri salt okunur                                                             |
-| `/api/v1/admin/settings`                                                               | Sistem ayarları (firma adı, push, e-posta, yapay zekâ modu, saklama süresi); değişiklikler denetim kaydına yazılır |
+| `/api/v1/admin/settings`                                                               | Sistem ayarları (firma adı, push, e-posta, saklama süresi); değişiklikler denetim kaydına yazılır                  |
 | `GET /api/v1/company`, `/company/logo.png`, `PUT`, `DELETE /api/v1/admin/company/logo` | Firma adı ve logosu; menüde ve kapanış formunda görünür                                                            |
 | `/api/v1/admin/sla-policies`                                                           | Önceliklerin müdahale ve çözüm süreleri; değişiklik açık işlerin terminini değiştirmez                             |
 | `GET /api/v1/admin/audit-logs`                                                         | Denetim kaydı: yönetim işlemleri, başkasının kaydına erişim denemeleri, kişisel veri okumaları                     |
@@ -784,6 +785,27 @@ dosyayı yeniden üret ve farkı commit'e ekle:
 ```bash
 OPENAPI_UPDATE=true ./gradlew test --tests '*OpenApiContractTest'
 ```
+
+</details>
+
+<details>
+<summary><b>Yük testi</b></summary>
+
+`infra/load`, 5.000 kullanıcı ve 50.000 bildirimlik bir tesisi ayrı bir ortamda kurar ve k6 ile
+çalışanların, birimlerin, İSG uzmanlarının ve yöneticilerin yaptığı istekleri gönderir. Geliştirme
+verisine dokunmaz. k6 Docker imajından çalışır.
+
+```bash
+infra/load/load.sh up       # kur ve doldur (ilk seferde birkaç dakika)
+infra/load/load.sh run      # 200 kişi, 3 dakika
+infra/load/load.sh down     # verisiyle birlikte sil
+```
+
+`LOAD_VUS=20 LOAD_DURATION=30s infra/load/load.sh run` kısa bir deneme yapar. Sonuç ekrana ve
+`infra/load/results` klasörüne yazılır; isteklerin %1'i veya fazlası hata verirse komut başarısız olur.
+
+Karşılaştırılacak ölçümler GitHub'da alınır: **Actions → load test → Run workflow**. Sonuç tablosu
+çalıştırmanın özetinde, ayrıntılar ve API logu ekindedir.
 
 </details>
 

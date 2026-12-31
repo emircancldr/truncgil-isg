@@ -20,10 +20,9 @@ vi.mock("@isg/api-client", async (original) => ({
 }));
 
 const settings = [
-  { key: "company.name", kind: "TEXT", value: "", options: [], version: 0 },
-  { key: "notification.push.enabled", kind: "BOOLEAN", value: true, options: [], version: 2 },
-  { key: "notification.email.enabled", kind: "BOOLEAN", value: false, options: [], version: 1 },
-  { key: "ai.mode", kind: "CHOICE", value: "OFF", options: ["OFF"], version: 0 },
+  { key: "company.name", kind: "TEXT", value: "", version: 0 },
+  { key: "notification.push.enabled", kind: "BOOLEAN", value: true, version: 2 },
+  { key: "notification.email.enabled", kind: "BOOLEAN", value: false, version: 1 },
 ];
 const loaded = (data: unknown) => ({
   data: { data },
@@ -79,13 +78,6 @@ describe("Settings", () => {
       { headers: { "If-Match": '"1"' } },
     );
     expect(email.getAttribute("aria-checked")).toBe("false");
-  });
-
-  it("offers no choice while the server only knows AI as off", () => {
-    renderWithApp(<Settings />);
-    const mode = screen.getByLabelText<HTMLSelectElement>("Çalışma modu");
-    expect(mode.disabled).toBe(true);
-    expect(mode.selectedOptions[0]?.textContent).toBe("Kapalı");
   });
 
   it("uploads a logo and refuses files the server would not take", async () => {

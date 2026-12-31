@@ -4,14 +4,13 @@ import { useListSettings, type SettingView } from "@isg/api-client";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { AiMode } from "./ai-mode";
 import { CompanyLogoField } from "./company-logo-field";
 import { CompanyName } from "./company-name";
 import { SettingSwitch } from "./setting-switch";
 import { SettingsSection } from "./settings-section";
 import { SlaPolicies } from "./sla-policies";
 
-/** Company, notification channels, due times and AI (FR-YNT-05). */
+/** Company, notification channels, and due times (FR-YNT-05). */
 export function Settings() {
   const t = useTranslations("admin.settings");
   const result = useListSettings();
@@ -63,13 +62,6 @@ export function Settings() {
         </>
       )}
       <SlaPolicies />
-      {result.isError ? null : (
-        <SettingsSection title={t("ai.title")} description={t("ai.description")}>
-          {show("ai.mode", (setting) => (
-            <AiMode setting={setting} />
-          ))}
-        </SettingsSection>
-      )}
     </div>
   );
 }

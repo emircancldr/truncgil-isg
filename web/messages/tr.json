@@ -1192,15 +1192,6 @@
         "pushHint": "Mobil uygulamayı kullananların telefonuna anında gider.",
         "email": "E-posta bildirimleri",
         "emailHint": "E-posta adresi kayıtlı kullanıcılara gider. Sunucuda e-posta hesabı tanımlı olmalıdır; tanımlı değilse hiçbir e-posta gönderilmez."
-      },
-      "ai": {
-        "title": "Yapay zekâ",
-        "description": "Bildirimler için birim, öncelik ve risk önerisi. Öneriler yalnızca yardımcıdır, kararı her zaman İSG uzmanı verir.",
-        "mode": "Çalışma modu",
-        "modes": {
-          "OFF": "Kapalı"
-        },
-        "onlyOff": "Bu sürümde yapay zekâ henüz yok; hazır olduğunda buradan açılacak."
       }
     },
     "site": {
@@ -1407,9 +1398,6 @@
         "company": {
           "name": "Firma adı",
           "logo": "Logo"
-        },
-        "ai": {
-          "mode": "Yapay zekâ modu"
         }
       }
     },

@@ -6,8 +6,8 @@
 
 ## Bağlam
 
-Sistem; bildirim, iş emri, termin takibi, medya, bildirim merkezi, raporlama, denetim kaydı ve
-(Faz 4'te) yapay zekâ gibi birbirinden ayrışan iş alanlarına sahiptir. Proje tek geliştirici ve
+Sistem; bildirim, iş emri, termin takibi, medya, bildirim merkezi, raporlama ve denetim kaydı
+gibi birbirinden ayrışan iş alanlarına sahiptir. Proje tek geliştirici ve
 30 iş günü ile sınırlıdır. Ürün firma başına ayrı kurulur (MK-05) ve müşterinin kendi sunucusunda
 tek bir Docker Compose tanımıyla çalışabilmelidir.
 
@@ -23,7 +23,7 @@ olarak geliştirilir.
 
 - Her iş alanı `com.truncgil.isg.<modül>` altında ayrı bir modüldür: `identity`, `user`,
   `organization`, `report`, `workorder`, `sla`, `media`, `activity`, `notification`, `analytics`,
-  `audit`, `settings`, `ai`, `shared`.
+  `audit`, `settings`, `shared`.
 - Modüller birbirinin yalnızca açıkça dışa açtığı API'sini kullanır; iç paketlere erişim yasaktır.
 - Modüller arası yan etkiler (ör. bildirim gönderimi) uygulama olaylarıyla iletilir ve olaylar
   veritabanında kalıcı tutulur (MK-08).

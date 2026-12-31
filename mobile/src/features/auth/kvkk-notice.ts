@@ -25,7 +25,7 @@ export const KVKK_NOTICE = {
     },
     {
       heading: "Aktarım",
-      body: "Kişisel verileriniz yalnızca yukarıdaki amaçlar için ve gerektiği ölçüde; işvereninizin yetkili birimleriyle, mevzuatın gerektirdiği hallerde yetkili kamu kurumlarıyla ve sistemin barındırıldığı hizmet sağlayıcılarla paylaşılabilir. Bulut tabanlı yapay zekâ özellikleri yalnızca firma onayıyla açılır ve bu özelliklerde kişisel veri gönderilmez.",
+      body: "Kişisel verileriniz yalnızca yukarıdaki amaçlar için ve gerektiği ölçüde; işvereninizin yetkili birimleriyle, mevzuatın gerektirdiği hallerde yetkili kamu kurumlarıyla ve sistemin barındırıldığı hizmet sağlayıcılarla paylaşılabilir.",
     },
     {
       heading: "Saklama süresi",

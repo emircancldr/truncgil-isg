@@ -1,0 +1,81 @@
+name: load test
+
+# Fills a separate environment with the data of a large plant and runs the k6 scenarios
+# (infra/load). Started by hand from the Actions tab. Pull requests that change the load test
+# only run a short try with little data, to see that it still works.
+on:
+  workflow_dispatch:
+    inputs:
+      users:
+        description: People working at the same time
+        type: number
+        default: 200
+      duration:
+        description: Time at full load
+        type: choice
+        options: [1m, 3m, 5m, 8m]
+        default: 3m
+  pull_request:
+    paths:
+      - infra/load/**
+      - .github/workflows/load-test.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: load-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  load-test:
+    name: load test
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      LOAD_VUS: ${{ inputs.users || 12 }}
+      LOAD_DURATION: ${{ inputs.duration || '30s' }}
+      LOAD_WARM_UP: ${{ inputs.duration && '30s' || '5s' }}
+      LOAD_USERS: ${{ inputs.users && 5000 || 1000 }}
+      LOAD_REPORTS: ${{ inputs.users && 50000 || 5000 }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # See e2e.yml: Docker Hub refuses anonymous pulls from shared runners now and then.
+      - name: Pull Docker Hub images through a mirror
+        run: |
+          config=/etc/docker/daemon.json
+          [ -f "$config" ] || echo '{}' | sudo tee "$config"
+          jq '."registry-mirrors" = ["https://mirror.gcr.io"]' "$config" > daemon.json
+          sudo mv daemon.json "$config"
+          sudo systemctl restart docker
+
+      - name: Start and fill the environment
+        run: infra/load/load.sh up
+
+      - name: Run the scenarios
+        run: infra/load/load.sh run
+
+      - name: Show the result
+        if: always()
+        run: |
+          {
+            echo "Runner: $(nproc) CPUs, $(free -g | awk '/^Mem:/ {print $2}') GB memory," \
+              "$LOAD_REPORTS reports"
+            echo
+            cat infra/load/results/summary.md || echo "No result."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Collect the API log
+        if: always()
+        run: |
+          mkdir -p infra/load/results
+          docker logs truncgil-isg-load-api-1 > infra/load/results/api.log 2>&1 || true
+
+      - name: Keep the result
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: load-test-result
+          path: infra/load/results
+          retention-days: 30

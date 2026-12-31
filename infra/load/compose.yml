@@ -1,0 +1,19 @@
+# Load test additions to infra/docker-compose.yml. Started by infra/load/load.sh under its own
+# project name, so its containers, ports and volumes never touch the development ones.
+services:
+  api:
+    environment:
+      # Every virtual user signs in from the same address; the limit would refuse them.
+      ISG_SECURITY_AUTH_LOGINREQUESTSPERMINUTE: 100000
+      # Signed upload addresses are opened by k6 inside the compose network.
+      S3_PUBLIC_ENDPOINT: http://seaweedfs:8333
+
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: [k6]
+    environment:
+      DEMO_PASSWORD: ${DEMO_PASSWORD}
+    volumes:
+      # Relative to infra/, the folder of the first compose file.
+      - ./load/k6:/k6:ro
+      - ./load/results:/results

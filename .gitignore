@@ -60,3 +60,6 @@ local.properties
 .cxx/
 *.apk
 *.aab
+
+# --- Load test results ---
+infra/load/results/
