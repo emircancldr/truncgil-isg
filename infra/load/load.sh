@@ -4,8 +4,11 @@
 #
 #   infra/load/load.sh up      build, start and fill it (repeating it keeps the data)
 #   infra/load/load.sh status  containers and row counts
+#   infra/load/load.sh run     run the k6 scenarios; the result goes to infra/load/results
 #   infra/load/load.sh down    delete it with all its data
 #
+# LOAD_VUS people (200) work for LOAD_DURATION (3m) after LOAD_WARM_UP (30s); at most 10 minutes
+# in all, as access tokens end after 15.
 # LOAD_USERS and LOAD_REPORTS make a smaller data set. The development database is not touched:
 # project name, ports and volumes differ.
 set -euo pipefail
@@ -68,6 +71,13 @@ status() {
            pg_size_pretty(pg_database_size(current_database())) AS size"
 }
 
+run() {
+  mkdir -p "$here/results"
+  # The caller's user id, so the results belong to them on Linux too.
+  compose run --rm --no-deps -T --user "$(id -u):$(id -g)" \
+    -e LOAD_VUS -e LOAD_DURATION -e LOAD_WARM_UP k6 run --quiet /k6/main.js
+}
+
 down() {
   [ -f "$env_file" ] || { echo "Nothing to delete."; return; }
   compose down --volumes --remove-orphans
@@ -75,9 +85,9 @@ down() {
 }
 
 case "${1:-}" in
-  up | status | down) "$1" ;;
+  up | status | run | down) "$1" ;;
   *)
-    echo "usage: $0 up | status | down" >&2
+    echo "usage: $0 up | status | run | down" >&2
     exit 2
     ;;
 esac
