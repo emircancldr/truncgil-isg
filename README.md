@@ -788,6 +788,27 @@ OPENAPI_UPDATE=true ./gradlew test --tests '*OpenApiContractTest'
 
 </details>
 
+<details>
+<summary><b>Yük testi</b></summary>
+
+`infra/load`, 5.000 kullanıcı ve 50.000 bildirimlik bir tesisi ayrı bir ortamda kurar ve k6 ile
+çalışanların, birimlerin, İSG uzmanlarının ve yöneticilerin yaptığı istekleri gönderir. Geliştirme
+verisine dokunmaz. k6 Docker imajından çalışır.
+
+```bash
+infra/load/load.sh up       # kur ve doldur (ilk seferde birkaç dakika)
+infra/load/load.sh run      # 200 kişi, 3 dakika
+infra/load/load.sh down     # verisiyle birlikte sil
+```
+
+`LOAD_VUS=20 LOAD_DURATION=30s infra/load/load.sh run` kısa bir deneme yapar. Sonuç ekrana ve
+`infra/load/results` klasörüne yazılır; isteklerin %1'i veya fazlası hata verirse komut başarısız olur.
+
+Karşılaştırılacak ölçümler GitHub'da alınır: **Actions → load test → Run workflow**. Sonuç tablosu
+çalıştırmanın özetinde, ayrıntılar ve API logu ekindedir.
+
+</details>
+
 ## 📚 Belgeler
 
 - Uygulama planı: [implementation_plan.md](implementation_plan.md)
