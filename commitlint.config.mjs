@@ -7,7 +7,7 @@ export default {
       'always',
       [
         'identity', 'user', 'organization', 'report', 'workorder', 'sla', 'media', 'activity',
-        'notification', 'analytics', 'audit', 'settings', 'ai', 'shared', 'web', 'mobile',
+        'notification', 'analytics', 'audit', 'settings', 'shared', 'web', 'mobile',
         'api-client', 'infra', 'ci', 'backend',
       ],
     ],

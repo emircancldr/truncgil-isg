@@ -146,7 +146,7 @@ describe("role terms", () => {
   ])("turns %j into the code %j", (name, code) => expect(codeFrom(name)).toBe(code));
 
   it("puts the audit log with administration and unknown kinds last", () => {
-    const groups = grouped([{ code: "ai.use" }, ...permissions]);
+    const groups = grouped([{ code: "other.use" }, ...permissions]);
     expect(groups.map(({ group }) => group)).toEqual(["report", "workorder", "admin", "other"]);
     expect(groups[2]!.permissions.map(({ code }) => code)).toEqual(["admin.users", "audit.read"]);
   });
