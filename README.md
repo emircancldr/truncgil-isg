@@ -262,15 +262,16 @@ gantt
 
     section API
     Altyapı, kimlik, yetki, ana veri          :done, a1, 2026-11-30, 5d
-    Bildirim, iş emri, termin, raporlar       :done, a2, 2026-12-07, 5d
+    Bildirim, iş emri, termin, raporlar       :done, a2, 2026-12-07, 3d
     section Web paneli
-    Oturum, PWA formu, İSG ve birim ekranları :done, w1, 2026-12-14, 4d
-    Harita ve dashboard                       :done, w2, 2026-12-18, 1d
-    Yönetim ekranları, uçtan uca testler      :active, w3, 2026-12-21, 2d
+    PWA formu, İSG ve birim ekranları, harita :done, w1, 2026-12-10, 2d
+    Yönetim ekranları, uçtan uca testler      :done, w2, 2026-12-14, 2d
     section Mobil
-    Expo uygulaması, push, çevrimdışı kuyruk  :m1, 2026-12-23, 9d
-    section Yapay zekâ
-    Öneriler, risk skoru, mükerrer tespiti    :ai, 2027-01-06, 3d
+    Expo uygulaması, push, çevrimdışı kuyruk  :done, m1, 2026-12-16, 8d
+    iOS ve Android derlemeleri                :done, m2, 2026-12-28, 2d
+    section Sağlamlaştırma
+    Yük testi ve hızlandırma                  :active, s1, 2026-12-31, 3d
+    Birden çok kopya, yedekleme, uç durumlar  :s2, 2027-01-06, 3d
     section Sürüm
     Sürüm 1.0 ve final demo                   :milestone, v1, 2027-01-11, 0d
 ```

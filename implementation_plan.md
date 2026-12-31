@@ -2,7 +2,7 @@
 
 | Doküman No | Revizyon | Tarih | Hazırlayan | Durum |
 |---|---|---|---|---|
-| TRG-ISG-UP-001 | 1.3 | 14.12.2026 | Emircan Çaldır | İnceleme için yayınlandı |
+| TRG-ISG-UP-001 | 1.4 | 31.12.2026 | Emircan Çaldır | İnceleme için yayınlandı |
 
 **Revizyon geçmişi**
 
@@ -12,6 +12,7 @@
 | 1.1 | 30.11.2026 | Staj sorumlusu geri bildirimleri: mobil istemci React Native ile tek kod tabanına alındı, QR ile alan ve ekipman tanıma eklendi, web için çevrimdışı kuyruk eklendi, sürüm uyumluluğu Gün 2 kabul ölçütüne bağlandı, dosya uzunluğu kuralı uyarıya çevrildi, yarım kalan medya dosyaları için temizlik eklendi, denetim kaydı bölümlemesi kaldırıldı, gelişmiş izleme ve güvenlik testleri sürüm 1.0 sonrasına alındı | Emircan Çaldır |
 | 1.2 | 14.12.2026 | Faz ve kilometre taşı tarihleri gerçekleşen ilerlemeye göre güncellendi: M0 ve M1 gerçekleşen tarihleriyle yazıldı, kalan işler 11–25. günlere çekildi, 26–30. günler ek işlere ayrıldı | Emircan Çaldır |
 | 1.3 | 14.12.2026 | Canlıya alma proje sonundaki teslim aşamasına bırakıldı; o zamana kadar gösterimler yerel kurulumda yapılır | Emircan Çaldır |
+| 1.4 | 31.12.2026 | Yapay zekâ modülü kapsamdan çıkarıldı; Faz 4 sağlamlaştırma ve ölçeklenmeye ayrıldı (yük testi, birden çok kopya, yedekleme ve geri yükleme, uç durum testleri). NFR-01'e 80 ms hedefi, NFR-12, MK-14 ve UAT-11 – UAT-13 eklendi; takvim gerçekleşen tarihlere göre güncellendi | Emircan Çaldır |
 
 **Onay**
 
@@ -34,11 +35,10 @@ Trunçgil İSG Raporlama Sistemi bu süreci uçtan uca dijital ortama taşır. �
 | Kullanıcılar | Çalışan, birim personeli, birim sorumlusu, İSG uzmanı, üst yönetim, sistem yöneticisi |
 | Platformlar | Web paneli ve PWA (Next.js); iOS ve Android tek kod tabanıyla (React Native, Expo) |
 | Sunucu | Java 25, Spring Boot 4, modüler monolit, REST API (OpenAPI 3.1) |
-| Veri | PostgreSQL 18 (PostGIS, ltree, pgvector), S3 uyumlu nesne deposu |
-| Yapay zekâ | Dördüncü fazda eklenen, ayarlardan kapatılabilen öneri modülü (yerel model veya bulut) |
+| Veri | PostgreSQL 18 (PostGIS, ltree), S3 uyumlu nesne deposu |
 | Kurulum modeli | Firma başına ayrı kurulum; müşteri sunucusunda (on-premise) veya bulutta |
 | Süre | 30 iş günü (30.11.2026 – 11.01.2027); hazırlık dahil beş faz ve kapanış |
-| Ara teslimler | API v1 (11.12), web MVP (22.12), mobil ara sürüm (30.12), mobil sürüm (05.01), yapay zekâ (08.01), sürüm 1.0 (11.01) |
+| Ara teslimler | API v1 (09.12), web MVP (15.12), mobil ara sürüm (23.12), mobil sürüm (29.12), sağlamlaştırma (08.01), sürüm 1.0 (11.01) |
 
 ## 2. Kapsam
 
@@ -53,10 +53,11 @@ Trunçgil İSG Raporlama Sistemi bu süreci uçtan uca dijital ortama taşır. �
 - Dashboard, harita görünümü, Excel ve PDF raporlar
 - Kullanıcı, rol, birim, alan, kategori, ekipman ve termin politikası yönetimi; personelin toplu içe aktarılması
 - Denetim kaydı, KVKK gereksinimleri, izleme ve yedekleme altyapısı
-- Yapay zekâ destekli sınıflandırma ve öneri modülü (Faz 4)
+- Yük testi, birden çok kopyayla çalışma, yedekleme ve geri yükleme tatbikatı (Faz 4)
 
 ### 2.2 Kapsam dışındakiler
 
+- Yapay zekâ destekli sınıflandırma ve öneri (Rev. 1.4 ile çıkarıldı)
 - OSGB'ler için çok firmalı yönetim paneli
 - Anonim bildirim (tüm bildirimler kimlikli yapılır)
 - Planlı denetim, kontrol listesi ve risk değerlendirmesi modülleri
@@ -276,7 +277,7 @@ E-posta kanalı altyapıda hazır tutulur ve firma ayarına göre açılır.
 
 ## 6. Fonksiyonel gereksinimler
 
-FR-AI ile başlayanlar dışındaki tüm gereksinimler Faz 1–3 kapsamındadır.
+Aşağıdaki tüm gereksinimler Faz 1–3 kapsamındadır.
 
 ### 6.1 Bildirim
 
@@ -338,25 +339,19 @@ FR-AI ile başlayanlar dışındaki tüm gereksinimler Faz 1–3 kapsamındadır
 | FR-YNT-02 | Kullanıcılar filtrelenerek toplu rol ve birim ataması yapılabilmelidir. | Zorunlu |
 | FR-YNT-03 | Birimler, kategoriler, ekipmanlar ve termin politikaları yönetilebilmelidir. | Zorunlu |
 | FR-YNT-04 | Tesis sınırı ve alanlar harita üzerinde çizilerek tanımlanabilmeli; alanlar hiyerarşik olmalıdır. | Zorunlu |
-| FR-YNT-05 | Firma adı, logo, bildirim kanalları ve yapay zekâ modu ayarlardan yönetilebilmelidir. | Zorunlu |
+| FR-YNT-05 | Firma adı, logo ve bildirim kanalları ayarlardan yönetilebilmelidir. | Zorunlu |
 | FR-YNT-06 | Kullanıcı, yetki ve ayar değişiklikleri denetim kaydına yazılmalıdır. | Zorunlu |
 | FR-YNT-07 | Alanlar ve ekipmanlar için QR etiketleri toplu olarak PDF formatında basılabilmelidir. | Zorunlu |
 
-### 6.7 Yapay zekâ (Faz 4)
+### 6.7 Yapay zekâ
 
-| No | Gereksinim | Öncelik |
-|---|---|---|
-| FR-AI-01 | Fotoğraftan kategori ve kısa tehlike açıklaması önerilmelidir. | Önemli |
-| FR-AI-02 | İSG uzmanına birim ve öncelik önerilmeli; öneri tek adımda kabul edilebilmeli veya düzeltilebilmelidir. | Önemli |
-| FR-AI-03 | Fine-Kinney yöntemine göre risk skoru önerilmelidir. | Önemli |
-| FR-AI-04 | Olası mükerrer bildirimler İSG uzmanına gösterilmelidir. | Önemli |
-| FR-AI-05 | Yapay zekâ özellikleri tek ayarla kapatılabilmeli; kapalıyken sistem eksiksiz çalışmalıdır. | Zorunlu |
+FR-AI-01 – FR-AI-05 Rev. 1.4 ile kapsamdan çıkarıldı. Kararın İSG uzmanında olduğu bir süreçte getirisi, eklediği karmaşıklığa ve veri gizliliği riskine değmemektedir.
 
 ## 7. Fonksiyonel olmayan gereksinimler
 
 | No | Konu | Gereksinim |
 |---|---|---|
-| NFR-01 | Performans | Liste ve detay uçlarında p95 yanıt süresi 300 ms altında (medya yükleme hariç); dashboard sorguları 1 saniyenin altında |
+| NFR-01 | Performans | Liste ve detay uçlarında p95 yanıt süresi 200 eşzamanlı kullanıcıda 300 ms altında (medya yükleme hariç), hedef 80 ms; dashboard sorguları 1 saniyenin altında |
 | NFR-02 | Ölçek | Tek kurulumda 5.000 kullanıcı, yılda 50.000 bildirim, 200 eşzamanlı kullanıcı |
 | NFR-03 | Saha kullanımı | Bildirim en fazla üç ekranda tamamlanır; en az 48 pt dokunma alanı, tek elle ve eldivenle kullanılabilir arayüz |
 | NFR-04 | Erişilebilirlik | Web panelinde WCAG 2.1 AA; mobilde Dynamic Type ve ekran okuyucu desteği |
@@ -367,12 +362,13 @@ FR-AI ile başlayanlar dışındaki tüm gereksinimler Faz 1–3 kapsamındadır
 | NFR-09 | Süreklilik | Üretim profilinde RPO 15 dakika, RTO 4 saat |
 | NFR-10 | Bakım yapılabilirlik | Dosya başına hedef 150 satır, 200 satırı aşan dosyalar için uyarı (test dosyaları hariç); modül sınırları otomatik testlerle korunur; domain katmanında test kapsamı en az %85 |
 | NFR-11 | Yerelleştirme | Arayüz Türkçedir; metinler kaynak dosyalarından yönetilir, yeni dil eklemek kod değişikliği gerektirmez |
+| NFR-12 | Yatay ölçek | API kopyada durum tutmaz; kapasite kopya eklenerek artar, bir kopya kapandığında oturumlar ve canlı bildirimler diğerlerinden sürer |
 
 ## 8. Mimari
 
 ### 8.1 Genel yapı
 
-Sistem; iki istemci uygulaması (web ve iOS ile Android için tek kod tabanlı mobil uygulama), tek bir API uygulaması, ilişkisel veritabanı ve nesne deposundan oluşur. Sunucu bileşenlerinin tamamı tek bir Docker Compose tanımıyla ayağa kalkar; bu sayede ürün müşterinin kendi sunucusuna da bulut ortamına da aynı şekilde kurulur. Push bildirimleri Apple ve Google servisleri üzerinden gönderilir. Yapay zekâ analizleri yapılandırmaya göre müşteri sunucusundaki yerel modelle veya bulut servisiyle yapılır.
+Sistem; iki istemci uygulaması (web ve iOS ile Android için tek kod tabanlı mobil uygulama), tek bir API uygulaması, ilişkisel veritabanı ve nesne deposundan oluşur. Sunucu bileşenlerinin tamamı tek bir Docker Compose tanımıyla ayağa kalkar; bu sayede ürün müşterinin kendi sunucusuna da bulut ortamına da aynı şekilde kurulur. Push bildirimleri Apple ve Google servisleri üzerinden gönderilir.
 
 ```mermaid
 flowchart LR
@@ -388,7 +384,6 @@ flowchart LR
         O[("S3 medya<br/>deposu")]
     end
     N["APNs / FCM<br/>push"]
-    X["Yapay zekâ<br/>Faz 4 · opsiyonel"]
     W --> P
     I --> P
     P --> B
@@ -396,8 +391,6 @@ flowchart LR
     B --> D
     B --> O
     B --> N
-    B -.-> X
-    N ~~~ X
 ```
 
 *Şekil 3. Sistem mimarisi*
@@ -416,9 +409,10 @@ flowchart LR
 | MK-08 | Modüller arası iletişim olaylarla; olaylar veritabanında kalıcı | Bildirim gönderimi gibi yan işlemler ana işlemi yavaşlatmaz; hata durumunda olay kaybolmaz, yeniden işlenir. |
 | MK-09 | Medya doğrudan nesne deposuna, süreli imzalı adresle yüklenir | Büyük dosyalar API sunucusunu meşgul etmez; dosyalar herkese açık olmaz. |
 | MK-10 | Nesne deposu olarak SeaweedFS (S3 API) | Sağlayıcıdan bağımsız S3 arayüzü sunar. MinIO topluluk sürümünün geliştirilmesi durdurulduğu için tercih edilmedi. |
-| MK-11 | Yapay zekâ takılabilir modüldür ve varsayılan olarak kapalıdır | Sistem yapay zekâ olmadan tam çalışır; yapay zekâ yalnızca öneri üretir, karar İSG uzmanındadır. |
+| MK-11 | Yapay zekâ modülü kapsam dışıdır (Rev. 1.4) | Değerlendirme ve karar İSG uzmanındadır. Öneri modülü ek altyapı, maliyet ve fotoğrafların dışarı gönderilmesi riskini getirir. |
 | MK-12 | Mobil istemci React Native (Expo) ile tek kod tabanıdır | iOS ve Android aynı sürede birlikte çıkar. Web ile aynı dil (TypeScript) ve aynı kütüphaneler (TanStack Query, Zod) kullanıldığı için API istemcisi ve doğrulama şemaları paylaşılır. Flutter ekibe yeni bir dil getireceği, yerel SwiftUI ve Compose ise iki ayrı kod tabanı gerektireceği için tercih edilmedi. |
 | MK-13 | Sunucu sürümlerinin uyumluluğu ilk iki günde doğrulanır | Java 25 ve Spring Boot 4 yeni sürümlerdir. Spring Modulith, Hibernate Spatial, springdoc ve Testcontainers ile birlikte çalıştığı tek bir uçtan uca testle gösterilir; uyumsuzluk çıkarsa Spring Boot 3.5 ve Java 21 kullanılır. |
+| MK-14 | API kopyaları durumsuzdur; ortak durum PostgreSQL ve S3'te tutulur | Canlı bildirim yayını (`LISTEN/NOTIFY`), giriş sınırı ve zamanlanmış iş kilitleri mevcut veritabanıyla çözülür; Redis gibi ek bir servis kurulum ve yedekleme yükü getirmez. |
 
 ### 8.3 Teknoloji yığını
 
@@ -427,13 +421,12 @@ flowchart LR
 | Sunucu | Java 25 (LTS), Spring Boot 4, Spring Modulith, Spring Security (OAuth2 Resource Server, JWT), Spring Data JPA, Hibernate Spatial, Flyway, MapStruct, springdoc-openapi, ShedLock, Bucket4j |
 | Dosya ve rapor | AWS SDK (S3), Apache Tika, Apache Commons Imaging, Thumbnailator, Apache POI, OpenPDF |
 | Bildirim | Server-Sent Events, APNs (Pushy), Firebase Cloud Messaging |
-| Veri | PostgreSQL 18, PostGIS, ltree, pgvector (Faz 4), SeaweedFS |
+| Veri | PostgreSQL 18, PostGIS, ltree, SeaweedFS |
 | Web | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui, Liquid Glass UI, TanStack Query ve Table, React Hook Form, Zod, orval, MapLibre GL, Terra Draw, Recharts, next-intl, Dexie (IndexedDB), ZXing (QR okuma) |
 | Mobil | React Native, Expo, TypeScript, Expo Router, Liquid Glass (expo-glass-effect, expo-blur), TanStack Query, Zod, ortak API istemcisi, expo-camera (QR okuma dahil), expo-image-manipulator, expo-location, react-native-maps, expo-sqlite, NetInfo, expo-notifications, expo-secure-store, expo-speech-recognition, EAS Build |
-| Yapay zekâ | Spring AI; Ollama (yerel); Claude, GPT veya Gemini (bulut) |
 | Altyapı | Docker, Docker Compose, Caddy, GitHub Actions, GitHub Container Registry |
 | İzleme | Spring Boot Actuator, Micrometer, Prometheus, Grafana; Loki ve OpenTelemetry sürüm 1.0 sonrasında |
-| Kalite | JUnit 5, Mockito, AssertJ, Testcontainers, ArchUnit, Vitest, Testing Library, Playwright, Jest, React Native Testing Library, Maestro, SonarQube Cloud, gitleaks, Trivy; k6 ve OWASP ZAP sürüm 1.0 sonrasında |
+| Kalite | JUnit 5, Mockito, AssertJ, Testcontainers, ArchUnit, Vitest, Testing Library, Playwright, Jest, React Native Testing Library, Maestro, SonarQube Cloud, gitleaks, Trivy, k6; OWASP ZAP sürüm 1.0 sonrasında |
 
 ### 8.4 Depo yapısı
 
@@ -473,7 +466,6 @@ truncgil-isg/
 | analytics | Dashboard sorguları, harita katmanları, Excel ve PDF çıktıları |
 | audit | Denetim kaydı |
 | settings | Sistem ayarları |
-| ai | Faz 4: sağlayıcı soyutlama, analiz, geri bildirim |
 | shared | Ortak tipler, hata modeli, güvenlik altyapısı |
 
 ### 9.2 Katmanlar
@@ -496,7 +488,7 @@ com.truncgil.isg.workorder
 
 | Olay | Yayınlayan | Dinleyenler | Sonuç |
 |---|---|---|---|
-| ReportSubmitted | report | notification, ai | İSG'ye bildirim; yapay zekâ analizi (Faz 4) |
+| ReportSubmitted | report | notification | İSG'ye bildirim |
 | ReportRejected | report | notification | Çalışana gerekçe iletilir |
 | WorkOrderCreated | workorder | sla, notification | Termin takibi başlar; birim sorumlusuna bildirim gider |
 | WorkOrderAssigned | workorder | notification | Personele bildirim gider |
@@ -960,58 +952,9 @@ erDiagram
 
 *Şekil 8. Bildirim merkezi, güvenlik ve sistem*
 
-### 10.7 Yapay zekâ (Faz 4)
+### 10.7 Yapay zekâ
 
-Her analiz; sağlayıcı, model ve prompt sürümüyle birlikte saklanır. İSG uzmanının öneriyi kabul veya reddetmesi `ai_feedback` tablosuna yazılır ve doğruluk ölçümünde kullanılır.
-
-```mermaid
-erDiagram
-    %% rank: hazard_report category unit
-    %% rank: ai_analysis report_embedding app_user
-    hazard_report ||--o{ ai_analysis : "analizler"
-    hazard_report ||--o| report_embedding : "vektör"
-    category |o--o{ ai_analysis : "önerilen"
-    unit |o--o{ ai_analysis : "önerilen"
-    ai_analysis ||--o{ ai_feedback : "geri bildirim"
-    app_user ||--o{ ai_feedback : "karar veren"
-
-    ai_analysis {
-        uuid id PK
-        uuid report_id FK
-        varchar provider
-        varchar model
-        varchar prompt_version
-        varchar status
-        uuid suggested_category_id FK
-        uuid suggested_unit_id FK
-        varchar suggested_priority
-        numeric fk_probability
-        numeric fk_frequency
-        numeric fk_severity
-        numeric risk_score
-        text summary
-        numeric confidence
-        int latency_ms
-        timestamptz created_at
-    }
-    ai_feedback {
-        uuid id PK
-        uuid analysis_id FK
-        varchar field
-        boolean accepted
-        varchar final_value
-        uuid decided_by FK
-        timestamptz decided_at
-    }
-    report_embedding {
-        uuid report_id PK, FK
-        varchar model
-        vector embedding
-        timestamptz created_at
-    }
-```
-
-*Şekil 9. Yapay zekâ tabloları*
+Rev. 1.4 ile kapsamdan çıkarıldı; tablo oluşturulmamıştır.
 
 ### 10.8 Kısıtlar ve indeksler
 
@@ -1079,33 +1022,7 @@ erDiagram
 
 ## 12. Yapay zekâ modülü
 
-### 12.1 Amaç ve sınırlar
-
-Modülün amacı İSG uzmanının değerlendirme süresini kısaltmak ve sınıflandırmada tutarlılığı artırmaktır. Modül hiçbir kayıtta otomatik değişiklik yapmaz; ürettiği her çıktı İSG uzmanının onayına sunulan bir öneridir.
-
-### 12.2 Çalışma modları
-
-| Mod | Veri akışı | Kullanım |
-|---|---|---|
-| Kapalı | Analiz yapılmaz | Varsayılan mod; yapay zekâ kullanmak istemeyen firmalar |
-| Yerel | Analiz müşteri sunucusundaki Ollama modeliyle yapılır; veri tesis dışına çıkmaz | Veri gizliliği hassasiyeti yüksek firmalar |
-| Bulut | Fotoğraf ve açıklama seçilen sağlayıcıya (Claude, GPT veya Gemini) gönderilir | En yüksek doğruluk |
-
-Ürün ticari olarak Standart ve Yapay Zekâ paketleri halinde sunulabilir.
-
-### 12.3 İşleyiş
-
-- Analiz, `ReportSubmitted` olayını dinleyen bir arka plan görevi olarak çalışır; bildirim gönderimi analizi beklemez.
-- Modele yalnızca fotoğraf, açıklama, bildirim türü ve alan adı gönderilir. Ad, sicil numarası gibi kişisel veriler gönderilmez.
-- Çıktı tipli JSON olarak alınır (Spring AI structured output); şemaya uymayan yanıtlar reddedilir.
-- Zaman aşımı 15 saniyedir. Hata veya zaman aşımında öneri gösterilmez ve akış manuel olarak devam eder.
-- Sağlayıcı, model ve prompt sürümü her analizle birlikte saklanır.
-
-### 12.4 Ölçüm
-
-- Öneriler ile İSG kararları alan bazında karşılaştırılır; kabul oranı dashboard'da izlenir.
-- 100 etiketli fotoğraftan oluşan değerlendirme setiyle kategori doğruluğu ölçülür. Model veya prompt değişikliği bu ölçümden geçmeden devreye alınmaz.
-- Hedefler: kategori önerisinde en az %80 kabul oranı; ortalama analiz süresi 10 saniyenin altında.
+Rev. 1.4 ile kapsamdan çıkarıldı (MK-11).
 
 ## 13. Güvenlik ve KVKK
 
@@ -1134,7 +1051,6 @@ Modülün amacı İSG uzmanının değerlendirme süresini kısaltmak ve sınıf
 - Bildirimlerde yalnızca süreç için gerekli kişisel veri tutulur; fotoğraflardaki EXIF verisi temizlenir.
 - Saklama süresi ayarlanabilir. Süresi dolan kişisel veriler zamanlanmış görevle anonimleştirilir; İSG kaydının kendisi korunur.
 - Kişisel veriye erişim ve kişisel verideki değişiklikler denetim kaydında tutulur.
-- Bulut yapay zekâ modu yalnızca firma onayıyla açılır ve bu modda kişisel veri gönderilmez.
 
 ## 14. Operasyon
 
@@ -1151,6 +1067,7 @@ Modülün amacı İSG uzmanının değerlendirme süresini kısaltmak ve sınıf
 
 - Sunucu bileşenleri (API, web, PostgreSQL, SeaweedFS, Caddy, Prometheus, Grafana) tek Docker Compose tanımıyla kurulur. Caddy sertifikayı otomatik alır veya müşterinin sertifikasını kullanır.
 - İmajlar CI'da üretilir ve sürüm etiketiyle GitHub Container Registry'ye gönderilir. Güncelleme, yeni imajın çekilip servisin yeniden başlatılmasıyla yapılır; veritabanı migration'ları uygulama açılışında Flyway ile çalışır.
+- Kullanıcı sayısı arttığında API ikinci bir kopyayla çalıştırılır; Caddy istekleri sağlıklı kopyalara dağıtır. Veritabanı ve nesne deposu ortaktır.
 - Önerilen üretim sunucusu (3.000 kullanıcıya kadar): 4 vCPU, 8 GB RAM, 200 GB SSD, Ubuntu 24.04 LTS. Bildirim başına ortalama 2 MB medya varsayımıyla depolama ihtiyacı günde 50 bildirimlik bir tesiste yılda yaklaşık 35–40 GB, NFR-02'deki üst sınırda (yılda 50.000 bildirim) yaklaşık 100 GB artar.
 
 ### 14.3 İzleme ve alarm
@@ -1169,10 +1086,10 @@ Modülün amacı İSG uzmanının değerlendirme süresini kısaltmak ve sınıf
 
 ### 14.4 Yedekleme ve geri dönüş
 
-- PostgreSQL için günlük tam yedek ve sürekli WAL arşivleme (pgBackRest) yapılır; yedekler 30 gün saklanır.
-- Medya dosyaları günlük artımlı olarak ikinci bir depoya yedeklenir.
-- Üretim profilinde hedef RPO 15 dakika, RTO 4 saattir. Demo ortamında günlük yedek yeterlidir.
-- Geri yükleme her sürüm öncesinde demo ortamında denenir; adımlar runbook'ta tutulur.
+- Tek komut önce veritabanını, sonra fotoğraf ve videoları yedekler; böylece yedekteki her kaydın dosyası da yedekte bulunur.
+- PostgreSQL için günlük tam yedek ve sürekli WAL arşivi tutulur. Medya dosyaları artımlı yedeklenir. Yedekler şifreli olarak ikinci bir konuma kopyalanır, 30 gün saklanır; son başarılı yedek silinmez.
+- Hedef RPO 15 dakika, RTO 4 saattir. Demo ortamında günlük yedek yeterlidir.
+- Geri yükleme yalnızca boş ortama yapılır ve her sürüm öncesinde denenir; kayıt sayıları ve dosya özetleri (SHA-256) kaynakla karşılaştırılır. Adımlar `docs/runbook.md` dosyasında tutulur.
 
 ### 14.5 Sürüm yönetimi
 
@@ -1197,7 +1114,7 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 | Sözleşme | OpenAPI uyumu | springdoc, istemci kod üretimi | Uyumsuz değişiklik istemci derlemesini kırar |
 | Web | Bileşen ve uçtan uca akış | Vitest, Testing Library, Playwright | Kritik beş senaryo |
 | Mobil | Hook, bileşen ve akış testleri | Jest, React Native Testing Library, Maestro | Bildirim, QR ve görev akışları |
-| Performans | Liste ve dashboard uçları | k6 (sürüm 1.0 sonrası) | 200 eşzamanlı kullanıcıda NFR-01 değerleri sağlanır |
+| Performans | Liste, detay, dashboard ve fotoğraflı bildirim | k6; GitHub Actions'ta elle başlatılır | 200 eşzamanlı kullanıcıda NFR-01 değerleri sağlanır |
 | Güvenlik | Bağımlılık, imaj ve gizli bilgi taraması | Dependabot, Trivy, gitleaks; OWASP ZAP sürüm 1.0 sonrası | Kritik bulgu sıfır |
 
 ### 15.3 CI/CD hattı
@@ -1222,9 +1139,12 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 | UAT-05 | Müdahale süresi aşılır. | Eskalasyon tablosuna göre bildirimler gider, iş geciken olarak görünür. |
 | UAT-06 | İSG uzmanı işi doğrulayıp kapatır. | Bağlı bildirimler kapanır, çalışana sonuç bildirimi gider, PDF kapanış formu üretilir. |
 | UAT-07 | Çalışan başka bir çalışanın bildirimine erişmeye çalışır. | 404 döner, deneme denetim kaydına yazılır. |
-| UAT-08 | Yapay zekâ ayarlardan kapatılır. | Tüm akış eksiksiz çalışır, öneri alanları görünmez. |
+| UAT-08 | Kapsamdan çıkarıldı (Rev. 1.4). | – |
 | UAT-09 | Çalışan bir makinenin üzerindeki QR kodu okutarak bildirim açar. | Alan ve ekipman otomatik dolar, konum alanın merkezine yerleşir. |
 | UAT-10 | Çalışan bağlantı yokken web PWA'dan bildirim oluşturur. | Bildirim tarayıcıda saklanır, bağlantı gelince tek kayıt olarak gönderilir. |
+| UAT-11 | 50.000 bildirimli ortamda 200 eşzamanlı kullanıcı çalışır. | NFR-01 değerleri sağlanır, hata oranı %1'in altında kalır. |
+| UAT-12 | İki kopyayla çalışırken yük altında bir kopya kapatılır. | Oturumlar düşmez, yeni istekler diğer kopyadan yanıtlanır, canlı bildirimler gelmeye devam eder. |
+| UAT-13 | Yedek, sıfır bir ortama geri yüklenir. | Kayıt sayıları ve dosya özetleri kaynakla aynıdır; giriş yapılır, fotoğraflar açılır. |
 
 ## 16. Proje planı
 
@@ -1235,10 +1155,9 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 | 0. Hazırlık | 1–3 | 30.11 – 02.12 | Uygulama planı, depo yapısı, CI iskeleti, Docker Compose ortamı, sunucu iskeleti ve sürüm uyumluluğu testi |
 | 1. Sunucu | 3–8 | 02.12 – 09.12 | Kimlik ve yetki; organizasyon verileri ve toplu içe aktarma; bildirim ve medya; iş emri durum makinesi, atama ve bekleme; termin motoru ve eskalasyon; bildirim merkezi; dashboard, harita katmanları, Excel ve PDF; QR çözümleme ve etiketler; denetim kaydı, temel izleme, demo verisi |
 | 2. Web | 9–12 | 10.12 – 15.12 | Tasarım sistemi ve oturum; PWA bildirim formu, QR okuma ve çevrimdışı kuyruk; İSG değerlendirme; birim ve görev ekranları; harita ve dashboard; yönetim ekranları |
-| 3. Mobil | 13–21 | 16.12 – 28.12 | Ortak API istemcisi paketi ve Expo iskeleti; bildirim (kamera, video, harita, ses, QR); bildirimlerim ve bildirim merkezi; görevler ve atama; İSG işlemleri ve harita; çevrimdışı kuyruk; push; testler; iOS ve Android sürüm derlemeleri |
-| 4. Yapay zekâ | 22–24 | 29.12 – 31.12 | Yapay zekâ modülü ve sağlayıcı soyutlama; fotoğraf analizi; birim, öncelik ve risk önerisi; mükerrer tespiti; değerlendirme seti |
-| Kapanış | 25 | 04.01 | Hata düzeltme, dokümantasyon, sürüm 1.0 etiketi, final demo |
-| Ek işler | 26–30 | 05.01 – 11.01 | Kapsamı sonradan belirlenecek |
+| 3. Mobil | 13–22 | 16.12 – 29.12 | Ortak API istemcisi paketi ve Expo iskeleti; bildirim (kamera, video, harita, ses, QR); bildirimlerim ve bildirim merkezi; görevler ve atama; İSG işlemleri ve harita; çevrimdışı kuyruk; push; testler; iOS ve Android sürüm derlemeleri |
+| 4. Sağlamlaştırma | 23–29 | 30.12 – 08.01 | Kapsam değişikliği; yük testi ve darboğazların giderilmesi; birden çok kopyayla çalışma; yedekleme ve geri yükleme tatbikatı; uç durum testleri |
+| Kapanış | 30 | 11.01 | Hata düzeltme, dokümantasyon, sürüm 1.0 etiketi, final demo |
 
 ### 16.2 Kilometre taşları
 
@@ -1248,16 +1167,16 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 | M1 | 09.12.2026 | API v1 | UAT-02, 03, 04, 05 ve 06 API düzeyinde geçiyor; OpenAPI sözleşmesi donduruldu |
 | M2 | 15.12.2026 | Web MVP | Web paneli ve PWA Docker imajlarıyla yerelde çalışıyor; Playwright kritik senaryoları yeşil |
 | M3 | 23.12.2026 | Mobil ara sürüm | UAT-01 ve UAT-09 iOS ve Android'de geçiyor |
-| M4 | 28.12.2026 | Mobil sürüm | Tüm roller mobilde çalışıyor; APK ve iOS derlemesi hazır |
-| M5 | 31.12.2026 | Yapay zekâ modülü | UAT-08 geçiyor; kabul oranı dashboard'da izleniyor |
-| M6 | 04.01.2027 | Sürüm 1.0 | Tüm kabul senaryoları yerel kurulumda gösterildi |
+| M4 | 29.12.2026 | Mobil sürüm | Tüm roller mobilde çalışıyor; APK ve iOS derlemesi hazır |
+| M5 | 08.01.2027 | Sağlamlaştırma ve ölçeklenme | UAT-11, 12 ve 13 geçiyor |
+| M6 | 11.01.2027 | Sürüm 1.0 | Kapsamdaki tüm kabul senaryoları yerel kurulumda gösterildi |
 
 ### 16.3 Çalışma düzeni
 
 - Günlük durum toplantısında bir önceki günün çıktısı, günün planı ve engeller paylaşılır.
 - Her cuma çalışan sürüm yerel kurulumda mentora gösterilir; canlı ortam teslim aşamasında kurulur.
 - Kapsam değişiklikleri bu dokümanın revizyon geçmişine işlenir. Günlük iş kırılımı `docs/daily_plan.md` dosyasında tutulur.
-- Öncelik sırası: Faz 0–2 (web MVP) ürünün satılabilir çekirdeğidir, ardından mobil gelir. Süre yetmezse önce Faz 4 (yapay zekâ), ardından mobildeki İSG ekranları ikinci iterasyona taşınır; çekirdek kapsamdan ödün verilmez.
+- Öncelik sırası: Faz 0–2 (web MVP) ürünün satılabilir çekirdeğidir, ardından mobil gelir. Süre yetmezse günlük plandaki kesinti listesi uygulanır; çekirdek kapsamdan ve yedeklemeden ödün verilmez.
 
 ## 17. Riskler, bağımlılıklar ve açık konular
 
@@ -1271,7 +1190,7 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 | R-04 | Kapalı alanlarda GPS sapması | Yüksek | Orta | QR kod ile alan ve ekipman seçimi, pin ile konum düzeltme; kat planı katmanı sonraki sürümde |
 | R-05 | İşlerin yanlış birime yönlendirilmesi | Orta | Orta | Kategoriye göre birim önerisi, birim iadesi akışı, iade oranının raporlanması |
 | R-06 | Medya depolamasının hızlı büyümesi | Orta | Orta | İstemcide sıkıştırma, boyut ve süre sınırı, yarım kalan dosyaların temizliği, saklama politikası |
-| R-07 | Bulut yapay zekâ kullanımında veri gizliliği kaygısı | Orta | Yüksek | Yerel model seçeneği, varsayılan kapalı mod, kişisel verinin modele gönderilmemesi |
+| R-07 | Kullanıcı sayısı arttığında yanıt sürelerinin uzaması | Orta | Yüksek | Gerçekçi veriyle yük testi, Grafana ile izleme, kopya eklenebilen API |
 | R-08 | Açık depoda gizli bilgi sızıntısı | Düşük | Yüksek | gitleaks taraması, ortam değişkenleri; demo verisinde yalnızca harita gerçektir (OpenStreetMap), kişi, bildirim ve ekipmanlar kurgusaldır |
 | R-09 | Yeni sunucu sürümlerinde kütüphane uyumsuzluğu | Orta | Yüksek | Hazırlık fazında uyumluluk testi; gerekirse Spring Boot 3.5 ve Java 21 (MK-13) |
 
@@ -1284,7 +1203,6 @@ Anlamsal sürümleme (SemVer) kullanılır. Her sürüm Git etiketiyle işaretle
 | Expo hesabı (EAS Build) | Mobil derlemeler | 16.12.2026 |
 | Apple Developer Program hesabı | APNs push, TestFlight dağıtımı | 24.12.2026 |
 | Firebase projesi | Android push (FCM) | 24.12.2026 |
-| Yapay zekâ sağlayıcı anahtarı veya yerel model sunucusu | Faz 4 | 29.12.2026 |
 
 ### 17.3 Açık konular
 
